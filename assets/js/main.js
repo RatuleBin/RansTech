@@ -279,8 +279,21 @@
 			timeEl.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
 		}, 250);
 	}
-	function stopTimer() {
-		if (callTimer) { window.clearInterval(callTimer); callTimer = null; }
+
+	/*
+	 * Call state drives the visible "phone call" cues: the status pill text, the
+	 * ringing class on the card (which animates the avatar) and the timer, which
+	 * should not start until the call is actually connected.
+	 */
+	function setCallState(state) {
+		card.classList.toggle('is-ringing', state === 'ringing');
+		card.classList.toggle('is-connected', state === 'connected');
+		if (statusEl) {
+			statusEl.textContent = state === 'ringing' ? 'Ringing\u2026'
+				: (state === 'connected' ? 'On call' : 'Ready now');
+		}
+		if (state === 'connected') { startTimer(); }
+		if (state === 'idle') { stopTimer(); }
 	}
 	var audio = null;
 	var voices = { ai: null, caller: null };
@@ -331,8 +344,7 @@
 		button.setAttribute('aria-pressed', on ? 'true' : 'false');
 		icon.innerHTML = on ? '&#9632;' : '&#9654;';
 		label.textContent = on ? 'Playing\u2026' : 'Tap to listen';
-		if (statusEl) { statusEl.textContent = on ? 'On call' : 'Ready now'; }
-		if (on) { startTimer(); } else { stopTimer(); }
+		if (!on) { stopTimer(); }
 	}
 
 	function highlight(index) {
@@ -358,6 +370,8 @@
 		runId++;
 		if (audio) { audio.pause(); audio.currentTime = 0; }
 		if (clipAudio) { clipAudio.onended = null; clipAudio.onerror = null; clipAudio.pause(); clipAudio.currentTime = 0; }
+		stopRinging();
+		card.classList.remove('is-ringing', 'is-connected');
 		if (hasSpeech) { synth.cancel(); }
 		setUI(false);
 		reset(!!completed);
@@ -443,6 +457,76 @@
 	 * one continuous read-out, and keeps the transcript highlight in sync with
 	 * what is actually being said (no guessing from audio.duration).
 	 */
+	/*
+	 * Ringback tone.
+	 * Real phone ringback is two tones at once (440Hz + 480Hz), on for 2s, off for
+	 * 4s. Generating it with the Web Audio API means no extra asset to download and
+	 * it starts the instant the visitor presses play, which is what sells the
+	 * "this is a live call" feeling more than any visual cue.
+	 */
+	var ringCtx = null;
+	var ringTimer = null;
+
+	function ringOnce() {
+		try {
+			var Ctx = window.AudioContext || window.webkitAudioContext;
+			if (!Ctx) { return; }
+			if (!ringCtx) { ringCtx = new Ctx(); }
+			if (ringCtx.state === 'suspended') { ringCtx.resume(); }
+
+			var now = ringCtx.currentTime;
+			var gain = ringCtx.createGain();
+			gain.connect(ringCtx.destination);
+			/* Gentle, like a phone in another room — not a system beep. */
+			gain.gain.setValueAtTime(0, now);
+			gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+
+			[440, 480].forEach(function (freq) {
+				var osc = ringCtx.createOscillator();
+				osc.type = 'sine';
+				osc.frequency.value = freq;
+				osc.connect(gain);
+				osc.start(now);
+				osc.stop(now + 1.05);
+			});
+
+			gain.gain.setValueAtTime(0.14, now + 0.85);
+			gain.gain.linearRampToValueAtTime(0, now + 1.05);
+
+			/* A second burst a half second later reads as "ring ring". */
+			window.setTimeout(function () {
+				if (!ringCtx || ringCtx.state === 'closed') { return; }
+				var t = ringCtx.currentTime;
+				var g2 = ringCtx.createGain();
+				g2.connect(ringCtx.destination);
+				g2.gain.setValueAtTime(0, t);
+				g2.gain.linearRampToValueAtTime(0.14, t + 0.04);
+				[440, 480].forEach(function (freq) {
+					var o = ringCtx.createOscillator();
+					o.type = 'sine';
+					o.frequency.value = freq;
+					o.connect(g2);
+					o.start(t);
+					o.stop(t + 1.05);
+				});
+				g2.gain.setValueAtTime(0.14, t + 0.85);
+				g2.gain.linearRampToValueAtTime(0, t + 1.05);
+			}, 600);
+		} catch (e) {
+			/* Audio is a nice-to-have: never let it block the demo. */
+		}
+	}
+
+	function startRinging() {
+		if (ringTimer) { return; }
+		ringOnce();
+		ringTimer = window.setInterval(ringOnce, 3200);
+	}
+
+	function stopRinging() {
+		if (ringTimer) { window.clearInterval(ringTimer); ringTimer = null; }
+	}
+
 	var clipLineClips = lines.map(function (el) { return el.getAttribute('data-clip') || ''; });
 	var hasClips = clipLineClips.length > 0 && clipLineClips.every(Boolean);
 	var clipAudio = null;
@@ -452,7 +536,17 @@
 		setUI(true);
 		highlight(0);
 
-		(function playAt(i) {
+		/* Ring for ~2 seconds, then Ava picks up. */
+		setCallState('ringing');
+		startRinging();
+		window.setTimeout(function () {
+			if (id !== runId) { return; }
+			stopRinging();
+			setCallState('connected');
+			playFrom(0, id);
+		}, 2100);
+
+		function playFrom(i, id) {
 			if (id !== runId) { return; }
 			if (i >= lines.length) { stop(true); return; }
 
@@ -470,12 +564,12 @@
 
 			clipAudio.onended = function () {
 				if (id !== runId) { return; }
-				window.setTimeout(function () { playAt(i + 1); }, gap);
+				window.setTimeout(function () { playFrom(i + 1, id); }, gap);
 			};
 			clipAudio.onerror = function () {
 				/* One missing clip should not kill the demo: skip to the next line. */
 				if (id !== runId) { return; }
-				window.setTimeout(function () { playAt(i + 1); }, 200);
+				window.setTimeout(function () { playFrom(i + 1, id); }, 200);
 			};
 
 			var p = clipAudio.play();
@@ -486,7 +580,7 @@
 					if (hasSpeech) { playSpeech(); } else { stop(false); }
 				});
 			}
-		})(0);
+		}
 	}
 
 	/* Fallback when neither audio nor speech is available: animate the transcript. */
