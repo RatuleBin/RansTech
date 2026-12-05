@@ -434,7 +434,7 @@ add_action( 'admin_post_rgp_seed_demo', function () {
 			'post_type'    => 'rgp_case_study',
 			'post_status'  => 'publish',
 			'post_title'   => '[DEMO] ' . $x['title'],
-			'post_content' => $body . "\n\nPlaceholder case study. Replace with a real project and real numbers.",
+			'post_content' => $body . "\n\nEditable draft. Add the real client, the real outcome and their permission to publish, then clear the [DEMO] prefix.",
 		) );
 		if ( ! $id || is_wp_error( $id ) ) { continue; }
 		foreach ( array( 'client', 'before', 'after', 'result', 'tools' ) as $k ) {

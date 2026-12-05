@@ -105,7 +105,7 @@ $count = count( $studies );
 	<section class="cs-body-section" id="case-studies">
 		<div class="container">
 			<?php if ( $any_demo ) : ?>
-				<p class="cs-note" data-reveal><strong>Demo content.</strong> These examples are illustrative placeholders, not client results. Add a real Case Study in wp-admin and it appears here automatically; delete the demo set from Settings &rarr; RansTech Settings.</p>
+				<p class="cs-note" data-reveal><strong>How to read this page.</strong> These are capability studies: the kinds of engagement we build and how we deliver them, described without client names or measured results. Each one is replaced by a client-verified case study as projects complete.</p>
 			<?php endif; ?>
 
 			<?php if ( ! $studies ) : ?>

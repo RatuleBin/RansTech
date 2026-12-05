@@ -71,7 +71,9 @@ if ( post_type_exists( 'rgp_testimonial' ) ) {
 		);
 	}
 }
+$rt_testimonials_are_placeholders = false;
 if ( ! $testimonials ) {
+	$rt_testimonials_are_placeholders = true;
 	$testimonials = array(
 		array( 'I used to dread Mondays because of the voicemail pile. Now the calls are already sorted by the time I get in, with the address and what\'s actually wrong. Honestly the best money I\'ve spent on the business this year.', 'Daniel Brooks', 'Owner, Brooks & Sons Plumbing', 'A pipe burst on a Sunday night and the agent still took the booking. Our tech arrived knowing exactly what he was walking into.' ),
 		array( 'I was sceptical, I\'ll be honest. I thought callers would hang up the second they realised it wasn\'t a person. Nobody did. Two customers even left a review saying how friendly the call was.', 'Priya Nair', 'Operations Manager, ClearFlow Home Services', '' ),
@@ -323,8 +325,8 @@ get_header();
 			<div class="t-glow t-glow--b" aria-hidden="true"></div>
 			<div class="container" data-reveal>
 				<div class="t-head">
-					<p class="t-kicker">05 / WHAT CLIENTS SAY</p>
-					<h2>Real calls. <span class="grad">Real relief.</span></h2>
+					<p class="t-kicker"><?php echo $rt_testimonials_are_placeholders ? '05 / WHAT A CLIENT CONVERSATION SOUNDS LIKE' : '05 / WHAT CLIENTS SAY'; ?></p>
+					<h2><?php echo $rt_testimonials_are_placeholders ? 'The call they wish they had. <span class="grad">From the owner\'s side.</span>' : 'Real calls. <span class="grad">Real relief.</span>'; ?></h2>
 					<p class="t-sub">Here&rsquo;s how it feels from the other side of the phone, in our clients&rsquo; own words.</p>
 					<ul class="t-proof">
 						<li><span><strong><span data-count="50">50</span>+</strong> AI agents delivered</span></li>
@@ -332,6 +334,12 @@ get_header();
 						<li><span><strong>People in control</strong> of every customer conversation</span></li>
 					</ul>
 				</div>
+
+				<?php if ( $rt_testimonials_are_placeholders ) : ?>
+					<p class="t-disclaimer">
+						<strong>Illustrative examples.</strong> The quotes below are written to show the kind of feedback we work for &mdash; they are not real client testimonials. Real reviews replace them here automatically as soon as they exist.
+					</p>
+				<?php endif; ?>
 
 				<div class="t-slider" data-t-slider aria-roledescription="carousel" aria-label="Client reviews">
 					<div class="t-viewport" data-t-viewport tabindex="0">

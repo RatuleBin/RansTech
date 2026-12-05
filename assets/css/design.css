@@ -592,6 +592,15 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 	.status i { animation: none; }
 }
 
+/* Placeholder disclosures must be readable on the dark testimonial section. */
+.t-disclaimer {
+	max-width: 720px; margin: 0 auto 26px; padding: 12px 18px;
+	border: 1px solid rgba(231, 169, 84, .38); border-radius: 14px;
+	background: rgba(231, 169, 84, .12); color: #f3dcb6;
+	font-size: 13.5px; line-height: 1.6; text-align: left;
+}
+.t-disclaimer strong { color: #ffe9c7; }
+
 /* ---------- Testimonials: friendlier + livelier (v1.6) ---------- */
 .t-slide { opacity: .62; }
 .t-chip {
