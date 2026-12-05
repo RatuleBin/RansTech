@@ -20,7 +20,8 @@ $sent   = isset( $_GET['rgp_sent'] ) ? sanitize_key( wp_unslash( $_GET['rgp_sent
 $status = '';
 $class  = '';
 if ( '1' === $sent || '0' === $sent ) {
-	$status = isset( $_GET['rgp_msg'] ) ? sanitize_text_field( rawurldecode( wp_unslash( $_GET['rgp_msg'] ) ) ) : '';
+	// $_GET is already URL-decoded by PHP; decoding again would mangle % and + characters.
+	$status = isset( $_GET['rgp_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['rgp_msg'] ) ) : '';
 	$class  = '1' === $sent ? ' ok is-ok' : ' err is-err';
 }
 ?>

@@ -51,8 +51,7 @@ $journey = array(
  * Testimonials in wp-admin (title = name, editor = quote, "Role / company" box).
  * As soon as one real testimonial exists, the demo ones below are no longer shown.
  */
-$testimonials   = array();
-$testimonial_demo = true;
+$testimonials = array();
 if ( post_type_exists( 'rgp_testimonial' ) ) {
 	$real_posts = get_posts( array(
 		'post_type'   => 'rgp_testimonial',
@@ -68,9 +67,6 @@ if ( post_type_exists( 'rgp_testimonial' ) ) {
 			get_post_meta( $tp->ID, '_rgp_takeaway', true ),
 			get_the_post_thumbnail_url( $tp->ID, 'thumbnail' ),
 		);
-	}
-	if ( $testimonials ) {
-		$testimonial_demo = false;
 	}
 }
 if ( ! $testimonials ) {
@@ -91,7 +87,6 @@ $takeaways = array(
 	'Tom Hendricks'  => 'Paid for itself in month one',
 	'Elena Rossi'    => 'Clear updates, no jargon',
 );
-$featured     = null; // all reviews now live in the slider
 $avatar_tones = array( 'linear-gradient(135deg,#d66b5d,#e7a954)', 'linear-gradient(135deg,#74c1d9,#2f8fb0)', 'linear-gradient(135deg,#e7a954,#d66b5d)', 'linear-gradient(135deg,#052a3c,#2f8fb0)', 'linear-gradient(135deg,#d66b5d,#994439)' );
 $initials = function ( $name ) {
 	$parts = preg_split( '/\s+/', trim( $name ) );

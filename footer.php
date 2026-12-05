@@ -44,7 +44,7 @@ $whatsapp = get_theme_mod( 'ranstech_whatsapp_url', 'https://wa.me/+880157511547
 				</nav>
 
 				<div class="footer-col footer-contact">
-					<h4>Let&rsquo;s talk</h4>
+					<h4>Let’s talk</h4>
 					<p>Ready to connect the pieces? Book a call and we&rsquo;ll map the right automation for your business.</p>
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 					<a class="footer-mail" href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo esc_html( $email ); ?></a>
