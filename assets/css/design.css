@@ -30,7 +30,17 @@
 }
 
 /* ---------- Base ---------- */
-html { scroll-padding-top: 96px; }
+/*
+ * The header is 84px tall and sticky (96px with the admin bar), so anchor jumps
+ * were landing with the target heading tucked underneath it — the first line of
+ * a section looked cut off or missing. Offset the scroll target instead.
+ */
+html { scroll-padding-top: 104px; }
+.admin-bar { scroll-padding-top: 136px; }
+html { scroll-behavior: smooth; }
+@media (max-width: 782px) {
+	html, .admin-bar { scroll-padding-top: 96px; }
+}
 body {
 	font-family: var(--f-body);
 	font-weight: 500;
@@ -50,10 +60,33 @@ a { transition: color .2s ease; }
 .skip-link:focus { left: 12px; }
 
 /* Gradient accent text */
+/*
+ * Two failures made this text invisible: a transparent fill applied without a
+ * working background-clip, and the accent colour on a dark section where the
+ * gradient's bottom stop disappeared. The v2 rule sets the transparent fill
+ * only where background-clip:text is supported, and keeps a solid colour in a
+ * dark parent so the words always have contrast.
+ */
 .grad {
 	background: linear-gradient(100deg, var(--coral) 0%, var(--sand) 55%, var(--sky) 110%);
 	-webkit-background-clip: text; background-clip: text;
-	-webkit-text-fill-color: transparent; color: transparent;
+	color: var(--coral-deep);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+	.grad { -webkit-text-fill-color: transparent; color: transparent; }
+}
+/*
+ * Inside dark sections the gradient's coral/sand stops are too dark to read, and
+ * a transparent fill over a dark background reads as missing text. These keep a
+ * solid, high-contrast colour instead.
+ */
+.testimonials .t-head .grad,
+.t-cta .grad,
+.cta-panel .grad,
+.final-cta .grad,
+.price-card .grad,
+.voice-card .grad {
+	-webkit-text-fill-color: currentColor; color: #fff; background: none;
 }
 
 /* ---------- Eyebrows ---------- */
@@ -492,7 +525,17 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 .rgp-top { border-radius: 14px; }
 
 /* ---------- Motion ---------- */
-[data-reveal] { transform: translateY(32px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+/*
+ * The hidden state lives in a .js-reveal class rather than in [data-reveal]
+ * itself, so text can only be invisible when JavaScript has actually announced
+ * itself (see the inline snippet in functions.php). Previously a failed or
+ * blocked main.js left whole sections at opacity 0.
+ */
+/* Visible by default — this is what overrides the opacity:0 rule in main.css. */
+[data-reveal] { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); }
+/* Hidden only once JS has flagged that it is running (see functions.php). */
+.js-reveal [data-reveal] { opacity: 0; transform: translateY(32px); }
+.js-reveal [data-reveal].revealed { opacity: 1; transform: none; }
 [data-reveal].revealed .service-grid > *,
 [data-reveal].revealed .capability-grid > *,
 [data-reveal].revealed .benefit-grid > *,

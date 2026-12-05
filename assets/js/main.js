@@ -42,16 +42,40 @@
 	}
 
 	/* ---------- Scroll reveal ---------- */
+	/*
+	 * [data-reveal] starts at opacity 0, so if this never runs the text is
+	 * invisible even though it is in the DOM (failed request, cached/deferred
+	 * script, a JS error earlier in the page). Two guards:
+	 *  1. a <noscript> rule in functions.php covers JS being off entirely;
+	 *  2. this safety timer reveals everything after 3s no matter what, so a
+	 *     slow or broken observer can never leave content hidden.
+	 */
 	var items = document.querySelectorAll('[data-reveal]');
+	var revealAll = function () {
+		items.forEach(function (item) { item.classList.add('revealed'); });
+	};
+
 	if ('IntersectionObserver' in window) {
 		var observer = new IntersectionObserver(function (entries) {
 			entries.forEach(function (entry) {
-				if (entry.isIntersecting) { entry.target.classList.add('revealed'); }
+				if (entry.isIntersecting) {
+					entry.target.classList.add('revealed');
+					observer.unobserve(entry.target);
+				}
 			});
-		}, { threshold: 0.12 });
+		}, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
 		items.forEach(function (item) { observer.observe(item); });
+
+		window.setTimeout(function () {
+			var stuck = document.querySelectorAll('[data-reveal]:not(.revealed)');
+			/* Only force blocks that are already in (or above) the viewport. */
+			stuck.forEach(function (item) {
+				var r = item.getBoundingClientRect();
+				if (r.top < window.innerHeight && r.bottom > 0) { item.classList.add('revealed'); }
+			});
+		}, 3000);
 	} else {
-		items.forEach(function (item) { item.classList.add('revealed'); });
+		revealAll();
 	}
 
 

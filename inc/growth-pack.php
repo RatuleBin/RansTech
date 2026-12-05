@@ -77,6 +77,7 @@ add_action( 'add_meta_boxes', function () {
 		foreach ( array( 'client' => 'Client / industry', 'before' => 'Before', 'after' => 'After', 'result' => 'Headline result (e.g. 60% fewer missed calls)', 'tools' => 'Tools used (e.g. n8n, Retell, HubSpot)' ) as $k => $l ) {
 			printf( '<p><label>%s<br><textarea class="widefat" rows="2" name="rgp_%s">%s</textarea></label></p>', esc_html( $l ), esc_attr( $k ), esc_textarea( get_post_meta( $p->ID, '_rgp_' . $k, true ) ) );
 		}
+		echo '<p><strong>Note:</strong> leave Before / After / Result empty if you would rather write these into the editor above as headings and paragraphs. Fields left empty are not printed twice.</p>';
 	}, 'rgp_case_study' );
 } );
 add_action( 'save_post', function ( $id ) {

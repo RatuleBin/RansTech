@@ -60,9 +60,15 @@ function ranstech_resource_hints( $urls, $type ) {
 }
 add_filter( 'wp_resource_hints', 'ranstech_resource_hints', 10, 2 );
 
-/* Show content if JavaScript is off (scroll-reveal needs JS). */
+/*
+ * Scroll-reveal needs JavaScript, so the hidden state is opt-in: this marks the
+ * document as .js-reveal only when JS is actually running. If the script is
+ * blocked, fails, or is cached without this snippet, the text stays visible
+ * instead of being left at opacity 0.
+ */
 function ranstech_head_extras() {
 	echo '<noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>' . "\n";
+	echo '<script>document.documentElement.classList.add("js-reveal");</script>' . "\n";
 	if ( ! has_site_icon() ) {
 		printf( '<link rel="icon" href="%s" type="image/png">' . "\n", esc_url( get_theme_file_uri( 'assets/images/favicon.png' ) ) );
 	}
