@@ -2,7 +2,7 @@
 /**
  * Extras, built into the theme (formerly the "RansTech Extras" plugin):
  * Organization + FAQPage structured data, click analytics.
- * The n8n webhook lives in Settings -> RansTech Settings.
+ * The n8n webhook is configured in Settings -> RansTech Settings.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
