@@ -36,6 +36,17 @@ add_action( 'wp_enqueue_scripts', 'ranstech_design_assets', 30 );
 function ranstech_case_study_assets() {
 	$ver = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'ranstech-case-studies', get_theme_file_uri( 'assets/css/case-studies.css' ), array( 'ranstech-design' ), $ver );
+
+	// Filter chips are the only interactive part; load their script on that page only.
+	if ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+		wp_enqueue_script(
+			'ranstech-case-studies',
+			get_theme_file_uri( 'assets/js/case-studies.js' ),
+			array(),
+			$ver,
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'ranstech_case_study_assets', 40 );
 

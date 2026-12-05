@@ -1,13 +1,16 @@
 <?php
 /**
- * Case studies page — served automatically at /case-studies/ .
+ * Template Name: Case Studies
  *
- * The page is rendered from theme code, so it exists as soon as the theme is
- * active and needs no page created in wp-admin. It lists the "Case Studies"
- * entries; until some exist it shows the demo set from inc/case-studies.php.
+ * Case studies page, used at /case-studies/ (routed by inc/case-study-route.php)
+ * and for any page where this template is picked in Page Attributes.
  *
- * This template also loads for the "case-studies" page slug, but
- * ranstech_case_studies_route() is what guarantees the URL exists.
+ * It lists the "Case Studies" entries. Until some exist it shows the demo set
+ * from inc/case-studies.php so the page is never empty during a build.
+ *
+ * When a real page exists, its title becomes the H1, its first paragraph fills
+ * the hero and the rest of the content is shown under the cards — so the page can
+ * be edited in wp-admin without touching theme code.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,31 +20,77 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $studies = ranstech_case_studies( array( 'limit' => 12 ) );
-$page    = get_page_by_path( 'case-studies' );
-$intro   = $page && $page->post_content ? apply_filters( 'the_content', $page->post_content ) : '';
-$any_demo = false;
+$page    = ranstech_case_studies_page();
+
+$eyebrow  = __( 'Case Studies', 'ranstech-digital' );
+$headline = __( 'Work that removed the busywork', 'ranstech-digital' );
+$lede     = __( 'Real problems, the systems we built, and the difference they made. Each one started with a single repetitive task that was quietly costing time.', 'ranstech-digital' );
+$footnote = '';
+
+if ( $page && $page->post_content ) {
+	// The page's own words win, so the copy can be changed in wp-admin.
+	$paras = preg_split( '/\R\s*\R/', trim( $page->post_content ) );
+	$paras = array_values( array_filter( array_map( 'trim', (array) $paras ), 'strlen' ) );
+
+	if ( $page->post_title ) {
+		$headline = get_the_title( $page );
+	}
+	if ( $paras ) {
+		$lede = array_shift( $paras );
+	}
+	if ( $paras ) {
+		$footnote = implode( "\n\n", $paras );
+	}
+}
+
+$cats_used = ranstech_case_study_cats_used( $studies );
+$any_demo  = false;
 foreach ( $studies as $cs ) {
 	if ( ! empty( $cs['demo'] ) ) {
 		$any_demo = true;
 		break;
 	}
 }
+
+$count = count( $studies );
 ?>
-<main id="top">
-	<section class="page-hero">
-		<div class="orb orb-one" aria-hidden="true"></div>
-		<div class="orb orb-two" aria-hidden="true"></div>
+<main id="top" class="cs-page">
+	<section class="cs-hero">
+		<div class="cs-hero__orb cs-hero__orb--one" aria-hidden="true"></div>
+		<div class="cs-hero__orb cs-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
-			<p class="eyebrow">CASE STUDIES</p>
-			<h1>Work that removed the busywork</h1>
-			<p class="page-hero-copy">Real problems, the systems we built, and the difference they made. Each one started with a single repetitive task that was quietly costing time.</p>
+			<div class="cs-hero__grid">
+				<div class="cs-hero__text">
+					<p class="eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+					<h1 class="cs-hero__title"><?php echo esc_html( $headline ); ?></h1>
+					<p class="cs-hero__lede"><?php echo esc_html( $lede ); ?></p>
+					<p class="cs-hero__actions">
+						<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
+						<a class="cs-hero__link" href="#case-studies">Read the case studies &darr;</a>
+					</p>
+				</div>
+				<div class="cs-hero__stats" aria-hidden="true">
+					<div class="cs-hero__stat">
+						<strong><?php echo esc_html( $count ); ?></strong>
+						<span><?php esc_html_e( 'documented builds', 'ranstech-digital' ); ?></span>
+					</div>
+					<div class="cs-hero__stat">
+						<strong>24/7</strong>
+						<span><?php esc_html_e( 'coverage after go-live', 'ranstech-digital' ); ?></span>
+					</div>
+					<div class="cs-hero__stat">
+						<strong>&minus;4h</strong>
+						<span><?php esc_html_e( 'off the first reply', 'ranstech-digital' ); ?></span>
+					</div>
+				</div>
+			</div>
 		</div>
 	</section>
 
-	<section class="section cs-page">
+	<section class="cs-body-section" id="case-studies">
 		<div class="container">
-			<?php if ( $intro ) : ?>
-				<div class="cs-intro entry" data-reveal><?php echo wp_kses_post( $intro ); ?></div>
+			<?php if ( $any_demo ) : ?>
+				<p class="cs-note" data-reveal><strong>Demo content.</strong> These examples are illustrative placeholders, not client results. Add a real Case Study in wp-admin and it appears here automatically; delete the demo set from Settings &rarr; RansTech Settings.</p>
 			<?php endif; ?>
 
 			<?php if ( ! $studies ) : ?>
@@ -51,15 +100,29 @@ foreach ( $studies as $cs ) {
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 				</div>
 			<?php else : ?>
-				<?php if ( $any_demo ) : ?>
-					<p class="cs-note" data-reveal><strong>Demo content.</strong> These examples are illustrative placeholders, not client results. Add a real Case Study in wp-admin and it appears here automatically; delete the demo set from Settings &rarr; RansTech Settings.</p>
+				<?php if ( count( $cats_used ) > 1 ) : ?>
+					<div class="cs-filter" role="group" aria-label="<?php esc_attr_e( 'Filter case studies', 'ranstech-digital' ); ?>">
+						<button type="button" class="cs-filter__btn is-active" data-cs-filter="all" aria-pressed="true"><?php esc_html_e( 'All work', 'ranstech-digital' ); ?></button>
+						<?php foreach ( $cats_used as $slug => $label ) : ?>
+							<button type="button" class="cs-filter__btn" data-cs-filter="<?php echo esc_attr( $slug ); ?>" aria-pressed="false"><?php echo esc_html( $label ); ?></button>
+						<?php endforeach; ?>
+					</div>
 				<?php endif; ?>
 
-				<div class="cs-list" data-reveal>
-					<?php foreach ( $studies as $cs ) : ?>
-						<?php echo ranstech_render_case_study( $cs ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside the renderer. ?>
-					<?php endforeach; ?>
+				<div class="cs-list" data-cs-list>
+					<?php
+					$i = 0;
+					foreach ( $studies as $cs ) :
+						$i++;
+						// The first study gets the wide layout when there is more than one.
+						echo ranstech_render_case_study( $cs, $i, ( 1 === $i && count( $studies ) > 1 ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside the renderer.
+					endforeach;
+					?>
 				</div>
+			<?php endif; ?>
+
+			<?php if ( $footnote ) : ?>
+				<div class="cs-intro entry" data-reveal><?php echo wp_kses_post( wpautop( $footnote ) ); ?></div>
 			<?php endif; ?>
 		</div>
 	</section>

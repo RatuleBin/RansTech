@@ -63,6 +63,7 @@ Stylesheets are deliberately layered and override each other in this order
 3. `assets/css/extras.css` — styles for the merged former plugins
 4. `assets/css/design.css` — final design pass
 5. `assets/css/case-studies.css` — case study page and cards (loads last, wins ties)
+   `assets/js/case-studies.js` — category filter chips, loaded on that page only
 
 Change a rule in the **latest** layer that touches it, or later layers will
 override you.
@@ -105,7 +106,7 @@ required.
 
 - **Leads** (`rgp_lead`) — form submissions, admin-only
 - **Testimonials** (`rgp_testimonial`) — supports a featured image for the reviewer photo
-- **Case Studies** (`rgp_case_study`) — shown on the `/case-studies/` page
+- **Case Studies** (`rgp_case_study`) — shown on the `/case-studies/` page (also `/case-study/`)
 
 ### Case studies page
 
@@ -120,9 +121,18 @@ soon as the theme is active — there is no page to create. It lists every
 - **Going live:** add a real Case Study in wp-admin. As soon as one exists the demo
   set disappears. "Settings → RansTech Settings → Install demo content" imports the
   demo set as editable posts if you would rather rewrite them than delete them.
-- **Precedence:** if you create a page with the slug `case-studies`, that page wins
-  and the theme route steps aside, so the page can be edited in wp-admin.
-- To change the intro copy or the demo examples, edit `inc/case-studies.php`.
+- **Both slugs work:** `/case-studies/` and `/case-study/` (singular) are routed to
+  the same layout. A page called "Case Study" in wp-admin usually gets the singular
+  slug, so it no longer needs renaming to get the modern page.
+- **Your own page, your own copy:** if a page exists with either slug, its title
+  becomes the H1, its first paragraph fills the hero and the rest of the content is
+  printed under the cards — but it is still rendered by `page-case-studies.php`,
+  never by the plain `page.php`.
+- **Template choice is optional:** the layout is picked up automatically from the
+  slug. It can also be chosen explicitly in the page editor under
+  **Page Attributes → Template → "Case Studies"**, which is useful for a page with
+  any other slug.
+- To change the built-in intro copy or the demo examples, edit `inc/case-studies.php`.
 
 Client photos are optional. Drop a square image in `assets/images/clients/` named
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With

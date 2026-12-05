@@ -15,6 +15,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Service categories used for the filter chips on the case studies page.
+ *
+ * @return array slug => label
+ */
+function ranstech_case_study_cats() {
+	return array(
+		'voice' => 'AI Voice Agent',
+		'n8n'   => 'n8n Automation',
+		'crm'   => 'CRM Automation',
+		'web'   => 'Web & White Label',
+	);
+}
+
+/**
  * Demo case studies, written around RansTech Digital's actual offers:
  * AI voice receptionists for plumbing, n8n lead intake, CRM automation and
  * white-label web development.
@@ -28,74 +42,117 @@ if ( ! defined( 'ABSPATH' ) ) {
 function ranstech_case_studies_demo() {
 	return array(
 		array(
-			'title'   => 'Every after-hours call answered for a plumbing company',
-			'client'  => 'Brooks & Sons Plumbing',
-			'sector'  => 'Plumbing · 6 vans · United States',
-			'before'  => 'Calls after 5pm went to voicemail. The office called people back the next morning, by which time most had rung another plumber.',
-			'after'   => 'Ava answers on the first ring, takes the address and the problem, flags burst pipes as urgent and books the visit straight into the schedule.',
-			'result'  => '38% more after-hours jobs booked',
-			'tools'   => 'AI voice agent, n8n, Twilio, HubSpot',
-			'metrics' => array(
+			'title'    => 'Every after-hours call answered for a plumbing company',
+			'client'   => 'Brooks & Sons Plumbing',
+			'sector'   => 'Plumbing · 6 vans · United States',
+			'category' => 'voice',
+			'before'   => 'Calls after 5pm went to voicemail. The office called people back the next morning, by which time most had rung another plumber.',
+			'after'    => 'Ava answers on the first ring, takes the address and the problem, flags burst pipes as urgent and books the visit straight into the schedule.',
+			'result'   => '38% more after-hours jobs booked',
+			'tools'    => 'AI voice agent, n8n, Twilio, HubSpot',
+			'metrics'  => array(
 				array( '24/7', 'call coverage' ),
 				array( '38%', 'more after-hours jobs' ),
 			),
-			'body'    => array(
+			'body'     => array(
 				'The owner was doing quotes all day and could not answer the phone while under a sink. Voicemail was losing work quietly: callers rarely leave a message for a plumber they have never used.',
 				'We set up an AI receptionist that answers in the company\'s name, asks the questions a dispatcher would ask, and routes anything urgent to the on-call technician by SMS. n8n writes the job to the CRM and texts the customer a confirmation, so nobody re-types an address.',
 			),
 		),
 		array(
-			'title'   => 'Website enquiries answered in under a minute',
-			'client'  => 'ClearFlow Home Services',
-			'sector'  => 'Home services · Canada',
-			'before'  => 'Form enquiries sat in a shared inbox. First reply averaged 4 hours 20 minutes, and hot leads had often booked elsewhere before anyone opened the email.',
-			'after'   => 'An n8n workflow replies instantly, asks two qualifying questions, scores the lead and notifies the right person in Slack. Nothing sits in an inbox overnight.',
-			'result'  => 'First reply in under 60 seconds',
-			'tools'   => 'n8n, AI agent, Gmail, Slack, HubSpot',
-			'metrics' => array(
+			'title'    => 'Website enquiries answered in under a minute',
+			'client'   => 'ClearFlow Home Services',
+			'sector'   => 'Home services · Canada',
+			'category' => 'n8n',
+			'before'   => 'Form enquiries sat in a shared inbox. First reply averaged 4 hours 20 minutes, and hot leads had often booked elsewhere before anyone opened the email.',
+			'after'    => 'An n8n workflow replies instantly, asks two qualifying questions, scores the lead and notifies the right person in Slack. Nothing sits in an inbox overnight.',
+			'result'   => 'First reply in under 60 seconds',
+			'tools'    => 'n8n, AI agent, Gmail, Slack, HubSpot',
+			'metrics'  => array(
 				array( '< 1 min', 'first response' ),
 				array( '0', 'leads left overnight' ),
 			),
-			'body'    => array(
+			'body'     => array(
 				'Speed is the whole game in home services. The team was not slow because they did not care; the enquiry simply landed in the same inbox as invoices and supplier mail.',
 				'The workflow now watches the form, sends a helpful reply within seconds and qualifies the job before a human sees it. The owner gets a short Slack message with the address, the service and how urgent it is.',
 			),
 		),
 		array(
-			'title'   => 'One CRM pipeline instead of three spreadsheets',
-			'client'  => 'Webb Heating & Air',
-			'sector'  => 'HVAC · United States',
-			'before'  => 'Leads lived in three spreadsheets and a notebook. Follow-ups depended on whoever remembered, and there was no single view of what was in the pipeline.',
-			'after'   => 'Every enquiry lands in one CRM pipeline with the source, the service and the next step. Automatic follow-up reminders replace memory.',
-			'result'  => '200+ hours of admin saved a year',
-			'tools'   => 'n8n, CRM automation, Google Sheets',
-			'metrics' => array(
+			'title'    => 'One CRM pipeline instead of three spreadsheets',
+			'client'   => 'Webb Heating & Air',
+			'sector'   => 'HVAC · United States',
+			'category' => 'crm',
+			'before'   => 'Leads lived in three spreadsheets and a notebook. Follow-ups depended on whoever remembered, and there was no single view of what was in the pipeline.',
+			'after'    => 'Every enquiry lands in one CRM pipeline with the source, the service and the next step. Automatic follow-up reminders replace memory.',
+			'result'   => '200+ hours of admin saved a year',
+			'tools'    => 'n8n, CRM automation, Google Sheets',
+			'metrics'  => array(
 				array( '200+ hrs', 'admin saved / year' ),
 				array( '1', 'pipeline, not 3' ),
 			),
-			'body'    => array(
+			'body'     => array(
 				'The business had grown past the point where spreadsheets could keep up, but nobody had time to migrate everything by hand.',
 				'We mapped the real process first, then built the automation around it: one pipeline, automatic record creation, and reminders for anything that has not moved in three days. The team kept their existing tools; the copy-paste went away.',
 			),
 		),
 		array(
-			'title'   => 'A white-label web team for an agency',
-			'client'  => 'Whitlock Drainage (agency partner)',
-			'sector'  => 'White-label web development · United Kingdom',
-			'before'  => 'The agency was turning down web work because their designer was already at capacity, and subcontractors kept missing handover dates.',
-			'after'   => 'A remote build team handled design and WordPress delivery under the agency\'s own brand, with a fixed handover checklist and staging review before every go-live.',
-			'result'  => '12 client sites delivered in 6 weeks',
-			'tools'   => 'WordPress, white-label process, staging',
-			'metrics' => array(
+			'title'    => 'A white-label web team for an agency',
+			'client'   => 'Whitlock Drainage (agency partner)',
+			'sector'   => 'White-label web development · United Kingdom',
+			'category' => 'web',
+			'before'   => 'The agency was turning down web work because their designer was already at capacity, and subcontractors kept missing handover dates.',
+			'after'    => 'A remote build team handled design and WordPress delivery under the agency\'s own brand, with a fixed handover checklist and staging review before every go-live.',
+			'result'   => '12 client sites delivered in 6 weeks',
+			'tools'    => 'WordPress, white-label process, staging',
+			'metrics'  => array(
 				array( '12', 'sites in 6 weeks' ),
 				array( '100%', 'on-time handover' ),
 			),
-			'body'    => array(
+			'body'     => array(
 				'White-label work only succeeds when the end client never notices a second team. That means the agency keeps the relationship and the branding; the build happens quietly behind it.',
 				'We run a fixed handover: staging link for review, a launch checklist, and a short Loom walkthrough for the account manager so they can answer questions without asking us.',
 			),
 		),
 	);
+}
+
+/**
+ * Work out which service category a case study belongs to.
+ *
+ * Uses the explicit category when present, then falls back to the words in the
+ * tools/title/sector, so real wp-admin entries get a chip without extra fields.
+ *
+ * @param array $cs Case study.
+ * @return string Category slug, or '' when nothing matches.
+ */
+function ranstech_case_study_category( $cs ) {
+	$cats = ranstech_case_study_cats();
+	if ( ! empty( $cs['category'] ) && isset( $cats[ $cs['category'] ] ) ) {
+		return $cs['category'];
+	}
+
+	$haystack = strtolower( trim(
+		( isset( $cs['tools'] ) ? $cs['tools'] : '' ) . ' ' .
+		( isset( $cs['title'] ) ? $cs['title'] : '' ) . ' ' .
+		( isset( $cs['sector'] ) ? $cs['sector'] : '' )
+	) );
+
+	// Order matters: the most specific tool wins, and loose words are avoided so
+	// "Website enquiries" is not filed under web builds.
+	$order = array(
+		'n8n'   => array( 'n8n', 'zapier', 'make.com', 'workflow' ),
+		'voice' => array( 'voice', 'receptionist', 'phone agent', 'retell', 'vapi', 'twilio' ),
+		'crm'   => array( 'crm', 'pipeline', 'hubspot', 'spreadsheet', 'gohighlevel' ),
+		'web'   => array( 'wordpress', 'white-label', 'white label', 'website build', 'woocommerce' ),
+	);
+	foreach ( $order as $slug => $needles ) {
+		foreach ( $needles as $needle ) {
+			if ( false !== strpos( $haystack, $needle ) ) {
+				return $slug;
+			}
+		}
+	}
+	return '';
 }
 
 /**
@@ -126,17 +183,18 @@ function ranstech_case_studies( $args = array() ) {
 			$body = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $post->post_content ) ) );
 			$body = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
 			$out[] = array(
-				'title'   => get_the_title( $post ),
-				'client'  => (string) get_post_meta( $post->ID, '_rgp_client', true ),
-				'sector'  => '',
-				'before'  => (string) get_post_meta( $post->ID, '_rgp_before', true ),
-				'after'   => (string) get_post_meta( $post->ID, '_rgp_after', true ),
-				'result'  => (string) get_post_meta( $post->ID, '_rgp_result', true ),
-				'tools'   => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
+				'title'    => get_the_title( $post ),
+				'client'   => (string) get_post_meta( $post->ID, '_rgp_client', true ),
+				'sector'   => '',
+				'category' => '',
+				'before'   => (string) get_post_meta( $post->ID, '_rgp_before', true ),
+				'after'    => (string) get_post_meta( $post->ID, '_rgp_after', true ),
+				'result'   => (string) get_post_meta( $post->ID, '_rgp_result', true ),
+				'tools'    => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
 				// Metrics are optional on real entries; keep the panel consistent without them.
-				'metrics' => array(),
-				'body'    => $body,
-				'demo'    => '1' === get_post_meta( $post->ID, '_rgp_demo', true ),
+				'metrics'  => array(),
+				'body'     => $body,
+				'demo'     => '1' === get_post_meta( $post->ID, '_rgp_demo', true ),
 			);
 		}
 	}
@@ -148,37 +206,96 @@ function ranstech_case_studies( $args = array() ) {
 		}
 	}
 
+	// Resolve a category for every entry once, so the renderer stays simple.
+	foreach ( $out as $i => $cs ) {
+		$out[ $i ]['category'] = ranstech_case_study_category( $cs );
+	}
+
 	return $out;
 }
 
 /**
- * Render one case study as a card. Kept as a function so the markup is identical
- * everywhere it appears and can be unit tested.
+ * Which categories are actually used, in the canonical order.
  *
- * @param array $cs Case study as returned by ranstech_case_studies().
+ * @param array $studies Case studies.
+ * @return array slug => label
+ */
+function ranstech_case_study_cats_used( $studies ) {
+	$used = array();
+	foreach ( $studies as $cs ) {
+		if ( ! empty( $cs['category'] ) ) {
+			$used[ $cs['category'] ] = true;
+		}
+	}
+	$out = array();
+	foreach ( ranstech_case_study_cats() as $slug => $label ) {
+		if ( isset( $used[ $slug ] ) ) {
+			$out[ $slug ] = $label;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Render one case study as a card.
+ *
+ * @param array $cs       Case study as returned by ranstech_case_studies().
+ * @param int   $index    1-based position, shown as the card number.
+ * @param bool  $featured Render the larger, two-column layout.
  * @return string HTML.
  */
-function ranstech_render_case_study( $cs ) {
+function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$cs = wp_parse_args( $cs, array(
 		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
 		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
-		'body' => array(), 'demo' => false,
+		'body' => array(), 'demo' => false, 'category' => '',
 	) );
 
+	$cats   = ranstech_case_study_cats();
+	$cat    = $cs['category'];
 	$anchor = sanitize_title( $cs['title'] );
-	$html   = '<article class="cs-card' . ( $cs['demo'] ? ' cs-card--demo' : '' ) . '" id="' . esc_attr( $anchor ) . '">';
+	$class  = 'cs-card';
+	if ( $featured ) {
+		$class .= ' cs-card--featured';
+	}
+	if ( $cs['demo'] ) {
+		$class .= ' cs-card--demo';
+	}
+
+	$html  = '<article class="' . esc_attr( $class ) . '" id="' . esc_attr( $anchor ) . '"'
+		. ' data-cat="' . esc_attr( $cat ) . '" data-reveal>';
+	$html .= '<div class="cs-card__grid"><div class="cs-card__main">';
 
 	$html .= '<header class="cs-card__head">';
-	if ( $cs['sector'] ) {
-		$html .= '<p class="cs-card__sector">' . esc_html( $cs['sector'] ) . '</p>';
+	$html .= '<div class="cs-card__meta">';
+	$html .= '<span class="cs-card__num" aria-hidden="true">' . esc_html( str_pad( (string) $index, 2, '0', STR_PAD_LEFT ) ) . '</span>';
+	if ( $cat && isset( $cats[ $cat ] ) ) {
+		$html .= '<span class="cs-card__cat">' . esc_html( $cats[ $cat ] ) . '</span>';
 	}
+	$html .= '</div>';
+
 	if ( $cs['title'] ) {
 		$html .= '<h2 class="cs-card__title">' . esc_html( $cs['title'] ) . '</h2>';
 	}
-	if ( $cs['client'] ) {
-		$html .= '<p class="cs-card__client">' . esc_html( $cs['client'] ) . '</p>';
+
+	$byline = array_filter( array( $cs['client'], $cs['sector'] ) );
+	if ( $byline ) {
+		$html .= '<p class="cs-card__client">' . esc_html( implode( ' · ', $byline ) ) . '</p>';
 	}
 	$html .= '</header>';
+
+	if ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
+		$html .= '<div class="cs-body">';
+		foreach ( $cs['body'] as $paragraph ) {
+			if ( '' === trim( (string) $paragraph ) ) {
+				continue;
+			}
+			$html .= '<p>' . esc_html( $paragraph ) . '</p>';
+		}
+		$html .= '</div>';
+	}
+
+	$html .= '</div><aside class="cs-card__side">';
 
 	if ( ! empty( $cs['metrics'] ) && is_array( $cs['metrics'] ) ) {
 		$html .= '<ul class="cs-metrics">';
@@ -196,10 +313,10 @@ function ranstech_render_case_study( $cs ) {
 	if ( $cs['before'] || $cs['after'] ) {
 		$html .= '<div class="cs-ba">';
 		if ( $cs['before'] ) {
-			$html .= '<div><h3>Before</h3><p>' . esc_html( $cs['before'] ) . '</p></div>';
+			$html .= '<div class="cs-ba__col cs-ba__before"><h3>Before</h3><p>' . esc_html( $cs['before'] ) . '</p></div>';
 		}
 		if ( $cs['after'] ) {
-			$html .= '<div><h3>After</h3><p>' . esc_html( $cs['after'] ) . '</p></div>';
+			$html .= '<div class="cs-ba__col cs-ba__after"><h3>After</h3><p>' . esc_html( $cs['after'] ) . '</p></div>';
 		}
 		$html .= '</div>';
 	}
@@ -208,19 +325,14 @@ function ranstech_render_case_study( $cs ) {
 		$html .= '<p class="cs-result"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
 	}
 
-	if ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
-		$html .= '<div class="cs-body">';
-		foreach ( $cs['body'] as $paragraph ) {
-			if ( '' === trim( (string) $paragraph ) ) {
-				continue;
-			}
-			$html .= '<p>' . esc_html( $paragraph ) . '</p>';
-		}
-		$html .= '</div>';
-	}
+	$html .= '</aside></div>';
 
 	if ( $cs['tools'] ) {
-		$html .= '<p class="cs-tools"><span>Tools</span>' . esc_html( $cs['tools'] ) . '</p>';
+		$html .= '<footer class="cs-card__foot"><span class="cs-tools__label">Tools</span><span class="cs-tools__list">';
+		foreach ( array_filter( array_map( 'trim', explode( ',', $cs['tools'] ) ) ) as $tool ) {
+			$html .= '<span class="cs-chip">' . esc_html( $tool ) . '</span>';
+		}
+		$html .= '</span></footer>';
 	}
 
 	$html .= '</article>';
