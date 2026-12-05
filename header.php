@@ -1,0 +1,28 @@
+<?php
+/**
+ * Site header.
+ */
+?><!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<a class="skip-link" href="#top"><?php esc_html_e( 'Skip to content', 'ranstech-digital' ); ?></a>
+<div class="site-shell">
+	<header class="header">
+		<a href="<?php echo esc_url( home_url( '/#top' ) ); ?>" aria-label="<?php esc_attr_e( 'RansTech Digital home', 'ranstech-digital' ); ?>">
+			<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital">
+		</a>
+		<nav aria-label="<?php esc_attr_e( 'Main navigation', 'ranstech-digital' ); ?>">
+			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">About</a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">Services</a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'voice' ) ); ?>">Voice AI</a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
+		</nav>
+		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
+		<button class="menu-toggle" type="button" aria-label="<?php esc_attr_e( 'Toggle menu', 'ranstech-digital' ); ?>" aria-expanded="false"><span></span><span></span><span></span></button>
+	</header>

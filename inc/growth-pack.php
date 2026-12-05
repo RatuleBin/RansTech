@@ -1,0 +1,467 @@
+<?php
+/**
+ * Growth Pack features, built into the theme (formerly the "RansTech Growth Pack" plugin).
+ * Contact form + leads, lead magnet, floating buttons, testimonials, case studies,
+ * stat counters, voice demo shortcode, savings calculator, announcement bar,
+ * back-to-top, SEO basics, analytics + cookie notice, demo content.
+ *
+ * Option name (rgp_opts), post types (rgp_lead, rgp_testimonial, rgp_case_study),
+ * meta keys and shortcodes are unchanged, so existing data keeps working.
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+
+function rgp_defaults() {
+	return array(
+		'email'        => 'ratul@ranstechdigital.com',
+		'whatsapp'     => '8801575115472',
+		'wa_message'   => 'Hi RansTech Digital, I would like to talk about automation.',
+		'demo_phone'   => '',
+		'voice_audio'  => '',
+		'magnet_file'  => '',
+		'accent'       => '#6c5ce7',
+		'ga_id'        => '',
+		'announce_on'  => '',
+		'announce_txt' => '',
+		'announce_url' => '',
+		'home_title'   => 'AI Automation Agency | n8n, AI Agents, CRM & Voice Agents',
+		'home_desc'    => 'RansTech Digital builds n8n workflows, AI agents, CRM automation and AI voice receptionists for plumbing companies and growing businesses.',
+		'og_image'     => '',
+		'stats'        => "200+|Websites delivered\n2020|Building since\n24/7|AI voice coverage",
+		'show_wa'      => '1',
+		'show_top'     => '1',
+	);
+}
+function rgp_opt( $key ) {
+	$o = wp_parse_args( get_option( 'rgp_opts', array() ), rgp_defaults() );
+	return isset( $o[ $key ] ) ? $o[ $key ] : '';
+}
+
+/* ---------- Post types ---------- */
+add_action( 'init', function () {
+	register_post_type( 'rgp_lead', array(
+		'labels' => array( 'name' => 'Leads', 'singular_name' => 'Lead' ),
+		'public' => false, 'show_ui' => true, 'menu_icon' => 'dashicons-email-alt',
+		'supports' => array( 'title' ), 'capability_type' => 'post',
+		'capabilities' => array( 'create_posts' => 'do_not_allow' ), 'map_meta_cap' => true,
+	) );
+	register_post_type( 'rgp_testimonial', array(
+		'labels' => array( 'name' => 'Testimonials', 'singular_name' => 'Testimonial', 'add_new_item' => 'Add testimonial' ),
+		'public' => false, 'show_ui' => true, 'menu_icon' => 'dashicons-format-quote',
+		'supports' => array( 'title', 'editor', 'thumbnail' ),
+	) );
+	register_post_type( 'rgp_case_study', array(
+		'labels' => array( 'name' => 'Case Studies', 'singular_name' => 'Case Study', 'add_new_item' => 'Add case study' ),
+		'public' => false, 'show_ui' => true, 'menu_icon' => 'dashicons-chart-line',
+		'supports' => array( 'title', 'editor', 'thumbnail' ),
+	) );
+} );
+
+/* ---------- Meta boxes ---------- */
+add_action( 'add_meta_boxes', function () {
+	add_meta_box( 'rgp_lead_d', 'Lead details', function ( $p ) {
+		foreach ( array( 'type', 'name', 'email', 'phone', 'service', 'message' ) as $k ) {
+			printf( '<p><strong>%s:</strong> %s</p>', esc_html( ucfirst( $k ) ), nl2br( esc_html( get_post_meta( $p->ID, '_rgp_' . $k, true ) ) ) );
+		}
+	}, 'rgp_lead' );
+	add_meta_box( 'rgp_t_d', 'Reviewer details', function ( $p ) {
+		wp_nonce_field( 'rgp_meta', 'rgp_meta_n' );
+		printf( '<p><label>Role / company<br><input type="text" class="widefat" name="rgp_role" value="%s"></label></p>', esc_attr( get_post_meta( $p->ID, '_rgp_role', true ) ) );
+		printf( '<p><label>Rating (1-5)<br><input type="number" min="1" max="5" name="rgp_rating" value="%s"></label></p>', esc_attr( get_post_meta( $p->ID, '_rgp_rating', true ) ?: 5 ) );
+		printf( '<p><label>Short takeaway (shown as a tag, e.g. Paid for itself in month one)<br><input type="text" class="widefat" maxlength="45" name="rgp_takeaway" value="%s"></label></p>', esc_attr( get_post_meta( $p->ID, '_rgp_takeaway', true ) ) );
+		printf( '<p><label>Optional highlight ("The moment it clicked" note)<br><textarea class="widefat" rows="2" name="rgp_moment">%s</textarea></label></p>', esc_textarea( get_post_meta( $p->ID, '_rgp_moment', true ) ) );
+		echo '<p>Title = reviewer name, editor = review text, featured image = photo or review screenshot.</p>';
+	}, 'rgp_testimonial' );
+	add_meta_box( 'rgp_c_d', 'Before / after', function ( $p ) {
+		wp_nonce_field( 'rgp_meta', 'rgp_meta_n' );
+		foreach ( array( 'client' => 'Client / industry', 'before' => 'Before', 'after' => 'After', 'result' => 'Headline result (e.g. 60% fewer missed calls)', 'tools' => 'Tools used (e.g. n8n, Retell, HubSpot)' ) as $k => $l ) {
+			printf( '<p><label>%s<br><textarea class="widefat" rows="2" name="rgp_%s">%s</textarea></label></p>', esc_html( $l ), esc_attr( $k ), esc_textarea( get_post_meta( $p->ID, '_rgp_' . $k, true ) ) );
+		}
+	}, 'rgp_case_study' );
+} );
+add_action( 'save_post', function ( $id ) {
+	if ( ! isset( $_POST['rgp_meta_n'] ) || ! wp_verify_nonce( $_POST['rgp_meta_n'], 'rgp_meta' ) || ! current_user_can( 'edit_post', $id ) ) { return; }
+	foreach ( array( 'role', 'rating', 'takeaway', 'moment', 'client', 'before', 'after', 'result', 'tools' ) as $k ) {
+		if ( isset( $_POST[ 'rgp_' . $k ] ) ) { update_post_meta( $id, '_rgp_' . $k, sanitize_textarea_field( wp_unslash( $_POST[ 'rgp_' . $k ] ) ) ); }
+	}
+} );
+
+/* Leads list columns */
+add_filter( 'manage_rgp_lead_posts_columns', function ( $c ) {
+	return array( 'cb' => $c['cb'], 'title' => 'Name', 'rgp_email' => 'Email', 'rgp_type' => 'Type', 'rgp_service' => 'Service', 'date' => 'Date' );
+} );
+add_action( 'manage_rgp_lead_posts_custom_column', function ( $col, $id ) {
+	if ( 'rgp_email' === $col ) { echo esc_html( get_post_meta( $id, '_rgp_email', true ) ); }
+	if ( 'rgp_type' === $col ) { echo esc_html( get_post_meta( $id, '_rgp_type', true ) ); }
+	if ( 'rgp_service' === $col ) { echo esc_html( get_post_meta( $id, '_rgp_service', true ) ); }
+}, 10, 2 );
+
+/* ---------- Settings ---------- */
+add_action( 'admin_menu', function () {
+	add_options_page( 'RansTech Settings', 'RansTech Settings', 'manage_options', 'rgp', 'rgp_settings_page' );
+} );
+add_action( 'admin_init', function () {
+	register_setting( 'rgp_group', 'rx_webhook_url', array( 'sanitize_callback' => 'esc_url_raw' ) );
+	register_setting( 'rgp_group', 'rgp_opts', array( 'sanitize_callback' => function ( $in ) {
+		$out = array();
+		foreach ( rgp_defaults() as $k => $d ) {
+			$v = isset( $in[ $k ] ) ? wp_unslash( $in[ $k ] ) : '';
+			if ( in_array( $k, array( 'voice_audio', 'magnet_file', 'announce_url', 'og_image' ), true ) ) { $out[ $k ] = esc_url_raw( $v ); }
+			elseif ( in_array( $k, array( 'stats', 'home_desc', 'wa_message' ), true ) ) { $out[ $k ] = sanitize_textarea_field( $v ); }
+			elseif ( 'email' === $k ) { $out[ $k ] = sanitize_email( $v ); }
+			elseif ( 'accent' === $k ) { $out[ $k ] = sanitize_hex_color( $v ) ?: $d; }
+			elseif ( 'whatsapp' === $k ) { $out[ $k ] = preg_replace( '/\D/', '', $v ); }
+			else { $out[ $k ] = sanitize_text_field( $v ); }
+		}
+		foreach ( array( 'announce_on', 'show_wa', 'show_top' ) as $k ) { $out[ $k ] = empty( $in[ $k ] ) ? '' : '1'; }
+		return $out;
+	} ) );
+} );
+function rgp_settings_page() {
+	$fields = array(
+		'email' => array( 'Notification email', 'text' ), 'whatsapp' => array( 'WhatsApp number (digits only, with country code)', 'text' ),
+		'wa_message' => array( 'WhatsApp pre-filled message', 'textarea' ),
+		'demo_phone' => array( 'Demo phone number (shows a "Call our demo" button)', 'text' ), 'voice_audio' => array( 'Voice demo audio URL (upload an MP3 in Media, paste URL)', 'text' ),
+		'magnet_file' => array( 'Lead magnet file URL (PDF in Media; optional, an email with 5 tasks is sent anyway)', 'text' ), 'accent' => array( 'Accent colour', 'color' ),
+		'ga_id' => array( 'Google Analytics 4 ID (G-XXXXXXX) - loads only after cookie consent', 'text' ),
+		'announce_txt' => array( 'Announcement bar text', 'text' ), 'announce_url' => array( 'Announcement bar link', 'text' ),
+		'home_title' => array( 'Home page SEO title', 'text' ), 'home_desc' => array( 'Default meta description', 'textarea' ),
+		'og_image' => array( 'Social share image URL (1200x630)', 'text' ), 'stats' => array( 'Stats, one per line as value|label', 'textarea' ),
+	);
+	$checks = array( 'announce_on' => 'Show announcement bar', 'show_wa' => 'Floating WhatsApp button', 'show_top' => 'Back to top button' );
+	echo '<div class="wrap"><h1>RansTech Settings</h1><form method="post" action="options.php">';
+	settings_fields( 'rgp_group' );
+	echo '<table class="form-table">';
+	foreach ( $fields as $k => $f ) {
+		echo '<tr><th>' . esc_html( $f[0] ) . '</th><td>';
+		if ( 'textarea' === $f[1] ) { printf( '<textarea class="large-text" rows="3" name="rgp_opts[%s]">%s</textarea>', esc_attr( $k ), esc_textarea( rgp_opt( $k ) ) ); }
+		else { printf( '<input class="regular-text" type="%s" name="rgp_opts[%s]" value="%s">', esc_attr( $f[1] ), esc_attr( $k ), esc_attr( rgp_opt( $k ) ) ); }
+		echo '</td></tr>';
+	}
+	foreach ( $checks as $k => $l ) {
+		printf( '<tr><th>%s</th><td><input type="checkbox" name="rgp_opts[%s]" value="1" %s></td></tr>', esc_html( $l ), esc_attr( $k ), checked( rgp_opt( $k ), '1', false ) );
+	}
+	echo '<tr><th>n8n webhook URL (lead forms)</th><td><input class="regular-text" type="url" name="rx_webhook_url" value="' . esc_attr( get_option( 'rx_webhook_url', '' ) ) . '" placeholder="https://your-n8n.example/webhook/...">';
+	echo '<p class="description">Every form submission is also sent here as JSON. Leave empty to only email and save the lead.</p></td></tr>';
+	echo '</table>';
+	echo '<p class="description">The booking link, contact email and LinkedIn link are in Appearance &rarr; Customize &rarr; Contact.</p>';
+	submit_button();
+	$msg = isset( $_GET['rgp_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['rgp_msg'] ) ) : '';
+	if ( $msg ) { echo '<p><strong>' . esc_html( $msg ) . '</strong></p>'; }
+	echo '<h2>Demo content</h2><p>Creates clearly marked sample testimonials, case studies and a private "Growth Pack Demo" page (visible only to logged-in admins) showing every feature. Replace or remove before launch.</p>';
+	echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_seed_demo' ), 'rgp_demo' ) ) . '">Install demo content</a> ';
+	echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_remove_demo' ), 'rgp_demo' ) ) . '" onclick="return confirm(\'Delete all demo content?\')">Remove demo content</a></p>';
+	echo '<h2>Current testimonials</h2><p>Copies the six testimonials shown on the home page into Testimonials as real, editable entries (safe to click twice).</p>';
+	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_import_testimonials' ), 'rgp_demo' ) ) . '">Import current testimonials</a></p>';
+	echo '<h2>Shortcodes</h2><p><code>[rgp_contact_form]</code> <code>[rgp_lead_magnet]</code> <code>[rgp_testimonials]</code> <code>[rgp_case_studies]</code> <code>[rgp_stats]</code> <code>[rgp_voice_demo]</code> <code>[rgp_savings_calculator]</code> <code>[rx_lead_form]</code></p></form></div>';
+}
+
+/* ---------- Assets ---------- */
+add_action( 'wp_enqueue_scripts', function () {
+	$ver = wp_get_theme()->get( 'Version' );
+	wp_enqueue_style( 'ranstech-extras', get_theme_file_uri( 'assets/css/extras.css' ), array( 'ranstech-style' ), $ver );
+	wp_add_inline_style( 'ranstech-extras', ':root{--rgp-accent:' . esc_attr( rgp_opt( 'accent' ) ) . ';}' );
+	wp_enqueue_script( 'ranstech-extras', get_theme_file_uri( 'assets/js/extras.js' ), array( 'ranstech-main' ), $ver, true );
+	wp_localize_script( 'ranstech-extras', 'RGP', array( 'ajax' => admin_url( 'admin-ajax.php' ), 'ga' => rgp_opt( 'ga_id' ) ) );
+} );
+
+/* ---------- Form handling ---------- */
+add_action( 'wp_ajax_nopriv_rgp_submit', 'rgp_submit' );
+add_action( 'wp_ajax_rgp_submit', 'rgp_submit' );
+function rgp_submit() {
+	// JS sends ajax=1 and gets JSON; without JS the visitor is sent back to the page.
+	$ajax = ! empty( $_POST['ajax'] );
+	$back = wp_get_referer() ? remove_query_arg( 'rgp_sent', wp_get_referer() ) : home_url( '/' );
+	$end  = function ( $ok, $payload ) use ( $ajax, $back ) {
+		if ( $ajax ) {
+			$ok ? wp_send_json_success( $payload ) : wp_send_json_error( $payload );
+		}
+		$msg = is_array( $payload ) ? ( isset( $payload['msg'] ) ? $payload['msg'] : '' ) : $payload;
+		wp_safe_redirect( add_query_arg( array( 'rgp_sent' => $ok ? '1' : '0', 'rgp_msg' => rawurlencode( $msg ) ), $back ) . '#contact' );
+		exit;
+	};
+
+	$type = isset( $_POST['form_type'] ) ? sanitize_key( $_POST['form_type'] ) : '';
+	if ( ! in_array( $type, array( 'contact', 'magnet', 'callback' ), true ) ) { $end( false, 'Invalid form.' ); }
+	if ( ! empty( $_POST['website'] ) ) { $end( true, array( 'msg' => 'Thanks!' ) ); } // honeypot
+	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'x';
+	$key = 'rgp_rl_' . md5( $ip );
+	$n   = (int) get_transient( $key );
+	if ( $n >= 5 ) { $end( false, 'Too many submissions. Please try again later.' ); }
+	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
+
+	$d = array();
+	foreach ( array( 'name', 'email', 'phone', 'service' ) as $k ) { $d[ $k ] = isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : ''; }
+	$d['message'] = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
+	if ( strlen( $d['message'] ) > 5000 ) { $d['message'] = substr( $d['message'], 0, 5000 ); }
+	if ( 'callback' === $type ) {
+		if ( strlen( preg_replace( '/\D/', '', $d['phone'] ) ) < 7 ) { $end( false, 'Please enter a valid phone number.' ); }
+	} elseif ( ! is_email( $d['email'] ) ) { $end( false, 'Please enter a valid email.' ); }
+	if ( 'contact' === $type && ( '' === $d['name'] || strlen( $d['message'] ) < 5 ) ) { $end( false, 'Please fill in your name and a short message.' ); }
+
+	// Save the lead (Leads menu in wp-admin).
+	$id = wp_insert_post( array( 'post_type' => 'rgp_lead', 'post_status' => 'publish', 'post_title' => $d['name'] ?: ( $d['email'] ?: $d['phone'] ) ) );
+	if ( $id && ! is_wp_error( $id ) ) {
+		$d['type'] = $type;
+		foreach ( $d as $k => $v ) { update_post_meta( $id, '_rgp_' . $k, $v ); }
+	}
+	$d['type'] = $type;
+
+	// Email the team.
+	$to   = apply_filters( 'ranstech_lead_recipient', rgp_opt( 'email' ), $type );
+	$body = "New {$type} lead\n\nName: {$d['name']}\nEmail: {$d['email']}\nPhone: {$d['phone']}\nService: {$d['service']}\n\nMessage:\n{$d['message']}\n";
+	$hdr  = array();
+	if ( is_email( $d['email'] ) ) { $hdr[] = 'Reply-To: ' . $d['name'] . ' <' . $d['email'] . '>'; }
+	wp_mail( $to, '[RansTech] New ' . $type . ' lead' . ( $d['name'] ? ' from ' . $d['name'] : '' ), $body, $hdr );
+
+	// Forward to n8n (Settings -> RansTech Settings, or RTSU_WEBHOOK_URL in wp-config.php).
+	ranstech_send_webhook( $d, $back );
+
+	$resp = array( 'msg' => 'Thanks! We will get back to you shortly.' );
+	if ( 'callback' === $type ) { $resp['msg'] = 'Thanks! Ava will call you back shortly.'; }
+	if ( 'magnet' === $type ) {
+		$tasks = "1. Instant lead replies: send a reply and notify your team the moment a form is submitted.\n2. Missed-call text-back: auto-SMS anyone you could not answer.\n3. CRM data entry: push every enquiry into your CRM without copy-paste.\n4. Appointment reminders: automatic confirmations and reminders cut no-shows.\n5. Weekly reporting: a scheduled summary of leads, jobs and follow-ups in your inbox.";
+		$link  = rgp_opt( 'magnet_file' ) ? "\n\nDownload the printable checklist: " . rgp_opt( 'magnet_file' ) : '';
+		wp_mail( $d['email'], '5 tasks you can automate this week', "Hi" . ( $d['name'] ? ' ' . $d['name'] : '' ) . ",\n\nHere is your checklist:\n\n" . $tasks . $link . "\n\nWant help setting any of these up? Book a call: " . ranstech_booking_url() . "\n\nRansTech Digital" );
+		$resp['msg'] = 'Check your inbox: your checklist is on its way.';
+		if ( rgp_opt( 'magnet_file' ) ) { $resp['download'] = rgp_opt( 'magnet_file' ); }
+	} elseif ( 'contact' === $type ) {
+		$resp['msg'] = 'Thanks! Your message has been sent. We’ll be in touch soon.';
+	}
+	$end( true, $resp );
+}
+
+/* n8n webhook: option "rx_webhook_url" or constant RTSU_WEBHOOK_URL. Both old payload key sets are included. */
+function ranstech_send_webhook( $d, $source = '' ) {
+	$url = get_option( 'rx_webhook_url', '' );
+	if ( ! $url && defined( 'RTSU_WEBHOOK_URL' ) ) { $url = RTSU_WEBHOOK_URL; }
+	if ( ! $url ) { return; }
+	$payload = array(
+		'name'     => isset( $d['name'] ) ? $d['name'] : '',
+		'email'    => isset( $d['email'] ) ? $d['email'] : '',
+		'phone'    => isset( $d['phone'] ) ? $d['phone'] : '',
+		'interest' => isset( $d['service'] ) ? $d['service'] : '',
+		'service'  => isset( $d['service'] ) ? $d['service'] : '',
+		'business' => '',
+		'message'  => isset( $d['message'] ) ? $d['message'] : '',
+		'type'     => isset( $d['type'] ) ? $d['type'] : '',
+		'source'   => $source,
+		'time'     => gmdate( 'c' ),
+	);
+	wp_remote_post( $url, array(
+		'timeout'  => 8,
+		'blocking' => false,
+		'headers'  => array( 'Content-Type' => 'application/json' ),
+		'body'     => wp_json_encode( $payload ),
+	) );
+}
+
+function rgp_form_open( $type ) {
+	return '<form class="rgp-form" data-type="' . esc_attr( $type ) . '" novalidate><input type="hidden" name="action" value="rgp_submit"><input type="hidden" name="form_type" value="' . esc_attr( $type ) . '"><div class="rgp-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>';
+}
+function rgp_form_close( $label ) {
+	return '<button type="submit" class="rgp-btn">' . esc_html( $label ) . '</button><p class="rgp-status" role="status" aria-live="polite"></p></form>';
+}
+
+/* ---------- Shortcodes ---------- */
+add_shortcode( 'rgp_contact_form', function () {
+	$services = array( 'n8n Automation', 'AI Agents', 'CRM Automation', 'Voice Agents / AI Receptionist', 'Web Development', 'Something else' );
+	$o = '<div class="rgp-card rgp-formwrap">' . rgp_form_open( 'contact' );
+	$o .= '<label>Name<input type="text" name="name" required></label><label>Email<input type="email" name="email" required></label>';
+	$o .= '<label>Service<select name="service">';
+	foreach ( $services as $s ) { $o .= '<option>' . esc_html( $s ) . '</option>'; }
+	$o .= '</select></label><label>Message<textarea name="message" rows="5" required></textarea></label>';
+	return $o . rgp_form_close( 'Send message' ) . '</div>';
+} );
+add_shortcode( 'rgp_lead_magnet', function () {
+	$o = '<div class="rgp-card rgp-magnet"><h3>Free checklist: 5 tasks you can automate this week</h3><p>Enter your email and we will send it straight away.</p>' . rgp_form_open( 'magnet' );
+	$o .= '<label>Email<input type="email" name="email" required></label>';
+	return $o . rgp_form_close( 'Send me the checklist' ) . '</div>';
+} );
+add_shortcode( 'rgp_testimonials', function ( $atts ) {
+	$args = array( 'post_type' => 'rgp_testimonial', 'numberposts' => 12 );
+	if ( is_array( $atts ) && ! empty( $atts['real'] ) ) { $args['meta_query'] = array( array( 'key' => '_rgp_demo', 'compare' => 'NOT EXISTS' ) ); }
+	$q = get_posts( $args );
+	if ( ! $q ) { return ''; }
+	$o = '<div class="rgp-grid">';
+	foreach ( $q as $p ) {
+		$r = max( 1, min( 5, (int) get_post_meta( $p->ID, '_rgp_rating', true ) ?: 5 ) );
+		$o .= '<figure class="rgp-card rgp-review"><div class="rgp-stars" aria-label="' . $r . ' out of 5">' . str_repeat( '★', $r ) . str_repeat( '☆', 5 - $r ) . '</div>';
+		$o .= '<blockquote>' . wp_kses_post( wpautop( $p->post_content ) ) . '</blockquote>';
+		if ( has_post_thumbnail( $p ) ) { $o .= get_the_post_thumbnail( $p, 'medium', array( 'class' => 'rgp-shot', 'loading' => 'lazy' ) ); }
+		$o .= '<figcaption><strong>' . esc_html( $p->post_title ) . '</strong><span>' . esc_html( get_post_meta( $p->ID, '_rgp_role', true ) ) . '</span></figcaption></figure>';
+	}
+	return $o . '</div>';
+} );
+add_shortcode( 'rgp_case_studies', function ( $atts ) {
+	$args = array( 'post_type' => 'rgp_case_study', 'numberposts' => 6 );
+	if ( is_array( $atts ) && ! empty( $atts['real'] ) ) { $args['meta_query'] = array( array( 'key' => '_rgp_demo', 'compare' => 'NOT EXISTS' ) ); }
+	$q = get_posts( $args );
+	if ( ! $q ) { return ''; }
+	$o = '<div class="rgp-grid">';
+	foreach ( $q as $p ) {
+		$g = function ( $k ) use ( $p ) { return esc_html( get_post_meta( $p->ID, '_rgp_' . $k, true ) ); };
+		$o .= '<article class="rgp-card rgp-case"><small>' . $g( 'client' ) . '</small><h3>' . esc_html( $p->post_title ) . '</h3>';
+		$o .= '<div class="rgp-ba"><div><b>Before</b><p>' . $g( 'before' ) . '</p></div><div><b>After</b><p>' . $g( 'after' ) . '</p></div></div>';
+		$o .= '<p class="rgp-result">' . $g( 'result' ) . '</p>' . wp_kses_post( wpautop( $p->post_content ) );
+		if ( get_post_meta( $p->ID, '_rgp_tools', true ) ) { $o .= '<p class="rgp-tools">' . $g( 'tools' ) . '</p>'; }
+		$o .= '</article>';
+	}
+	return $o . '</div>';
+} );
+add_shortcode( 'rgp_stats', function () {
+	$o = '<div class="rgp-stats">';
+	foreach ( preg_split( '/\r\n|\r|\n/', rgp_opt( 'stats' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( count( $parts ) < 2 || '' === $parts[0] ) { continue; }
+		$o .= '<div class="rgp-stat"><strong data-rgp-count="' . esc_attr( $parts[0] ) . '">' . esc_html( $parts[0] ) . '</strong><span>' . esc_html( $parts[1] ) . '</span></div>';
+	}
+	return $o . '</div>';
+} );
+add_shortcode( 'rgp_voice_demo', function () {
+	$o = '<div class="rgp-card rgp-voice"><h3>Hear Ava in action</h3>';
+	if ( rgp_opt( 'voice_audio' ) ) { $o .= '<audio controls preload="none" src="' . esc_url( rgp_opt( 'voice_audio' ) ) . '"></audio>'; }
+	else {
+		$script = array();
+		foreach ( ranstech_voice_script() as $l ) { $script[] = ( 'ai' === $l[0] ? 'A|' : 'C|' ) . $l[1]; }
+		$o .= '<p><button type="button" class="rgp-btn rgp-speak" data-script="' . esc_attr( wp_json_encode( $script ) ) . '">▶ Play sample call</button></p><p><small>Sample voice generated by your device. Upload an MP3 in Settings → RansTech Settings to replace it with a recorded demo.</small></p>';
+	}
+	if ( rgp_opt( 'demo_phone' ) ) { $o .= '<p><a class="rgp-btn" href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', rgp_opt( 'demo_phone' ) ) ) . '">Call our demo number: ' . esc_html( rgp_opt( 'demo_phone' ) ) . '</a></p>'; }
+	$o .= '<p>Or get a callback from Ava on your phone:</p>' . rgp_form_open( 'callback' ) . '<label>Your phone number<input type="tel" name="phone" required></label><label>Name (optional)<input type="text" name="name"></label>';
+	return $o . rgp_form_close( 'Call me' ) . '</div>';
+} );
+add_shortcode( 'rgp_savings_calculator', function () {
+	return '<div class="rgp-card rgp-calc"><h3>What do missed calls cost you?</h3>'
+	. '<label>Missed calls per week<input type="number" min="0" value="10" data-calc="calls"></label>'
+	. '<label>Average job value ($)<input type="number" min="0" value="350" data-calc="value"></label>'
+	. '<label>Share of callers who would have booked (%)<input type="number" min="0" max="100" value="40" data-calc="rate"></label>'
+	. '<p class="rgp-calc-out">Estimated revenue lost: <strong data-calc-out>$0</strong> / month</p><p><small>Illustrative estimate based on your inputs.</small></p></div>';
+} );
+
+/* ---------- Front-end extras ---------- */
+add_action( 'wp_body_open', function () {
+	if ( rgp_opt( 'announce_on' ) && rgp_opt( 'announce_txt' ) ) {
+		$t = esc_html( rgp_opt( 'announce_txt' ) );
+		if ( rgp_opt( 'announce_url' ) ) { $t = '<a href="' . esc_url( rgp_opt( 'announce_url' ) ) . '">' . $t . '</a>'; }
+		echo '<div class="rgp-announce" hidden>' . $t . '<button type="button" aria-label="Dismiss">×</button></div>';
+	}
+} );
+add_action( 'wp_footer', function () {
+	echo '<div class="rgp-float">';
+	if ( rgp_opt( 'show_top' ) ) { echo '<button type="button" class="rgp-top" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'; }
+	if ( rgp_opt( 'show_wa' ) && rgp_opt( 'whatsapp' ) ) {
+		$wa = 'https://wa.me/' . rgp_opt( 'whatsapp' ) . '?text=' . rawurlencode( rgp_opt( 'wa_message' ) );
+		echo '<a class="rgp-wa" href="' . esc_url( $wa ) . '" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'
+			. '<span class="rgp-wa__label"><strong>Chat on WhatsApp</strong><small>Talk to a real person</small></span>'
+			. '<span class="rgp-wa__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><i class="rgp-wa__dot" aria-hidden="true"></i></span>'
+			. '</a>';
+	}
+	echo '</div>';
+	if ( rgp_opt( 'ga_id' ) ) {
+		echo '<div class="rgp-cookie" hidden><p>We use cookies for analytics to improve this site. See our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">Privacy Policy</a>.</p><button type="button" data-c="yes">Accept</button><button type="button" data-c="no">Decline</button></div>';
+	}
+} );
+
+/* ---------- SEO basics (skipped when an SEO plugin is active) ---------- */
+function rgp_has_seo_plugin() {
+	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' );
+}
+add_filter( 'pre_get_document_title', function ( $t ) {
+	if ( ! rgp_has_seo_plugin() && is_front_page() && rgp_opt( 'home_title' ) ) { return rgp_opt( 'home_title' ); }
+	return $t;
+} );
+add_action( 'wp_head', function () {
+	if ( rgp_has_seo_plugin() ) { return; }
+	$title = wp_get_document_title();
+	$desc  = rgp_opt( 'home_desc' );
+	if ( is_singular() && ! is_front_page() ) {
+		$p = get_queried_object();
+		$d = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $p->post_content ) ), 28, '…' );
+		if ( $d ) { $desc = $d; }
+	}
+	$url = is_singular() ? get_permalink() : home_url( '/' );
+	echo "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
+	echo '<meta property="og:type" content="website"><meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
+	if ( rgp_opt( 'og_image' ) ) { echo '<meta property="og:image" content="' . esc_url( rgp_opt( 'og_image' ) ) . '">'; }
+	echo '<meta name="twitter:card" content="' . ( rgp_opt( 'og_image' ) ? 'summary_large_image' : 'summary' ) . '">' . "\n";
+}, 1 );
+
+
+/* ---------- Demo content (sample data, clearly marked, removable) ---------- */
+function rgp_demo_redirect( $m ) {
+	wp_safe_redirect( add_query_arg( 'rgp_msg', rawurlencode( $m ), admin_url( 'options-general.php?page=rgp' ) ) );
+	exit;
+}
+add_action( 'admin_post_rgp_seed_demo', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) { wp_die( 'Not allowed.' ); }
+	if ( get_posts( array( 'post_type' => array( 'rgp_testimonial', 'rgp_case_study', 'page' ), 'meta_key' => '_rgp_demo', 'meta_value' => '1', 'numberposts' => 1, 'post_status' => 'any' ) ) ) {
+		rgp_demo_redirect( 'Demo content is already installed.' );
+	}
+	$t = array(
+		array( '[DEMO] Sample Customer A', 'Plumbing company owner', 5, 'Placeholder review: we used to lose jobs when we were under a sink and could not answer the phone. Now every call gets answered and booked.' ),
+		array( '[DEMO] Sample Customer B', 'Operations manager, home services', 5, 'Placeholder review: the n8n workflows save our team hours every week. Leads land in the CRM with no copy-paste.' ),
+		array( '[DEMO] Sample Customer C', 'Small business owner', 4, 'Placeholder review: clear scope, quick delivery and a team that explains things in plain language.' ),
+	);
+	foreach ( $t as $x ) {
+		$id = wp_insert_post( array( 'post_type' => 'rgp_testimonial', 'post_status' => 'publish', 'post_title' => $x[0], 'post_content' => $x[3] ) );
+		update_post_meta( $id, '_rgp_role', $x[1] ); update_post_meta( $id, '_rgp_rating', $x[2] ); update_post_meta( $id, '_rgp_demo', '1' );
+	}
+	$c = array(
+		array( '[DEMO] AI receptionist for a plumbing company', 'Sample: local plumbing business', 'Calls went to voicemail after hours. Leads were copied into a spreadsheet by hand.', 'Ava answers 24/7, flags urgent jobs, books visits and saves every caller to the CRM.', 'Example result: fewer missed calls, faster response', 'Voice agent, n8n, CRM, SMS' ),
+		array( '[DEMO] Lead intake automation', 'Sample: service business', 'Website enquiries sat in an inbox for hours before anyone replied.', 'An n8n workflow replies instantly, qualifies the lead and notifies the right person.', 'Example result: replies in seconds instead of hours', 'n8n, AI agent, email' ),
+	);
+	foreach ( $c as $x ) {
+		$id = wp_insert_post( array( 'post_type' => 'rgp_case_study', 'post_status' => 'publish', 'post_title' => $x[0], 'post_content' => 'Placeholder case study. Replace with a real project and real numbers.' ) );
+		foreach ( array( 'client' => 1, 'before' => 2, 'after' => 3, 'result' => 4, 'tools' => 5 ) as $k => $i ) { update_post_meta( $id, '_rgp_' . $k, $x[ $i ] ); }
+		update_post_meta( $id, '_rgp_demo', '1' );
+	}
+	$page = wp_insert_post( array(
+		'post_type' => 'page', 'post_status' => 'private', 'post_title' => 'Growth Pack Demo',
+		'post_content' => "<h2>Stats</h2>[rgp_stats]\n<h2>Testimonials</h2>[rgp_testimonials]\n<h2>Case studies</h2>[rgp_case_studies]\n<h2>Voice demo</h2>[rgp_voice_demo]\n<h2>Savings calculator</h2>[rgp_savings_calculator]\n<h2>Free checklist</h2>[rgp_lead_magnet]\n<h2>Contact</h2>[rgp_contact_form]",
+	) );
+	if ( $page ) { update_post_meta( $page, '_rgp_demo', '1' ); }
+	rgp_demo_redirect( 'Demo content installed. View the private page "Growth Pack Demo" under Pages.' );
+} );
+/* ---------- One-click import of the six current testimonials as real, editable entries ---------- */
+add_action( 'admin_post_rgp_import_testimonials', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) { wp_die( 'Not allowed.' ); }
+	// array( quote, name, role, moment, takeaway )
+	$rows = array(
+		array( 'I used to dread Mondays because of the voicemail pile. Now the calls are already sorted by the time I get in, with the address and what\'s actually wrong. Honestly the best money I\'ve spent on the business this year.', 'Daniel Brooks', 'Owner, Brooks & Sons Plumbing', 'A pipe burst on a Sunday night and the agent still took the booking. Our tech arrived knowing exactly what he was walking into.' , 'Monday voicemail pile, gone' ),
+		array( 'I was sceptical, I\'ll be honest. I thought callers would hang up the second they realised it wasn\'t a person. Nobody did. Two customers even left a review saying how friendly the call was.', 'Priya Nair', 'Operations Manager, ClearFlow Home Services', '' , 'Callers didn\'t hang up' ),
+		array( 'We had leads sitting in three different spreadsheets and an inbox nobody checked. Ratul\'s team put it all into one workflow in about two weeks. I can finally see what\'s going on.', 'Marcus Webb', 'Founder, Webb Heating & Air', '' , 'One workflow in about 2 weeks' ),
+		array( 'What I liked most is that they asked how we actually work before building anything. It doesn\'t feel like a template. And when I wanted the greeting changed, it was done the same day.', 'Sarah Whitlock', 'Office Manager, Whitlock Drainage', '' , 'Built around how they work' ),
+		array( 'The missed-call text alone paid for itself in the first month. People reply to a text, they don\'t call back a number they don\'t recognise.', 'Tom Hendricks', 'Co-owner, Hendricks Rooter & Repair', '' , 'Paid for itself in month one' ),
+		array( 'Communication was easy throughout. Clear updates, no jargon, and they were upfront about what the automation can and can\'t do. I appreciated that.', 'Elena Rossi', 'Director, Rossi Property Care', '' , 'Clear updates, no jargon' ),
+	);
+	$made = 0;
+	$now  = current_time( 'timestamp' );
+	foreach ( $rows as $i => $x ) {
+		if ( get_page_by_title( $x[1], OBJECT, 'rgp_testimonial' ) ) { continue; }
+		$when = gmdate( 'Y-m-d H:i:s', $now - $i * 60 ); // first review = newest, so it shows first
+		$id   = wp_insert_post( array( 'post_type' => 'rgp_testimonial', 'post_status' => 'publish', 'post_title' => $x[1], 'post_content' => $x[0], 'post_date' => $when ) );
+		if ( $id && ! is_wp_error( $id ) ) {
+			update_post_meta( $id, '_rgp_role', $x[2] ); update_post_meta( $id, '_rgp_rating', 5 );
+			update_post_meta( $id, '_rgp_moment', $x[3] ); update_post_meta( $id, '_rgp_takeaway', $x[4] );
+			$made++;
+		}
+	}
+	rgp_demo_redirect( $made ? "Imported $made testimonials. Edit them under Testimonials." : 'These testimonials are already imported.' );
+} );
+add_action( 'admin_post_rgp_remove_demo', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) { wp_die( 'Not allowed.' ); }
+	$posts = get_posts( array( 'post_type' => array( 'rgp_testimonial', 'rgp_case_study', 'page' ), 'meta_key' => '_rgp_demo', 'meta_value' => '1', 'numberposts' => -1, 'post_status' => 'any' ) );
+	foreach ( $posts as $p ) { wp_delete_post( $p->ID, true ); }
+	rgp_demo_redirect( 'Demo content removed (' . count( $posts ) . ' items). Your real leads and content were not touched.' );
+} );
+
+
+/* ---------- [rx_lead_form] (from RansTech Extras) now shows the theme's contact form ---------- */
+add_shortcode( 'rx_lead_form', function () {
+	static $done = false;
+	if ( $done || is_front_page() ) { return ''; } // the homepage already has the form (#contact)
+	$done = true;
+	ob_start();
+	get_template_part( 'template-parts/contact-form' );
+	return ob_get_clean();
+} );
