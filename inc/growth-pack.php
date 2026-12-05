@@ -425,13 +425,20 @@ add_action( 'admin_post_rgp_seed_demo', function () {
 		$id = wp_insert_post( array( 'post_type' => 'rgp_testimonial', 'post_status' => 'publish', 'post_title' => $x[0], 'post_content' => $x[3] ) );
 		update_post_meta( $id, '_rgp_role', $x[1] ); update_post_meta( $id, '_rgp_rating', $x[2] ); update_post_meta( $id, '_rgp_demo', '1' );
 	}
-	$c = array(
-		array( '[DEMO] AI receptionist for a plumbing company', 'Sample: local plumbing business', 'Calls went to voicemail after hours. Leads were copied into a spreadsheet by hand.', 'Ava answers 24/7, flags urgent jobs, books visits and saves every caller to the CRM.', 'Example result: fewer missed calls, faster response', 'Voice agent, n8n, CRM, SMS' ),
-		array( '[DEMO] Lead intake automation', 'Sample: service business', 'Website enquiries sat in an inbox for hours before anyone replied.', 'An n8n workflow replies instantly, qualifies the lead and notifies the right person.', 'Example result: replies in seconds instead of hours', 'n8n, AI agent, email' ),
-	);
-	foreach ( $c as $x ) {
-		$id = wp_insert_post( array( 'post_type' => 'rgp_case_study', 'post_status' => 'publish', 'post_title' => $x[0], 'post_content' => 'Placeholder case study. Replace with a real project and real numbers.' ) );
-		foreach ( array( 'client' => 1, 'before' => 2, 'after' => 3, 'result' => 4, 'tools' => 5 ) as $k => $i ) { update_post_meta( $id, '_rgp_' . $k, $x[ $i ] ); }
+	// Same demo set the /case-studies/ page falls back to (inc/case-studies.php),
+	// imported here as editable posts so they can be rewritten or deleted.
+	foreach ( ranstech_case_studies_demo() as $x ) {
+		$body = implode( "\n\n", $x['body'] );
+		$id   = wp_insert_post( array(
+			'post_type'    => 'rgp_case_study',
+			'post_status'  => 'publish',
+			'post_title'   => '[DEMO] ' . $x['title'],
+			'post_content' => $body . "\n\nPlaceholder case study. Replace with a real project and real numbers.",
+		) );
+		if ( ! $id || is_wp_error( $id ) ) { continue; }
+		foreach ( array( 'client', 'before', 'after', 'result', 'tools' ) as $k ) {
+			if ( ! empty( $x[ $k ] ) ) { update_post_meta( $id, '_rgp_' . $k, $x[ $k ] ); }
+		}
 		update_post_meta( $id, '_rgp_demo', '1' );
 	}
 	$page = wp_insert_post( array(

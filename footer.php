@@ -31,6 +31,7 @@ $whatsapp = get_theme_mod( 'ranstech_whatsapp_url', 'https://wa.me/+880157511547
 				<nav class="footer-col" aria-label="<?php esc_attr_e( 'Company', 'ranstech-digital' ); ?>">
 					<h4>Company</h4>
 					<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">About</a>
+					<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>">Case Studies</a>
 					<a href="<?php echo esc_url( ranstech_whitelabel_url() ); ?>">White Label Web Development</a>
 					<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
 				</nav>

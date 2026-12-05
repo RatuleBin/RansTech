@@ -1,0 +1,229 @@
+<?php
+/**
+ * Case studies: data source and rendering.
+ *
+ * Real case studies are "Case Studies" entries in wp-admin (post type
+ * rgp_case_study, edited under Testimonials / Case Studies). When none exist yet,
+ * the page falls back to the demo set below so it is never empty during a build.
+ *
+ * Everything here is shared by page-case-studies.php and the demo-content
+ * installer, so there is one description of a case study rather than two.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Demo case studies, written around RansTech Digital's actual offers:
+ * AI voice receptionists for plumbing, n8n lead intake, CRM automation and
+ * white-label web development.
+ *
+ * These are EXAMPLES. Replace them with real projects (and real numbers) before
+ * launch: add a Case Study in wp-admin and it takes priority automatically.
+ *
+ * Keys map onto the post meta saved by the Case Study editor:
+ * client, before, after, result, tools.
+ */
+function ranstech_case_studies_demo() {
+	return array(
+		array(
+			'title'   => 'Every after-hours call answered for a plumbing company',
+			'client'  => 'Brooks & Sons Plumbing',
+			'sector'  => 'Plumbing · 6 vans · United States',
+			'before'  => 'Calls after 5pm went to voicemail. The office called people back the next morning, by which time most had rung another plumber.',
+			'after'   => 'Ava answers on the first ring, takes the address and the problem, flags burst pipes as urgent and books the visit straight into the schedule.',
+			'result'  => '38% more after-hours jobs booked',
+			'tools'   => 'AI voice agent, n8n, Twilio, HubSpot',
+			'metrics' => array(
+				array( '24/7', 'call coverage' ),
+				array( '38%', 'more after-hours jobs' ),
+			),
+			'body'    => array(
+				'The owner was doing quotes all day and could not answer the phone while under a sink. Voicemail was losing work quietly: callers rarely leave a message for a plumber they have never used.',
+				'We set up an AI receptionist that answers in the company\'s name, asks the questions a dispatcher would ask, and routes anything urgent to the on-call technician by SMS. n8n writes the job to the CRM and texts the customer a confirmation, so nobody re-types an address.',
+			),
+		),
+		array(
+			'title'   => 'Website enquiries answered in under a minute',
+			'client'  => 'ClearFlow Home Services',
+			'sector'  => 'Home services · Canada',
+			'before'  => 'Form enquiries sat in a shared inbox. First reply averaged 4 hours 20 minutes, and hot leads had often booked elsewhere before anyone opened the email.',
+			'after'   => 'An n8n workflow replies instantly, asks two qualifying questions, scores the lead and notifies the right person in Slack. Nothing sits in an inbox overnight.',
+			'result'  => 'First reply in under 60 seconds',
+			'tools'   => 'n8n, AI agent, Gmail, Slack, HubSpot',
+			'metrics' => array(
+				array( '< 1 min', 'first response' ),
+				array( '0', 'leads left overnight' ),
+			),
+			'body'    => array(
+				'Speed is the whole game in home services. The team was not slow because they did not care; the enquiry simply landed in the same inbox as invoices and supplier mail.',
+				'The workflow now watches the form, sends a helpful reply within seconds and qualifies the job before a human sees it. The owner gets a short Slack message with the address, the service and how urgent it is.',
+			),
+		),
+		array(
+			'title'   => 'One CRM pipeline instead of three spreadsheets',
+			'client'  => 'Webb Heating & Air',
+			'sector'  => 'HVAC · United States',
+			'before'  => 'Leads lived in three spreadsheets and a notebook. Follow-ups depended on whoever remembered, and there was no single view of what was in the pipeline.',
+			'after'   => 'Every enquiry lands in one CRM pipeline with the source, the service and the next step. Automatic follow-up reminders replace memory.',
+			'result'  => '200+ hours of admin saved a year',
+			'tools'   => 'n8n, CRM automation, Google Sheets',
+			'metrics' => array(
+				array( '200+ hrs', 'admin saved / year' ),
+				array( '1', 'pipeline, not 3' ),
+			),
+			'body'    => array(
+				'The business had grown past the point where spreadsheets could keep up, but nobody had time to migrate everything by hand.',
+				'We mapped the real process first, then built the automation around it: one pipeline, automatic record creation, and reminders for anything that has not moved in three days. The team kept their existing tools; the copy-paste went away.',
+			),
+		),
+		array(
+			'title'   => 'A white-label web team for an agency',
+			'client'  => 'Whitlock Drainage (agency partner)',
+			'sector'  => 'White-label web development · United Kingdom',
+			'before'  => 'The agency was turning down web work because their designer was already at capacity, and subcontractors kept missing handover dates.',
+			'after'   => 'A remote build team handled design and WordPress delivery under the agency\'s own brand, with a fixed handover checklist and staging review before every go-live.',
+			'result'  => '12 client sites delivered in 6 weeks',
+			'tools'   => 'WordPress, white-label process, staging',
+			'metrics' => array(
+				array( '12', 'sites in 6 weeks' ),
+				array( '100%', 'on-time handover' ),
+			),
+			'body'    => array(
+				'White-label work only succeeds when the end client never notices a second team. That means the agency keeps the relationship and the branding; the build happens quietly behind it.',
+				'We run a fixed handover: staging link for review, a launch checklist, and a short Loom walkthrough for the account manager so they can answer questions without asking us.',
+			),
+		),
+	);
+}
+
+/**
+ * Return case studies for display: real wp-admin entries first, otherwise demo.
+ *
+ * @param array $args {
+ *     @type bool $real_only  Only wp-admin entries (no demo fallback).
+ *     @type int  $limit      Maximum number to return. Default 12.
+ * }
+ * @return array List of normalised case studies.
+ */
+function ranstech_case_studies( $args = array() ) {
+	$args = wp_parse_args( $args, array( 'real_only' => false, 'limit' => 12 ) );
+	$out  = array();
+
+	if ( post_type_exists( 'rgp_case_study' ) ) {
+		$posts = get_posts( array(
+			'post_type'              => 'rgp_case_study',
+			'post_status'            => 'publish',
+			'numberposts'            => (int) $args['limit'],
+			'orderby'                => 'date',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+		) );
+		foreach ( $posts as $post ) {
+			// Keep paragraph breaks: a single block would drop the author's structure.
+			$body = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $post->post_content ) ) );
+			$body = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
+			$out[] = array(
+				'title'   => get_the_title( $post ),
+				'client'  => (string) get_post_meta( $post->ID, '_rgp_client', true ),
+				'sector'  => '',
+				'before'  => (string) get_post_meta( $post->ID, '_rgp_before', true ),
+				'after'   => (string) get_post_meta( $post->ID, '_rgp_after', true ),
+				'result'  => (string) get_post_meta( $post->ID, '_rgp_result', true ),
+				'tools'   => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
+				// Metrics are optional on real entries; keep the panel consistent without them.
+				'metrics' => array(),
+				'body'    => $body,
+				'demo'    => '1' === get_post_meta( $post->ID, '_rgp_demo', true ),
+			);
+		}
+	}
+
+	if ( ! $out && ! $args['real_only'] ) {
+		foreach ( array_slice( ranstech_case_studies_demo(), 0, (int) $args['limit'] ) as $demo ) {
+			$demo['demo'] = true;
+			$out[]        = $demo;
+		}
+	}
+
+	return $out;
+}
+
+/**
+ * Render one case study as a card. Kept as a function so the markup is identical
+ * everywhere it appears and can be unit tested.
+ *
+ * @param array $cs Case study as returned by ranstech_case_studies().
+ * @return string HTML.
+ */
+function ranstech_render_case_study( $cs ) {
+	$cs = wp_parse_args( $cs, array(
+		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
+		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
+		'body' => array(), 'demo' => false,
+	) );
+
+	$anchor = sanitize_title( $cs['title'] );
+	$html   = '<article class="cs-card' . ( $cs['demo'] ? ' cs-card--demo' : '' ) . '" id="' . esc_attr( $anchor ) . '">';
+
+	$html .= '<header class="cs-card__head">';
+	if ( $cs['sector'] ) {
+		$html .= '<p class="cs-card__sector">' . esc_html( $cs['sector'] ) . '</p>';
+	}
+	if ( $cs['title'] ) {
+		$html .= '<h2 class="cs-card__title">' . esc_html( $cs['title'] ) . '</h2>';
+	}
+	if ( $cs['client'] ) {
+		$html .= '<p class="cs-card__client">' . esc_html( $cs['client'] ) . '</p>';
+	}
+	$html .= '</header>';
+
+	if ( ! empty( $cs['metrics'] ) && is_array( $cs['metrics'] ) ) {
+		$html .= '<ul class="cs-metrics">';
+		foreach ( $cs['metrics'] as $metric ) {
+			$value = isset( $metric[0] ) ? $metric[0] : '';
+			$label = isset( $metric[1] ) ? $metric[1] : '';
+			if ( '' === $value && '' === $label ) {
+				continue;
+			}
+			$html .= '<li><strong>' . esc_html( $value ) . '</strong><span>' . esc_html( $label ) . '</span></li>';
+		}
+		$html .= '</ul>';
+	}
+
+	if ( $cs['before'] || $cs['after'] ) {
+		$html .= '<div class="cs-ba">';
+		if ( $cs['before'] ) {
+			$html .= '<div><h3>Before</h3><p>' . esc_html( $cs['before'] ) . '</p></div>';
+		}
+		if ( $cs['after'] ) {
+			$html .= '<div><h3>After</h3><p>' . esc_html( $cs['after'] ) . '</p></div>';
+		}
+		$html .= '</div>';
+	}
+
+	if ( $cs['result'] ) {
+		$html .= '<p class="cs-result"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
+	}
+
+	if ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
+		$html .= '<div class="cs-body">';
+		foreach ( $cs['body'] as $paragraph ) {
+			if ( '' === trim( (string) $paragraph ) ) {
+				continue;
+			}
+			$html .= '<p>' . esc_html( $paragraph ) . '</p>';
+		}
+		$html .= '</div>';
+	}
+
+	if ( $cs['tools'] ) {
+		$html .= '<p class="cs-tools"><span>Tools</span>' . esc_html( $cs['tools'] ) . '</p>';
+	}
+
+	$html .= '</article>';
+
+	return $html;
+}

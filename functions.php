@@ -32,6 +32,13 @@ function ranstech_design_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'ranstech_design_assets', 30 );
 
+/* Case studies page/cards: after the design layer so it refines rather than fights. */
+function ranstech_case_study_assets() {
+	$ver = wp_get_theme()->get( 'Version' );
+	wp_enqueue_style( 'ranstech-case-studies', get_theme_file_uri( 'assets/css/case-studies.css' ), array( 'ranstech-design' ), $ver );
+}
+add_action( 'wp_enqueue_scripts', 'ranstech_case_study_assets', 40 );
+
 /* Preconnect to Google Fonts for faster first paint. */
 function ranstech_resource_hints( $urls, $type ) {
 	if ( 'preconnect' === $type ) {
@@ -268,3 +275,7 @@ if ( ranstech_legacy_plugins_active() ) {
 	require_once get_template_directory() . '/inc/growth-pack.php';
 	require_once get_template_directory() . '/inc/extras.php';
 }
+
+/* Case studies: shared data/rendering plus the /case-studies/ route. */
+require_once get_template_directory() . '/inc/case-studies.php';
+require_once get_template_directory() . '/inc/case-study-route.php';

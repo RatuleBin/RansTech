@@ -7,6 +7,7 @@ get_header();
 $slug  = get_post_field( 'post_name', get_queried_object_id() );
 $intro = array(
 	'about'           => array( 'ABOUT US', 'The people behind your websites and automations.' ),
+	'case-studies'    => array( 'CASE STUDIES', 'Real problems, the systems we built, and the difference they made.' ),
 	'web-development' => array( 'WHITE LABEL PARTNER', 'Build a remote white label team. You handle the clients, we handle the code.' ),
 	'privacy-policy'  => array( 'LEGAL', 'How we collect, use and protect your information.' ),
 );
