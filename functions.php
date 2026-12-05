@@ -74,7 +74,7 @@ function ranstech_customize( $wp_customize ) {
 	);
 	$wp_customize->add_section( 'ranstech_voice', array(
 		'title'       => __( 'Voice demo', 'ranstech-digital' ),
-		'description' => __( 'Optional: upload a recorded demo (MP3) made with a human-sounding AI voice. If empty, the demo uses the best voice your visitor\'s browser provides.', 'ranstech-digital' ),
+		'description' => __( 'Optional: upload a recorded demo (MP3) made with a human-sounding AI voice. A demo URL set in Settings &rarr; RansTech Settings takes priority. If both are empty, the demo uses the best voice your visitor\'s browser provides.', 'ranstech-digital' ),
 		'priority'    => 31,
 	) );
 	$wp_customize->add_setting( 'ranstech_voice_audio', array(
@@ -115,10 +115,23 @@ function ranstech_booking_url() {
 	return get_theme_mod( 'ranstech_booking_url', 'https://calendly.com/ranstechdigital/est' );
 }
 
-/* Recorded voice demo (optional). */
+/*
+ * Recorded voice demo (optional). This is the single source of truth for the demo
+ * audio: the homepage player and the [rgp_voice_demo] shortcode both read it.
+ * The Settings -> RansTech Settings URL wins, then the Customizer media file, so a
+ * demo entered in either place is used everywhere.
+ */
 function ranstech_voice_audio_url() {
-	$id = absint( get_theme_mod( 'ranstech_voice_audio', 0 ) );
-	return $id ? (string) wp_get_attachment_url( $id ) : '';
+	// 1. Audio URL set in Settings -> RansTech Settings.
+	$url = function_exists( 'rgp_opt' ) ? rgp_opt( 'voice_audio' ) : '';
+	// 2. Media file picked in Appearance -> Customize -> Voice demo.
+	if ( ! $url ) {
+		$id = absint( get_theme_mod( 'ranstech_voice_audio', 0 ) );
+		if ( $id ) {
+			$url = (string) wp_get_attachment_url( $id );
+		}
+	}
+	return $url ? (string) $url : '';
 }
 
 /* Adds page-slug-{slug} to the body class so inner pages can be styled individually. */

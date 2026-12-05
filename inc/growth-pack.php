@@ -121,7 +121,7 @@ function rgp_settings_page() {
 	$fields = array(
 		'email' => array( 'Notification email', 'text' ), 'whatsapp' => array( 'WhatsApp number (digits only, with country code)', 'text' ),
 		'wa_message' => array( 'WhatsApp pre-filled message', 'textarea' ),
-		'demo_phone' => array( 'Demo phone number (shows a "Call our demo" button)', 'text' ), 'voice_audio' => array( 'Voice demo audio URL (upload an MP3 in Media, paste URL)', 'text' ),
+		'demo_phone' => array( 'Demo phone number (shows a "Call our demo" button)', 'text' ), 'voice_audio' => array( 'Voice demo audio URL (optional; the Customizer setting under Appearance &rarr; Customize &rarr; Voice demo is used if that is empty)', 'text' ),
 		'magnet_file' => array( 'Lead magnet file URL (PDF in Media; optional, an email with 5 tasks is sent anyway)', 'text' ), 'accent' => array( 'Accent colour', 'color' ),
 		'ga_id' => array( 'Google Analytics 4 ID (G-XXXXXXX) - loads only after cookie consent', 'text' ),
 		'announce_txt' => array( 'Announcement bar text', 'text' ), 'announce_url' => array( 'Announcement bar link', 'text' ),
@@ -177,7 +177,8 @@ function rgp_submit() {
 			$ok ? wp_send_json_success( $payload ) : wp_send_json_error( $payload );
 		}
 		$msg = is_array( $payload ) ? ( isset( $payload['msg'] ) ? $payload['msg'] : '' ) : $payload;
-		wp_safe_redirect( add_query_arg( array( 'rgp_sent' => $ok ? '1' : '0', 'rgp_msg' => rawurlencode( $msg ) ), $back ) . '#contact' );
+		// add_query_arg() encodes for us; pre-encoding here would be encoded twice.
+		wp_safe_redirect( add_query_arg( array( 'rgp_sent' => $ok ? '1' : '0', 'rgp_msg' => $msg ), $back ) . '#contact' );
 		exit;
 	};
 
@@ -188,16 +189,27 @@ function rgp_submit() {
 	$key = 'rgp_rl_' . md5( $ip );
 	$n   = (int) get_transient( $key );
 	if ( $n >= 5 ) { $end( false, 'Too many submissions. Please try again later.' ); }
-	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
 
 	$d = array();
 	foreach ( array( 'name', 'email', 'phone', 'service' ) as $k ) { $d[ $k ] = isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : ''; }
 	$d['message'] = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
-	if ( strlen( $d['message'] ) > 5000 ) { $d['message'] = substr( $d['message'], 0, 5000 ); }
+	// Cut on characters, not bytes, so multibyte text is never truncated mid-character.
+	if ( function_exists( 'mb_substr' ) ) {
+		if ( mb_strlen( $d['message'], 'UTF-8' ) > 5000 ) { $d['message'] = mb_substr( $d['message'], 0, 5000, 'UTF-8' ); }
+	} elseif ( strlen( $d['message'] ) > 5000 ) {
+		$d['message'] = substr( $d['message'], 0, 5000 );
+		// Drop any partial trailing UTF-8 sequence rather than sending invalid bytes to the CRM.
+		$d['message'] = preg_replace( '/[\x80-\xBF]+$/', '', $d['message'] );
+		$d['message'] = preg_replace( '/[\xC0-\xFF]$/', '', $d['message'] );
+	}
 	if ( 'callback' === $type ) {
 		if ( strlen( preg_replace( '/\D/', '', $d['phone'] ) ) < 7 ) { $end( false, 'Please enter a valid phone number.' ); }
 	} elseif ( ! is_email( $d['email'] ) ) { $end( false, 'Please enter a valid email.' ); }
 	if ( 'contact' === $type && ( '' === $d['name'] || strlen( $d['message'] ) < 5 ) ) { $end( false, 'Please fill in your name and a short message.' ); }
+
+	// Only count submissions that reached this point: a visitor fixing a typo must not
+	// burn their own quota, otherwise five honest typos block them for an hour.
+	set_transient( $key, $n + 1, HOUR_IN_SECONDS );
 
 	// Save the lead (Leads menu in wp-admin).
 	$id = wp_insert_post( array( 'post_type' => 'rgp_lead', 'post_status' => 'publish', 'post_title' => $d['name'] ?: ( $d['email'] ?: $d['phone'] ) ) );
@@ -314,13 +326,19 @@ add_shortcode( 'rgp_stats', function () {
 	foreach ( preg_split( '/\r\n|\r|\n/', rgp_opt( 'stats' ) ) as $line ) {
 		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
 		if ( count( $parts ) < 2 || '' === $parts[0] ) { continue; }
-		$o .= '<div class="rgp-stat"><strong data-rgp-count="' . esc_attr( $parts[0] ) . '">' . esc_html( $parts[0] ) . '</strong><span>' . esc_html( $parts[1] ) . '</span></div>';
+		// data-rgp-count drives the count-up JS and needs the bare number; the visible
+		// label keeps whatever the admin typed (e.g. "24/7" or "200+"). Anything the JS
+		// cannot parse (24/7, 1,200, N/A) is not animated, so it stays readable.
+		$raw  = $parts[0];
+		$num  = preg_match( '/^\d+$/', $raw ) ? $raw : '';
+		$o   .= '<div class="rgp-stat"><strong data-rgp-count="' . esc_attr( $num ) . '" data-rgp-label="' . esc_attr( $raw ) . '">' . esc_html( $raw ) . '</strong><span>' . esc_html( $parts[1] ) . '</span></div>';
 	}
 	return $o . '</div>';
 } );
 add_shortcode( 'rgp_voice_demo', function () {
 	$o = '<div class="rgp-card rgp-voice"><h3>Hear Ava in action</h3>';
-	if ( rgp_opt( 'voice_audio' ) ) { $o .= '<audio controls preload="none" src="' . esc_url( rgp_opt( 'voice_audio' ) ) . '"></audio>'; }
+	$audio = ranstech_voice_audio_url(); // same source as the homepage player
+	if ( $audio ) { $o .= '<audio controls preload="none" src="' . esc_url( $audio ) . '"></audio>'; }
 	else {
 		$script = array();
 		foreach ( ranstech_voice_script() as $l ) { $script[] = ( 'ai' === $l[0] ? 'A|' : 'C|' ) . $l[1]; }
@@ -389,7 +407,8 @@ add_action( 'wp_head', function () {
 
 /* ---------- Demo content (sample data, clearly marked, removable) ---------- */
 function rgp_demo_redirect( $m ) {
-	wp_safe_redirect( add_query_arg( 'rgp_msg', rawurlencode( $m ), admin_url( 'options-general.php?page=rgp' ) ) );
+	// add_query_arg() encodes, and rgp_settings_page() reads $_GET already decoded.
+	wp_safe_redirect( add_query_arg( 'rgp_msg', $m, admin_url( 'options-general.php?page=rgp' ) ) );
 	exit;
 }
 add_action( 'admin_post_rgp_seed_demo', function () {
@@ -435,9 +454,20 @@ add_action( 'admin_post_rgp_import_testimonials', function () {
 		array( 'Communication was easy throughout. Clear updates, no jargon, and they were upfront about what the automation can and can\'t do. I appreciated that.', 'Elena Rossi', 'Director, Rossi Property Care', '' , 'Clear updates, no jargon' ),
 	);
 	$made = 0;
-	$now  = current_time( 'timestamp' );
+	$now  = time();
 	foreach ( $rows as $i => $x ) {
-		if ( get_page_by_title( $x[1], OBJECT, 'rgp_testimonial' ) ) { continue; }
+		// get_page_by_title() is deprecated since WP 6.2; match on the post title instead.
+		$exists = get_posts( array(
+			'post_type'              => 'rgp_testimonial',
+			'post_status'            => 'any',
+			'numberposts'            => 1,
+			'title'                  => $x[1],
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+			'update_post_meta_cache' => false,
+		) );
+		if ( $exists ) { continue; }
 		$when = gmdate( 'Y-m-d H:i:s', $now - $i * 60 ); // first review = newest, so it shows first
 		$id   = wp_insert_post( array( 'post_type' => 'rgp_testimonial', 'post_status' => 'publish', 'post_title' => $x[1], 'post_content' => $x[0], 'post_date' => $when ) );
 		if ( $id && ! is_wp_error( $id ) ) {
@@ -458,9 +488,7 @@ add_action( 'admin_post_rgp_remove_demo', function () {
 
 /* ---------- [rx_lead_form] (from RansTech Extras) now shows the theme's contact form ---------- */
 add_shortcode( 'rx_lead_form', function () {
-	static $done = false;
-	if ( $done || is_front_page() ) { return ''; } // the homepage already has the form (#contact)
-	$done = true;
+	if ( is_front_page() ) { return ''; } // the homepage already has the form (#contact)
 	ob_start();
 	get_template_part( 'template-parts/contact-form' );
 	return ob_get_clean();

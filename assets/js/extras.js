@@ -170,7 +170,13 @@
         if (!en.isIntersecting) return;
         io.unobserve(en.target);
         var el = en.target, raw = el.getAttribute('data-rgp-count'), m = /^(\d+)(\+?)$/.exec(raw);
-        if (!m || +m[1] >= 1900) return;
+        // Values the count-up cannot handle (24/7, 1,200, N/A) keep their label instead
+        // of animating to a wrong or empty number.
+        if (!m || +m[1] >= 1900) {
+          var label = el.getAttribute('data-rgp-label');
+          if (label) { el.textContent = label; }
+          return;
+        }
         var end = +m[1], t0 = null;
         (function step(t) { t0 = t0 || t; var p = Math.min((t - t0) / 1200, 1); el.textContent = Math.round(end * p) + m[2]; if (p < 1) requestAnimationFrame(step); })(performance.now());
       });
