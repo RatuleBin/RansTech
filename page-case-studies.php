@@ -122,6 +122,12 @@ $count = count( $studies );
 					endforeach;
 					?>
 				</div>
+
+				<p class="cs-none">No case studies in this category yet.</p>
+
+				<div class="cs-top-wrap">
+					<a class="cs-top" href="#top">&uarr; Back to top</a>
+				</div>
 			<?php endif; ?>
 
 			<?php if ( $footnote ) : ?>

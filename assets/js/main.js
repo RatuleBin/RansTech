@@ -263,6 +263,25 @@
 
 	var playing = false;
 	var runId = 0;
+	var timeEl = card.querySelector('[data-voice-time]');
+	var statusEl = card.querySelector('[data-voice-status]');
+	var callTimer = null;
+	var callStart = 0;
+
+	/* Call timer: makes the demo read as a live call rather than a clip. */
+	function startTimer() {
+		callStart = Date.now();
+		if (callTimer) { window.clearInterval(callTimer); }
+		if (!timeEl) { return; }
+		timeEl.textContent = '0:00';
+		callTimer = window.setInterval(function () {
+			var s = Math.floor((Date.now() - callStart) / 1000);
+			timeEl.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+		}, 250);
+	}
+	function stopTimer() {
+		if (callTimer) { window.clearInterval(callTimer); callTimer = null; }
+	}
 	var audio = null;
 	var voices = { ai: null, caller: null };
 
@@ -312,6 +331,8 @@
 		button.setAttribute('aria-pressed', on ? 'true' : 'false');
 		icon.innerHTML = on ? '&#9632;' : '&#9654;';
 		label.textContent = on ? 'Playing\u2026' : 'Tap to listen';
+		if (statusEl) { statusEl.textContent = on ? 'On call' : 'Ready now'; }
+		if (on) { startTimer(); } else { stopTimer(); }
 	}
 
 	function highlight(index) {
@@ -336,6 +357,7 @@
 	function stop(completed) {
 		runId++;
 		if (audio) { audio.pause(); audio.currentTime = 0; }
+		if (clipAudio) { clipAudio.onended = null; clipAudio.onerror = null; clipAudio.pause(); clipAudio.currentTime = 0; }
 		if (hasSpeech) { synth.cancel(); }
 		setUI(false);
 		reset(!!completed);
@@ -414,6 +436,59 @@
 		speakLine(0, runId);
 	}
 
+	/*
+	 * Recorded-clip mode: the real voice demo.
+	 * Each transcript line has its own clip. They are played one after another
+	 * with a short pause between turns, which sounds like a phone call instead of
+	 * one continuous read-out, and keeps the transcript highlight in sync with
+	 * what is actually being said (no guessing from audio.duration).
+	 */
+	var clipLineClips = lines.map(function (el) { return el.getAttribute('data-clip') || ''; });
+	var hasClips = clipLineClips.length > 0 && clipLineClips.every(Boolean);
+	var clipAudio = null;
+
+	function playClips() {
+		var id = ++runId;
+		setUI(true);
+		highlight(0);
+
+		(function playAt(i) {
+			if (id !== runId) { return; }
+			if (i >= lines.length) { stop(true); return; }
+
+			highlight(i);
+			var el = lines[i];
+			var isAi = el.classList.contains('ai');
+			var gap = parseInt(el.getAttribute('data-pause'), 10) || (isAi ? 420 : 280);
+
+			if (!clipAudio) {
+				clipAudio = new Audio();
+				clipAudio.preload = 'auto';
+			}
+			clipAudio.pause();
+			clipAudio.src = clipLineClips[i];
+
+			clipAudio.onended = function () {
+				if (id !== runId) { return; }
+				window.setTimeout(function () { playAt(i + 1); }, gap);
+			};
+			clipAudio.onerror = function () {
+				/* One missing clip should not kill the demo: skip to the next line. */
+				if (id !== runId) { return; }
+				window.setTimeout(function () { playAt(i + 1); }, 200);
+			};
+
+			var p = clipAudio.play();
+			if (p && p.catch) {
+				p.catch(function () {
+					if (id !== runId) { return; }
+					/* Autoplay refused (rare for a click): fall back to device speech. */
+					if (hasSpeech) { playSpeech(); } else { stop(false); }
+				});
+			}
+		})(0);
+	}
+
 	/* Fallback when neither audio nor speech is available: animate the transcript. */
 	function playSilent() {
 		var id = ++runId, i = 0;
@@ -429,7 +504,10 @@
 	button.addEventListener('click', function () {
 		if (playing) { stop(false); return; }
 		reset(false);
-		if (audioUrl) { playAudio(); }
+		/* Priority: the recorded line clips (real voice), then a single recorded
+		   demo file, then the device voice, then the silent transcript. */
+		if (hasClips) { playClips(); }
+		else if (audioUrl) { playAudio(); }
 		else if (hasSpeech) { playSpeech(); }
 		else { playSilent(); }
 	});

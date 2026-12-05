@@ -39,4 +39,15 @@
 	});
 
 	apply('all');
+
+	/* Give the sticky filter bar a shadow once it pins, so it separates from the cards. */
+	var bar = document.querySelector('.cs-filter');
+	if (bar && 'IntersectionObserver' in window) {
+		var sentinel = document.createElement('div');
+		sentinel.setAttribute('aria-hidden', 'true');
+		bar.parentNode.insertBefore(sentinel, bar);
+		new IntersectionObserver(function (entries) {
+			bar.classList.toggle('is-stuck', !entries[0].isIntersecting);
+		}, { threshold: 0 }).observe(sentinel);
+	}
 })();
