@@ -72,20 +72,32 @@ $count = count( $studies );
 						<a class="cs-hero__link" href="#case-studies">Read the case studies &darr;</a>
 					</p>
 				</div>
-				<div class="cs-hero__stats" aria-hidden="true">
-					<div class="cs-hero__stat">
-						<strong><?php echo esc_html( $count ); ?></strong>
-						<span><?php esc_html_e( 'documented builds', 'ranstech-digital' ); ?></span>
+				<?php
+				/*
+				 * The hero numbers come from the studies below, not from invented
+				 * figures: a client reading a case study page checks whether the
+				 * headline matches the detail. If there are no studies yet, only the
+				 * count is shown.
+				 */
+				$hero_facts = array();
+				if ( $count ) {
+					$hero_facts[] = array( (string) $count, 'documented builds' );
+				}
+				$cats_n = count( ranstech_case_study_cats_used( $studies ) );
+				if ( $cats_n > 1 ) {
+					$hero_facts[] = array( (string) $cats_n, 'service areas' );
+				}
+				?>
+				<?php if ( $hero_facts ) : ?>
+					<div class="cs-hero__stats">
+						<?php foreach ( $hero_facts as $fact ) : ?>
+							<div class="cs-hero__stat">
+								<strong><?php echo esc_html( $fact[0] ); ?></strong>
+								<span><?php echo esc_html( $fact[1] ); ?></span>
+							</div>
+						<?php endforeach; ?>
 					</div>
-					<div class="cs-hero__stat">
-						<strong>24/7</strong>
-						<span><?php esc_html_e( 'coverage after go-live', 'ranstech-digital' ); ?></span>
-					</div>
-					<div class="cs-hero__stat">
-						<strong>&minus;4h</strong>
-						<span><?php esc_html_e( 'off the first reply', 'ranstech-digital' ); ?></span>
-					</div>
-				</div>
+				<?php endif; ?>
 			</div>
 		</div>
 	</section>

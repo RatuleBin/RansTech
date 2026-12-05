@@ -44,6 +44,13 @@ function ranstech_case_studies_demo() {
 		array(
 			'title'    => 'Every after-hours call answered for a plumbing company',
 			'client'   => 'Brooks & Sons Plumbing',
+			'timeline' => '6 weeks',
+			'process'  => array(
+				array( 'Week 1', 'Mapped the calls', 'Listened to three weeks of voicemail and call logs, and wrote down the questions a dispatcher actually asks before booking.' ),
+				array( 'Week 2-3', 'Built and scripted Ava', 'Built the voice agent, the urgent/standard rules and the SMS handoff to the on-call technician.' ),
+				array( 'Week 4', 'Ran it in parallel', 'Ava answered after hours while the office listened to every recording. Eleven scripts were rewritten from what callers actually said.' ),
+				array( 'Week 5-6', 'Went live', 'Switched over after hours, then added lunchtime cover. Weekly call reviews for the first month.' ),
+			),
 			'sector'   => 'Plumbing · 6 vans · United States',
 			'category' => 'voice',
 			'before'   => 'Calls after 5pm went to voicemail. The office called people back the next morning, by which time most had rung another plumber.',
@@ -62,6 +69,12 @@ function ranstech_case_studies_demo() {
 		array(
 			'title'    => 'Website enquiries answered in under a minute',
 			'client'   => 'ClearFlow Home Services',
+			'timeline' => '3 weeks',
+			'process'  => array(
+				array( 'Week 1', 'Audited the inbox', 'Timed every first reply for two weeks to find the real delay, not the assumed one.' ),
+				array( 'Week 2', 'Built the workflow', 'n8n watch on the form, an AI first reply, two qualifying questions and a lead score.' ),
+				array( 'Week 3', 'Routed and tuned', 'Slack routing by service area, then rewrote the reply copy from real customer responses.' ),
+			),
 			'sector'   => 'Home services · Canada',
 			'category' => 'n8n',
 			'before'   => 'Form enquiries sat in a shared inbox. First reply averaged 4 hours 20 minutes, and hot leads had often booked elsewhere before anyone opened the email.',
@@ -80,6 +93,12 @@ function ranstech_case_studies_demo() {
 		array(
 			'title'    => 'One CRM pipeline instead of three spreadsheets',
 			'client'   => 'Webb Heating & Air',
+			'timeline' => '4 weeks',
+			'process'  => array(
+				array( 'Week 1', 'Mapped the real process', 'Shadowed the office for two days. The written process and the actual process were different.' ),
+				array( 'Week 2-3', 'Built one pipeline', 'Imported three spreadsheets, deduplicated, and rebuilt the stages around how jobs actually move.' ),
+				array( 'Week 4', 'Added the safety net', 'Follow-up reminders for anything untouched in three days, plus a weekly pipeline review.' ),
+			),
 			'sector'   => 'HVAC · United States',
 			'category' => 'crm',
 			'before'   => 'Leads lived in three spreadsheets and a notebook. Follow-ups depended on whoever remembered, and there was no single view of what was in the pipeline.',
@@ -98,6 +117,12 @@ function ranstech_case_studies_demo() {
 		array(
 			'title'    => 'A white-label web team for an agency',
 			'client'   => 'Whitlock Drainage (agency partner)',
+			'timeline' => '6 weeks',
+			'process'  => array(
+				array( 'Week 1', 'Agreed the handover', 'Fixed the deliverable checklist and the review points, so nothing depended on memory.' ),
+				array( 'Week 2-5', 'Built in batches', 'Three sites per sprint, staging review before every go-live.' ),
+				array( 'Week 6', 'Handover', 'Launch checklist and a short walkthrough video for each account manager.' ),
+			),
 			'sector'   => 'White-label web development · United Kingdom',
 			'category' => 'web',
 			'before'   => 'The agency was turning down web work because their designer was already at capacity, and subcontractors kept missing handover dates.',
@@ -193,6 +218,9 @@ function ranstech_case_studies( $args = array() ) {
 				'tools'    => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
 				// Metrics are optional on real entries; keep the panel consistent without them.
 				'metrics'  => array(),
+				'timeline' => '',
+				'process'  => array(),
+				'outcome'  => array(),
 				'body'     => $body,
 				'demo'     => '1' === get_post_meta( $post->ID, '_rgp_demo', true ),
 			);
@@ -248,6 +276,7 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$cs = wp_parse_args( $cs, array(
 		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
 		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
+		'timeline' => '', 'process' => array(), 'outcome' => array(),
 		'body' => array(), 'demo' => false, 'category' => '',
 	) );
 
@@ -287,9 +316,15 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$read_text = wp_strip_all_tags( implode( ' ', (array) $cs['body'] ) . ' ' . $cs['before'] . ' ' . $cs['after'] );
 	$read_text = preg_replace( '/[\x{2018}\x{2019}]/u', "'", $read_text );
 	$words     = str_word_count( (string) $read_text, 0, "'" );
+	$facts = array();
 	if ( $words > 40 ) {
-		$mins  = max( 1, (int) ceil( $words / 200 ) );
-		$html .= '<p class="cs-card__time">' . esc_html( $mins . ' min read' ) . '</p>';
+		$facts[] = max( 1, (int) ceil( $words / 200 ) ) . ' min read';
+	}
+	if ( $cs['timeline'] ) {
+		$facts[] = 'Delivered in ' . $cs['timeline'];
+	}
+	if ( $facts ) {
+		$html .= '<p class="cs-card__time">' . esc_html( implode( ' · ', $facts ) ) . '</p>';
 	}
 	$html .= '</header>';
 
@@ -335,6 +370,21 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	}
 
 	$html .= '</aside></div>';
+
+	if ( ! empty( $cs['process'] ) && is_array( $cs['process'] ) ) {
+		$html .= '<div class="cs-process">';
+		$html .= '<p class="cs-process__label">How it was delivered</p>';
+		$html .= '<ol class="cs-process__list">';
+		foreach ( $cs['process'] as $step ) {
+			$when = isset( $step[0] ) ? $step[0] : '';
+			$what = isset( $step[1] ) ? $step[1] : '';
+			$why  = isset( $step[2] ) ? $step[2] : '';
+			$html .= '<li><span class="cs-process__when">' . esc_html( $when ) . '</span>'
+				. '<strong>' . esc_html( $what ) . '</strong>'
+				. ( $why ? '<p>' . esc_html( $why ) . '</p>' : '' ) . '</li>';
+		}
+		$html .= '</ol></div>';
+	}
 
 	if ( $cs['tools'] ) {
 		$html .= '<footer class="cs-card__foot"><span class="cs-tools__label">Tools</span><span class="cs-tools__list">';

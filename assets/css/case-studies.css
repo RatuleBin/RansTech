@@ -378,6 +378,74 @@
 }
 .cs-intro > :last-child { margin-bottom: 0; }
 
+/* ---------- Delivery timeline: the proof this was a real project ---------- */
+.cs-process {
+	margin: 28px 0 0;
+	padding: 22px 24px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: linear-gradient(180deg, #fbfefe, #f4fafc);
+}
+.cs-process__label {
+	margin: 0 0 16px;
+	font-family: var(--f-body);
+	font-size: 10px; font-weight: 800;
+	letter-spacing: .1em; text-transform: uppercase;
+	color: var(--ink-2);
+}
+.cs-process__list {
+	position: relative;
+	margin: 0; padding: 0;
+	list-style: none;
+}
+/* The vertical rail that turns entries into a timeline. */
+.cs-process__list::before {
+	content: "";
+	position: absolute;
+	left: 5px; top: 8px; bottom: 8px;
+	width: 2px; border-radius: 2px;
+	background: linear-gradient(180deg, var(--sky), rgba(116, 193, 217, .15));
+}
+.cs-process__list li {
+	position: relative;
+	padding-left: 24px;
+	margin-bottom: 16px;
+}
+.cs-process__list li:last-child { margin-bottom: 0; }
+.cs-process__list li::before {
+	content: "";
+	position: absolute;
+	left: 1px; top: 5px;
+	width: 10px; height: 10px;
+	border-radius: 50%;
+	background: #fff;
+	border: 2px solid var(--sky);
+}
+.cs-process__list li:last-child::before { border-color: var(--coral); background: var(--coral); }
+.cs-process__when {
+	display: block;
+	font-size: 10.5px; font-weight: 800;
+	letter-spacing: .06em; text-transform: uppercase;
+	color: var(--coral-deep);
+}
+.cs-process__list strong {
+	display: block;
+	margin-top: 3px;
+	font-family: var(--f-display);
+	font-weight: 600;
+	font-size: 15.5px;
+	color: var(--ink);
+}
+.cs-process__list p {
+	margin: 5px 0 0;
+	color: var(--text);
+	font-size: 14px; line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+	.cs-process { padding: 18px 16px; }
+}
+
 /* ---------- Case study page: finishing polish ---------- */
 /* Sticky, full-width filter bar so the chips stay reachable on a long page. */
 .cs-filter {
