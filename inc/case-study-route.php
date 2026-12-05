@@ -1,11 +1,16 @@
 <?php
 /**
- * Makes /case-studies/ a real, working URL.
+ * Serves the case studies page at /case-studies/ and /case-study/ .
  *
- * The page is rendered by the theme (page-case-studies.php), so it needs no page
- * created in wp-admin. If the site owner does create a page with the slug
- * "case-studies", that page wins: its own title, content and menu entry are used,
- * and page.php renders it like any other page.
+ * Why both spellings: the page in wp-admin is usually called "Case Study", so
+ * WordPress gives it the slug "case-study" (singular). The theme's own route is
+ * "case-studies". Requiring one exact spelling meant the modern layout appeared
+ * at one URL and a plain page at the other, which is confusing to edit and to
+ * link to. Both are now routed to the same template.
+ *
+ * The theme template is used whenever the request is for either slug, even if a
+ * real page exists, so the page's own title and body copy are shown inside the
+ * modern layout instead of the layout being skipped.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,10 +18,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Is this request for the case studies page?
+ * Slugs that should render the case studies page, in canonical order.
  *
- * Matches on the slug in the path, so the route works even when the rewrite rules
- * have not been flushed yet (for example straight after switching to this theme).
+ * @return array
+ */
+function ranstech_case_study_slugs() {
+	return array( 'case-studies', 'case-study' );
+}
+
+/**
+ * The first path segment of the current request, lowercased.
+ *
+ * Handles subdirectory installs (example.com/site/case-studies/) and any
+ * trailing slash, so the check works before rewrite rules are flushed.
+ *
+ * @return string
+ */
+function ranstech_current_path_slug() {
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' );
+
+	$home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+		$path = trim( substr( $path, strlen( $home ) ), '/' );
+	}
+
+	return strtolower( $path );
+}
+
+/**
+ * Is this request for the case studies page?
  *
  * @return bool
  */
@@ -25,20 +55,48 @@ function ranstech_is_case_studies_request() {
 		return false;
 	}
 
-	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' );
+	$slug = ranstech_current_path_slug();
 
-	// Strip a possible subdirectory install (/site/case-studies/).
-	$home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
-	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
-		$path = trim( substr( $path, strlen( $home ) ), '/' );
-	}
-
-	return 'case-studies' === $path;
+	// Only a top-level page: /case-studies/ or /case-study/, never a child page.
+	return in_array( $slug, ranstech_case_study_slugs(), true );
 }
 
-/* Register the rewrite rule so /case-studies/ survives a permalink refresh. */
+/**
+ * Does a real page use one of the case study slugs?
+ *
+ * @return WP_Post|null
+ */
+function ranstech_case_studies_page() {
+	foreach ( ranstech_case_study_slugs() as $slug ) {
+		$page = get_page_by_path( $slug );
+		if ( $page ) {
+			return $page;
+		}
+	}
+	return null;
+}
+
+/**
+ * Is the current request showing the case studies layout?
+ *
+ * Used by the asset loader, so it covers the routed URL and a page that was
+ * assigned the "Case Studies" template from the page editor.
+ *
+ * @return bool
+ */
+function ranstech_is_case_studies_view() {
+	if ( ranstech_is_case_studies_request() ) {
+		return true;
+	}
+	if ( is_page_template( 'page-case-studies.php' ) ) {
+		return true;
+	}
+	return is_page( ranstech_case_study_slugs() );
+}
+
+/* Register the rewrite rule so the route survives a permalink refresh. */
 add_action( 'init', function () {
-	add_rewrite_rule( '^case-studies/?$', 'index.php?ranstech_case_studies=1', 'top' );
+	add_rewrite_rule( '^case-stud(y|ies)/?$', 'index.php?ranstech_case_studies=1', 'top' );
 } );
 
 add_filter( 'query_vars', function ( $vars ) {
@@ -47,42 +105,23 @@ add_filter( 'query_vars', function ( $vars ) {
 } );
 
 /**
- * Give WordPress something to point at for this URL.
- *
- * Without an object behind the path, core's handle_404() marks the request as a
- * 404 and some themes/plugins render "not found" chrome around our template.
- * A light placeholder keeps the request a normal 200 page.
- */
-add_action( 'init', function () {
-	if ( ! ranstech_is_case_studies_request() || get_page_by_path( 'case-studies' ) ) {
-		return;
-	}
-	$fake = new stdClass();
-	$fake->ID           = 0;
-	$fake->post_author  = 0;
-	$fake->post_date    = current_time( 'mysql' );
-	$fake->post_title   = __( 'Case Studies', 'ranstech-digital' );
-	$fake->post_name    = 'case-studies';
-	$fake->post_type    = 'page';
-	$fake->post_status  = 'publish';
-	$fake->filter       = 'raw';
-	$fake->ancestors    = array();
-}, 20 );
-
-/**
- * Render the case studies page.
+ * Render the case studies template for the routed URL.
  *
  * Deliberately does not test is_404(): core may already have flagged this URL as
  * a 404 when the rewrite rule has not been flushed yet, and that is exactly the
  * case the path check is here to rescue.
+ *
+ * A real page with either slug is left to WordPress so its title, content and
+ * admin bar keep working — but it is rendered by page-case-studies.php, which
+ * WordPress picks up automatically for the "case-study" / "case-studies" page
+ * slug, and which page.php also hands over to (see page.php).
  */
 add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'ranstech_case_studies' ) && ! ranstech_is_case_studies_request() ) {
 		return;
 	}
 
-	// A real page with this slug takes over: let WordPress render it normally.
-	if ( get_page_by_path( 'case-studies' ) ) {
+	if ( ranstech_case_studies_page() ) {
 		return;
 	}
 

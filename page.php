@@ -1,7 +1,17 @@
 <?php
 /**
  * Inner page template with a branded title band.
+ *
+ * A page called "Case Study" or "Case Studies" gets the modern case studies
+ * layout automatically, with no template to select — the slug is enough. This
+ * runs before get_header() so the case studies template can render the whole
+ * page (header included) without anything being printed twice.
  */
+if ( is_page( ranstech_case_study_slugs() ) || is_page_template( 'page-case-studies.php' ) ) {
+	include get_template_directory() . '/page-case-studies.php';
+	return;
+}
+
 get_header();
 
 $slug  = get_post_field( 'post_name', get_queried_object_id() );

@@ -42,3 +42,6 @@ pnpm-debug.log*
 # Theme release archives (built with `zip`, uploaded to WordPress)
 /ranstech-digital*.zip
 /dist/
+
+# Local previews of the case studies page (generated, not part of the theme)
+case-study-preview.html
