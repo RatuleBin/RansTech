@@ -29,7 +29,10 @@ $footnote = '';
 
 if ( $page && $page->post_content ) {
 	// The page's own words win, so the copy can be changed in wp-admin.
-	$paras = preg_split( '/\R\s*\R/', trim( $page->post_content ) );
+	// Split on any line break, not only blank lines: a single line break is still
+	// a paragraph in the block editor, and blank-line splitting was swallowing
+	// headings and short lines (they ended up glued into the paragraph before them).
+	$paras = preg_split( '/\R+/', trim( $page->post_content ) );
 	$paras = array_values( array_filter( array_map( 'trim', (array) $paras ), 'strlen' ) );
 
 	if ( $page->post_title ) {
