@@ -18,9 +18,18 @@
 			<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital">
 		</a>
 		<nav aria-label="<?php esc_attr_e( 'Main navigation', 'ranstech-digital' ); ?>">
-			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">About</a>
+			<?php
+			/*
+			 * The case studies page can live at either slug (and may be a real page
+			 * or the theme route), so its aria-current state is worked out from the
+			 * query rather than by comparing the URL string.
+			 */
+			$rt_on_cases = function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view();
+			?>
+			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>>About</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">Services</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'voice' ) ); ?>">Voice AI</a>
+			<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>"<?php echo $rt_on_cases ? ' aria-current="page"' : ''; ?>>Case Studies</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
 		</nav>
 		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>

@@ -227,21 +227,62 @@ add_filter( 'the_content', 'ranstech_content_updates', 20 );
  * Voice demo script. Each line: speaker (ai|caller), text, delivery.
  * Delivery shapes how the line is spoken (pace, pitch, pause afterwards):
  * warm, empathy, guide, confirm for Ava; worried, relieved, plain for the caller.
+ *
+ * Each line also carries a recorded clip name. The clips in assets/audio/ are a
+ * real studio-quality voice, not the robotic device voice: browser speech
+ * synthesis was the reason the demo sounded synthetic on most machines.
  */
 function ranstech_voice_script() {
 	return array(
-		array( 'ai', 'Thank you for calling RansTech Plumbing, this is Ava. How can I help you today?', 'warm' ),
-		array( 'caller', 'Hi, my kitchen sink is leaking and there’s water under the cabinet.', 'worried' ),
-		array( 'ai', 'Oh no, I’m sorry about that. Let’s get it under control. Is the water still running, or has it slowed down?', 'empathy' ),
-		array( 'caller', 'It’s a slow drip, but it’s getting worse.', 'worried' ),
-		array( 'ai', 'Okay, thank you. If you can, turn the small valve under the sink clockwise to shut the water off. That will protect your cabinet while we get someone to you.', 'guide' ),
-		array( 'caller', 'Done. That stopped it.', 'relieved' ),
-		array( 'ai', 'Perfect, well done. I’ve marked this as urgent. May I have your name and the service address?', 'warm' ),
-		array( 'caller', 'It’s Mark, forty two Maple Street.', 'plain' ),
-		array( 'ai', 'Thank you, Mark. A technician is available this afternoon between two and four. Shall I book that for you?', 'warm' ),
-		array( 'caller', 'Yes please.', 'plain' ),
-		array( 'ai', 'You’re all booked. You’ll get a text confirmation in a moment, and our technician already has your details, so you won’t need to repeat anything. Is there anything else I can help with?', 'confirm' ),
+		array( 'ai', 'Thank you for calling RansTech Plumbing, this is Ava. How can I help you today?', 'warm', 'ava-01' ),
+		array( 'caller', 'Hi, my kitchen sink is leaking and there’s water under the cabinet.', 'worried', 'caller-01' ),
+		array( 'ai', 'Oh no, I’m sorry about that. Let’s get it under control. Is the water still running, or has it slowed down?', 'empathy', 'ava-02' ),
+		array( 'caller', 'It’s a slow drip, but it’s getting worse.', 'worried', 'caller-02' ),
+		array( 'ai', 'Okay. If you can, turn the small valve under the sink clockwise to shut the water off. That protects your cabinet while we get someone to you.', 'guide', 'ava-03' ),
+		array( 'caller', 'Done. That stopped it.', 'relieved', 'caller-03' ),
+		array( 'ai', 'Perfect, well done. I’ve marked this as urgent. May I have your name, and the service address?', 'warm', 'ava-04' ),
+		array( 'caller', 'It’s Mark. Forty two Maple Street.', 'plain', 'caller-04' ),
+		array( 'ai', 'Thank you, Mark. A technician is free this afternoon, between two and four. I’ve booked that for you, and you’ll get a text confirmation shortly. Is there anything else I can help with?', 'confirm', 'ava-05' ),
 	);
+}
+
+/**
+ * Is the recorded demo available?
+ *
+ * Checked on disk so the page never points at a clip that was not deployed: the
+ * player falls back to the transcript-only mode instead of going silent.
+ *
+ * @param string $clip Clip base name, e.g. "ava-03".
+ * @return string URL, or '' when the file is missing.
+ */
+function ranstech_voice_clip_url( $clip ) {
+	if ( ! $clip ) {
+		return '';
+	}
+	$path = get_template_directory() . '/assets/audio/' . $clip . '.mp3';
+	if ( ! file_exists( $path ) ) {
+		return '';
+	}
+	return get_theme_file_uri( 'assets/audio/' . $clip . '.mp3' );
+}
+
+/**
+ * Every recorded clip as a URL list, in script order.
+ *
+ * @return array List of array( speaker, clip url, pause ms ).
+ */
+function ranstech_voice_demo_clips() {
+	$out = array();
+	foreach ( ranstech_voice_script() as $line ) {
+		$clip = isset( $line[3] ) ? $line[3] : '';
+		$url  = ranstech_voice_clip_url( $clip );
+		if ( ! $url ) {
+			return array(); // Incomplete set: use the single recorded demo or the transcript.
+		}
+		$tone   = ranstech_voice_tones( $line[0], isset( $line[2] ) ? $line[2] : '' );
+		$out[]  = array( $line[0], $url, (int) $tone[2] );
+	}
+	return $out;
 }
 
 /* [rate, pitch, pause in ms after the line] for a speaker + delivery. */

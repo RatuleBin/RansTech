@@ -378,6 +378,63 @@
 }
 .cs-intro > :last-child { margin-bottom: 0; }
 
+/* ---------- Case study page: finishing polish ---------- */
+/* Sticky, full-width filter bar so the chips stay reachable on a long page. */
+.cs-filter {
+	position: sticky; top: 76px; z-index: 5;
+	padding: 10px 0; margin-bottom: 30px;
+	background: linear-gradient(180deg, var(--paper) 70%, rgba(248, 252, 252, 0));
+	transition: box-shadow .25s var(--ease);
+}
+.cs-filter.is-stuck { box-shadow: 0 10px 24px -18px rgba(5, 42, 60, .5); }
+
+/* Card numbers read as a list, not decoration. */
+.cs-card__num {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 30px; height: 30px; border-radius: 50%;
+	background: var(--mist); color: var(--ink-2);
+	letter-spacing: 0; font-size: 11px;
+}
+
+/* A quiet "read time" so cards feel like real write-ups. */
+.cs-card__time {
+	margin: 12px 0 0; color: var(--muted);
+	font-size: 12px; font-weight: 600; letter-spacing: .02em;
+}
+
+/* Result callout gets a stronger, more confident treatment. */
+.cs-result {
+	position: relative;
+	border: 1px solid rgba(214, 107, 93, .22);
+	background: linear-gradient(120deg, rgba(214, 107, 93, .10), rgba(231, 169, 84, .08));
+}
+.cs-card:hover .cs-result { border-color: rgba(214, 107, 93, .38); }
+
+/* Empty filter result message (shown by the filter script). */
+.cs-none {
+	display: none;
+	max-width: 1020px; margin: 0 auto; padding: 40px 24px;
+	border: 1px dashed var(--line); border-radius: var(--r-lg);
+	background: #fff; text-align: center; color: var(--text);
+}
+.cs-list[data-shown="0"] + .cs-none { display: block; }
+
+/* Back-to-top on a long page. */
+.cs-top {
+	display: inline-flex; align-items: center; gap: 8px;
+	margin: 48px auto 0; padding: 10px 18px;
+	border: 1px solid var(--line); border-radius: 999px;
+	background: #fff; color: var(--ink-2);
+	font-size: 13px; font-weight: 700; text-decoration: none;
+	transition: transform .25s var(--ease), border-color .25s var(--ease);
+}
+.cs-top:hover { transform: translateY(-2px); border-color: var(--sky); }
+.cs-top-wrap { text-align: center; }
+
+@media (max-width: 760px) {
+	.cs-filter { top: 68px; }
+}
+
 /* ---------- Empty state ---------- */
 .cs-empty {
 	max-width: 620px;

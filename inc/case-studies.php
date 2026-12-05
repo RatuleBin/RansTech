@@ -282,6 +282,15 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	if ( $byline ) {
 		$html .= '<p class="cs-card__client">' . esc_html( implode( ' · ', $byline ) ) . '</p>';
 	}
+
+	// A read time makes the card feel like a real write-up, not a marketing tile.
+	$read_text = wp_strip_all_tags( implode( ' ', (array) $cs['body'] ) . ' ' . $cs['before'] . ' ' . $cs['after'] );
+	$read_text = preg_replace( '/[\x{2018}\x{2019}]/u', "'", $read_text );
+	$words     = str_word_count( (string) $read_text, 0, "'" );
+	if ( $words > 40 ) {
+		$mins  = max( 1, (int) ceil( $words / 200 ) );
+		$html .= '<p class="cs-card__time">' . esc_html( $mins . ' min read' ) . '</p>';
+	}
 	$html .= '</header>';
 
 	if ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {

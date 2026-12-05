@@ -125,8 +125,26 @@ a { transition: color .2s ease; }
 }
 .header nav a::after { display: none; }
 .header nav a:hover { background: rgba(5, 42, 60, .06); }
-.header nav a.is-active { background: var(--ink); color: #fff; }
+.header nav a.is-active,
+.header nav a[aria-current="page"] { background: var(--ink); color: #fff; }
 .header > .button { min-height: 46px; padding: 0 22px; font-size: 14.5px; }
+/*
+ * With five nav items plus the logo and the CTA button, the header runs out of
+ * room between 1000px and 1240px: nav labels wrapped and the CTA was pushed into
+ * the logo. Tighten the spacing instead of letting it break, and hide the nav
+ * behind the menu toggle a little earlier on narrow laptops.
+ */
+@media (max-width: 1240px) {
+	.header { gap: 20px; }
+	.header nav { gap: 0; }
+	.header nav a { padding: 8px 11px; font-size: 13.5px; }
+	.header > .button { padding: 0 16px; font-size: 13.5px; }
+	.header img { width: 164px; }
+}
+@media (max-width: 1080px) {
+	.header nav a { padding: 8px 8px; font-size: 13px; }
+}
+
 
 /* ---------- Buttons ---------- */
 .button, .rt-btn {
@@ -552,7 +570,8 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
-	.header nav a.is-active { background: transparent; color: var(--coral-deep); }
+	.header nav a.is-active,
+	.header nav a[aria-current="page"] { background: transparent; color: var(--coral-deep); }
 	.header.menu-open nav { background: rgba(255, 255, 255, .97); border-radius: 0 0 22px 22px; }
 	.system-flow::before { display: none; }
 }

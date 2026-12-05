@@ -75,7 +75,7 @@ override you.
 | Section | Settings |
 | --- | --- |
 | **Contact** | Contact email, booking link (Calendly), LinkedIn URL, WhatsApp URL |
-| **Voice demo** | Optional recorded demo audio (MP3); falls back to the browser's best voice |
+| **Voice demo** | Ships with a real recorded call in `assets/audio/` (9 clips, two speakers). Settings → voice audio URL overrides it; the device voice is only a last-resort fallback |
 
 ### Settings → RansTech Settings
 
@@ -133,6 +133,25 @@ soon as the theme is active — there is no page to create. It lists every
   **Page Attributes → Template → "Case Studies"**, which is useful for a page with
   any other slug.
 - To change the built-in intro copy or the demo examples, edit `inc/case-studies.php`.
+
+### Voice demo audio
+
+The homepage "LIVE DEMO / AI VOICE AGENT" player uses real recordings in
+`assets/audio/`, one short clip per transcript line (`ava-01..05`,
+`caller-01..04`). They play in order with a short pause between turns, so the call
+sounds like two people talking instead of a flat text-to-speech read-out. The
+transcript highlight follows the clip that is actually playing, and a call timer
+runs while it plays.
+
+- **Replacing the voice:** record your own clips with the same file names and drop
+  them in `assets/audio/` (MP3, mono, consistent bitrate). Edit the lines in
+  `ranstech_voice_script()` in `functions.php` so the text matches the audio.
+- **Adding a line:** add a script entry with its clip name, and the matching
+  `data-clip` is filled in automatically.
+- **Missing files are safe:** if a clip is absent the player falls back to a single
+  recorded demo file (Settings → voice audio URL), then to the device voice.
+- **One file instead:** set a URL in **Settings → RansTech Settings → voice audio**
+  to play one continuous recording instead of the per-line clips.
 
 Client photos are optional. Drop a square image in `assets/images/clients/` named
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With
