@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Case studies page (/case-studies/) and the case study cards.
+   Loads after design.css so it can refine without fighting earlier layers.
+   Uses the shared tokens from design.css (--ink, --coral, --line, ...).
+   ========================================================================== */
+
+.cs-page { background: var(--paper); padding: 64px 0 96px; }
+
+/* ---------- Intro / optional page content ---------- */
+.cs-intro { max-width: 760px; margin: 0 auto 48px; color: var(--text); font-size: 17px; line-height: 1.75; }
+.cs-intro > :last-child { margin-bottom: 0; }
+
+/* ---------- Demo notice ---------- */
+.cs-note {
+	max-width: 860px;
+	margin: 0 auto 40px;
+	padding: 14px 18px;
+	border: 1px solid rgba(231, 169, 84, .45);
+	border-left: 4px solid var(--sand);
+	border-radius: var(--r-sm);
+	background: rgba(231, 169, 84, .10);
+	color: #6b5220;
+	font-size: 14px;
+	line-height: 1.6;
+}
+.cs-note strong { color: #4d3a13; }
+
+/* ---------- List ---------- */
+.cs-list { display: grid; gap: 32px; max-width: 1020px; margin: 0 auto; }
+
+/* ---------- Card ---------- */
+.cs-card {
+	background: #fff;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-sm);
+	padding: 34px 34px 30px;
+	transition: box-shadow .3s var(--ease), transform .3s var(--ease), border-color .3s var(--ease);
+}
+.cs-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: #c8dee6; }
+.cs-card--demo { border-style: dashed; }
+
+.cs-card__head { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.cs-card__sector {
+	margin: 0;
+	display: inline-block;
+	padding: 5px 12px;
+	border-radius: 999px;
+	background: var(--mist);
+	color: var(--ink-2);
+	font-family: var(--f-body);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+.cs-card__title {
+	margin: 16px 0 0;
+	font-family: var(--f-display);
+	font-weight: 600;
+	font-size: clamp(22px, 2.6vw, 30px);
+	line-height: 1.22;
+	letter-spacing: -.01em;
+	color: var(--ink);
+}
+.cs-card__client { margin: 10px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+
+/* ---------- Metric row ---------- */
+.cs-metrics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 24px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.cs-metrics li {
+	flex: 1 1 180px;
+	padding: 16px 18px;
+	border-radius: var(--r-md);
+	background: linear-gradient(180deg, #f3fafc, #eaf4f8);
+	border: 1px solid var(--line);
+}
+.cs-metrics strong {
+	display: block;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(24px, 3vw, 32px);
+	line-height: 1.1;
+	color: var(--ink);
+	letter-spacing: -.02em;
+}
+.cs-metrics span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+/* ---------- Before / After ---------- */
+.cs-ba {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1px;
+	margin: 24px 0 0;
+	background: var(--line);
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	overflow: hidden;
+}
+.cs-ba > div { background: #fff; padding: 20px 22px; }
+.cs-ba > div:first-child { background: #fdf6f4; }
+.cs-ba > div:last-child { background: #f3faf6; }
+.cs-ba h3 {
+	margin: 0 0 8px;
+	font-family: var(--f-body);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .09em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+}
+.cs-ba > div:last-child h3 { color: #2f7a52; }
+.cs-ba p { margin: 0; color: var(--text); font-size: 15px; line-height: 1.65; }
+
+/* ---------- Result ---------- */
+.cs-result {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 22px 0 0;
+	padding: 14px 18px;
+	border-radius: var(--r-md);
+	background: rgba(214, 107, 93, .09);
+	color: var(--ink);
+	font-family: var(--f-display);
+	font-weight: 600;
+	font-size: 18px;
+	line-height: 1.4;
+}
+.cs-result span {
+	font-family: var(--f-body);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+	padding: 4px 9px;
+	border-radius: 999px;
+	background: #fff;
+	border: 1px solid rgba(214, 107, 93, .3);
+}
+
+/* ---------- Body copy ---------- */
+.cs-body { margin: 22px 0 0; }
+.cs-body p { margin: 0 0 14px; color: var(--text); font-size: 16px; line-height: 1.75; }
+.cs-body p:last-child { margin-bottom: 0; }
+
+/* ---------- Tools ---------- */
+.cs-tools {
+	margin: 22px 0 0;
+	padding-top: 18px;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 13px;
+}
+.cs-tools span {
+	display: inline-block;
+	margin-right: 8px;
+	font-weight: 800;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	font-size: 10px;
+	color: var(--ink-2);
+}
+
+/* ---------- Empty state ---------- */
+.cs-empty {
+	max-width: 620px;
+	margin: 0 auto;
+	text-align: center;
+	padding: 48px 28px;
+	border: 1px dashed var(--line);
+	border-radius: var(--r-lg);
+	background: #fff;
+}
+.cs-empty h2 { margin: 0 0 12px; font-family: var(--f-display); font-size: clamp(24px, 3vw, 30px); color: var(--ink); }
+.cs-empty p { margin: 0 auto 24px; max-width: 46ch; color: var(--text); line-height: 1.7; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+	.cs-page { padding: 48px 0 72px; }
+	.cs-card { padding: 26px 22px 24px; border-radius: var(--r-md); }
+	.cs-ba { grid-template-columns: 1fr; }
+	.cs-metrics li { flex-basis: 100%; }
+}
+
+/* Respect reduced-motion preferences for the hover lift. */
+@media (prefers-reduced-motion: reduce) {
+	.cs-card { transition: none; }
+	.cs-card:hover { transform: none; }
+}

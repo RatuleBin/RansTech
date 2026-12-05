@@ -36,15 +36,19 @@ top level (not nested in an extra directory).
 ├── header.php  footer.php    Global header and footer
 ├── index.php  page.php       Blog/archive fallback and inner pages
 ├── single.php  404.php       Single post and 404 templates
+├── page-case-studies.php     The /case-studies/ page (rendered by the theme)
 ├── inc/
 │   ├── growth-pack.php       Forms, leads, testimonials, case studies, pricing,
 │   │                         stats, shortcodes, settings page, SEO/meta, demo content
-│   └── extras.php            Organization + FAQPage structured data, click analytics
+│   ├── extras.php            Organization + FAQPage structured data, click analytics
+│   ├── case-studies.php      Case study data + card renderer (real posts or demo set)
+│   └── case-study-route.php  Makes /case-studies/ work without creating a page
 ├── template-parts/
 │   ├── contact-form.php      Contact form used on the front page and shortcode
 │   └── cta-band.php          Reusable call-to-action band
 └── assets/
     ├── css/                  main.css → custom.css → extras.css → design.css
+    │                         → case-studies.css
     ├── js/                   main.js, extras.js
     └── images/               logo.png, favicon.png, clients/ (optional photos)
 ```
@@ -57,7 +61,8 @@ Stylesheets are deliberately layered and override each other in this order
 1. `assets/css/main.css` — Tailwind-compiled base + original design
 2. `assets/css/custom.css` — design refinements
 3. `assets/css/extras.css` — styles for the merged former plugins
-4. `assets/css/design.css` — final design pass (loads last, wins ties)
+4. `assets/css/design.css` — final design pass
+5. `assets/css/case-studies.css` — case study page and cards (loads last, wins ties)
 
 Change a rule in the **latest** layer that touches it, or later layers will
 override you.
@@ -100,7 +105,24 @@ required.
 
 - **Leads** (`rgp_lead`) — form submissions, admin-only
 - **Testimonials** (`rgp_testimonial`) — supports a featured image for the reviewer photo
-- **Case Studies** (`rgp_case_study`)
+- **Case Studies** (`rgp_case_study`) — shown on the `/case-studies/` page
+
+### Case studies page
+
+`/case-studies/` is served by the theme (`page-case-studies.php`), so it works as
+soon as the theme is active — there is no page to create. It lists every
+**Case Studies** entry (client, before/after, result, tools, plus the editor body).
+
+- **Demo content:** until real entries exist, the page shows four clearly labelled
+  example case studies from `inc/case-studies.php` (built around the theme's own
+  offers: AI receptionist, n8n lead intake, CRM automation, white-label web).
+  They are placeholders, **not client results** — replace them before launch.
+- **Going live:** add a real Case Study in wp-admin. As soon as one exists the demo
+  set disappears. "Settings → RansTech Settings → Install demo content" imports the
+  demo set as editable posts if you would rather rewrite them than delete them.
+- **Precedence:** if you create a page with the slug `case-studies`, that page wins
+  and the theme route steps aside, so the page can be edited in wp-admin.
+- To change the intro copy or the demo examples, edit `inc/case-studies.php`.
 
 Client photos are optional. Drop a square image in `assets/images/clients/` named
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With
