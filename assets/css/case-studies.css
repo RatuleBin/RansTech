@@ -215,6 +215,27 @@
 .cs-card--featured .cs-card__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 44px; align-items: start; }
 .cs-card--featured .cs-card__title { font-size: clamp(25px, 3.2vw, 38px); }
 
+/* ---------- Provenance badge: every card says what it can back up ---------- */
+.cs-badge {
+	display: inline-flex; align-items: center; gap: 6px;
+	padding: 4px 10px; border-radius: 999px;
+	font-family: var(--f-body); font-size: 10px; font-weight: 800;
+	letter-spacing: .05em; text-transform: uppercase; line-height: 1.5;
+}
+/* A completed, client-approved project. */
+.cs-badge--verified {
+	background: rgba(47, 122, 82, .10);
+	border: 1px solid rgba(47, 122, 82, .30);
+	color: #276647;
+}
+.cs-badge--verified::before { content: "\2713"; font-size: 10px; }
+/* An engagement type we build, not a named result. */
+.cs-badge--capability {
+	background: var(--mist);
+	border: 1px solid rgba(116, 193, 217, .38);
+	color: var(--ink-2);
+}
+
 /* ---------- Card head ---------- */
 .cs-card__head { margin: 0; }
 .cs-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
