@@ -2,12 +2,12 @@
 /**
  * Case studies: data source and rendering.
  *
- * Real case studies are "Case Studies" entries in wp-admin (post type
- * rgp_case_study, edited under Testimonials / Case Studies). When none exist yet,
- * the page falls back to the demo set below so it is never empty during a build.
+ * Case studies are "Case Studies" entries in wp-admin (post type rgp_case_study,
+ * edited under Testimonials / Case Studies). There is no built-in demo set: if no
+ * real project exists, the page shows its empty state and a link to book a call.
  *
- * Everything here is shared by page-case-studies.php and the demo-content
- * installer, so there is one description of a case study rather than two.
+ * Everything here is shared by page-case-studies.php and the [rgp_case_studies]
+ * shortcode, so there is one description of a case study rather than two.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,119 +25,6 @@ function ranstech_case_study_cats() {
 		'n8n'   => 'n8n Automation',
 		'crm'   => 'CRM Automation',
 		'web'   => 'Web & White Label',
-	);
-}
-
-/**
- * Demo case studies, written around RansTech Digital's actual offers:
- * AI voice receptionists for plumbing, n8n lead intake, CRM automation and
- * white-label web development.
- *
- * These are EXAMPLES. Replace them with real projects (and real numbers) before
- * launch: add a Case Study in wp-admin and it takes priority automatically.
- *
- * Keys map onto the post meta saved by the Case Study editor:
- * client, before, after, result, tools.
- */
-function ranstech_case_studies_demo() {
-	return array(
-		array(
-			'title'    => 'Every after-hours call answered for a plumbing company',
-			'client'   => 'Brooks & Sons Plumbing',
-			'timeline' => '6 weeks',
-			'process'  => array(
-				array( 'Week 1', 'Mapped the calls', 'Listened to three weeks of voicemail and call logs, and wrote down the questions a dispatcher actually asks before booking.' ),
-				array( 'Week 2-3', 'Built and scripted Ava', 'Built the voice agent, the urgent/standard rules and the SMS handoff to the on-call technician.' ),
-				array( 'Week 4', 'Ran it in parallel', 'Ava answered after hours while the office listened to every recording. Eleven scripts were rewritten from what callers actually said.' ),
-				array( 'Week 5-6', 'Went live', 'Switched over after hours, then added lunchtime cover. Weekly call reviews for the first month.' ),
-			),
-			'sector'   => 'Plumbing · 6 vans · United States',
-			'category' => 'voice',
-			'before'   => 'Calls after 5pm went to voicemail. The office called people back the next morning, by which time most had rung another plumber.',
-			'after'    => 'Ava answers on the first ring, takes the address and the problem, flags burst pipes as urgent and books the visit straight into the schedule.',
-			'result'   => '38% more after-hours jobs booked',
-			'tools'    => 'AI voice agent, n8n, Twilio, HubSpot',
-			'metrics'  => array(
-				array( '24/7', 'call coverage' ),
-				array( '38%', 'more after-hours jobs' ),
-			),
-			'body'     => array(
-				'The owner was doing quotes all day and could not answer the phone while under a sink. Voicemail was losing work quietly: callers rarely leave a message for a plumber they have never used.',
-				'We set up an AI receptionist that answers in the company\'s name, asks the questions a dispatcher would ask, and routes anything urgent to the on-call technician by SMS. n8n writes the job to the CRM and texts the customer a confirmation, so nobody re-types an address.',
-			),
-		),
-		array(
-			'title'    => 'Website enquiries answered in under a minute',
-			'client'   => 'ClearFlow Home Services',
-			'timeline' => '3 weeks',
-			'process'  => array(
-				array( 'Week 1', 'Audited the inbox', 'Timed every first reply for two weeks to find the real delay, not the assumed one.' ),
-				array( 'Week 2', 'Built the workflow', 'n8n watch on the form, an AI first reply, two qualifying questions and a lead score.' ),
-				array( 'Week 3', 'Routed and tuned', 'Slack routing by service area, then rewrote the reply copy from real customer responses.' ),
-			),
-			'sector'   => 'Home services · Canada',
-			'category' => 'n8n',
-			'before'   => 'Form enquiries sat in a shared inbox. First reply averaged 4 hours 20 minutes, and hot leads had often booked elsewhere before anyone opened the email.',
-			'after'    => 'An n8n workflow replies instantly, asks two qualifying questions, scores the lead and notifies the right person in Slack. Nothing sits in an inbox overnight.',
-			'result'   => 'First reply in under 60 seconds',
-			'tools'    => 'n8n, AI agent, Gmail, Slack, HubSpot',
-			'metrics'  => array(
-				array( '< 1 min', 'first response' ),
-				array( '0', 'leads left overnight' ),
-			),
-			'body'     => array(
-				'Speed is the whole game in home services. The team was not slow because they did not care; the enquiry simply landed in the same inbox as invoices and supplier mail.',
-				'The workflow now watches the form, sends a helpful reply within seconds and qualifies the job before a human sees it. The owner gets a short Slack message with the address, the service and how urgent it is.',
-			),
-		),
-		array(
-			'title'    => 'One CRM pipeline instead of three spreadsheets',
-			'client'   => 'Webb Heating & Air',
-			'timeline' => '4 weeks',
-			'process'  => array(
-				array( 'Week 1', 'Mapped the real process', 'Shadowed the office for two days. The written process and the actual process were different.' ),
-				array( 'Week 2-3', 'Built one pipeline', 'Imported three spreadsheets, deduplicated, and rebuilt the stages around how jobs actually move.' ),
-				array( 'Week 4', 'Added the safety net', 'Follow-up reminders for anything untouched in three days, plus a weekly pipeline review.' ),
-			),
-			'sector'   => 'HVAC · United States',
-			'category' => 'crm',
-			'before'   => 'Leads lived in three spreadsheets and a notebook. Follow-ups depended on whoever remembered, and there was no single view of what was in the pipeline.',
-			'after'    => 'Every enquiry lands in one CRM pipeline with the source, the service and the next step. Automatic follow-up reminders replace memory.',
-			'result'   => '200+ hours of admin saved a year',
-			'tools'    => 'n8n, CRM automation, Google Sheets',
-			'metrics'  => array(
-				array( '200+ hrs', 'admin saved / year' ),
-				array( '1', 'pipeline, not 3' ),
-			),
-			'body'     => array(
-				'The business had grown past the point where spreadsheets could keep up, but nobody had time to migrate everything by hand.',
-				'We mapped the real process first, then built the automation around it: one pipeline, automatic record creation, and reminders for anything that has not moved in three days. The team kept their existing tools; the copy-paste went away.',
-			),
-		),
-		array(
-			'title'    => 'A white-label web team for an agency',
-			'client'   => 'Whitlock Drainage (agency partner)',
-			'timeline' => '6 weeks',
-			'process'  => array(
-				array( 'Week 1', 'Agreed the handover', 'Fixed the deliverable checklist and the review points, so nothing depended on memory.' ),
-				array( 'Week 2-5', 'Built in batches', 'Three sites per sprint, staging review before every go-live.' ),
-				array( 'Week 6', 'Handover', 'Launch checklist and a short walkthrough video for each account manager.' ),
-			),
-			'sector'   => 'White-label web development · United Kingdom',
-			'category' => 'web',
-			'before'   => 'The agency was turning down web work because their designer was already at capacity, and subcontractors kept missing handover dates.',
-			'after'    => 'A remote build team handled design and WordPress delivery under the agency\'s own brand, with a fixed handover checklist and staging review before every go-live.',
-			'result'   => '12 client sites delivered in 6 weeks',
-			'tools'    => 'WordPress, white-label process, staging',
-			'metrics'  => array(
-				array( '12', 'sites in 6 weeks' ),
-				array( '100%', 'on-time handover' ),
-			),
-			'body'     => array(
-				'White-label work only succeeds when the end client never notices a second team. That means the agency keeps the relationship and the branding; the build happens quietly behind it.',
-				'We run a fixed handover: staging link for review, a launch checklist, and a short Loom walkthrough for the account manager so they can answer questions without asking us.',
-			),
-		),
 	);
 }
 
@@ -181,16 +68,19 @@ function ranstech_case_study_category( $cs ) {
 }
 
 /**
- * Return case studies for display: real wp-admin entries first, otherwise demo.
+ * Return the case studies to display.
+ *
+ * Only real entries are returned: these come from published "Case Studies" posts
+ * in wp-admin. There is no built-in fallback set, so the page shows its empty
+ * state until a real project is added.
  *
  * @param array $args {
- *     @type bool $real_only  Only wp-admin entries (no demo fallback).
- *     @type int  $limit      Maximum number to return. Default 12.
+ *     @type int $limit Maximum number to return. Default 12.
  * }
  * @return array List of normalised case studies.
  */
 function ranstech_case_studies( $args = array() ) {
-	$args = wp_parse_args( $args, array( 'real_only' => false, 'limit' => 12 ) );
+	$args = wp_parse_args( $args, array( 'limit' => 12 ) );
 	$out  = array();
 
 	if ( post_type_exists( 'rgp_case_study' ) ) {
@@ -222,15 +112,9 @@ function ranstech_case_studies( $args = array() ) {
 				'process'  => array(),
 				'outcome'  => array(),
 				'body'     => $body,
-				'demo'     => '1' === get_post_meta( $post->ID, '_rgp_demo', true ),
+				// Only a real project written in wp-admin can claim verification.
+				'verified' => '1' !== get_post_meta( $post->ID, '_rgp_demo', true ),
 			);
-		}
-	}
-
-	if ( ! $out && ! $args['real_only'] ) {
-		foreach ( array_slice( ranstech_case_studies_demo(), 0, (int) $args['limit'] ) as $demo ) {
-			$demo['demo'] = true;
-			$out[]        = $demo;
 		}
 	}
 
@@ -276,8 +160,8 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$cs = wp_parse_args( $cs, array(
 		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
 		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
-		'timeline' => '', 'process' => array(), 'outcome' => array(),
-		'body' => array(), 'demo' => false, 'category' => '',
+		'timeline' => '', 'process' => array(), 'outcome' => array(), 'verified' => false,
+		'body' => array(), 'category' => '',
 	) );
 
 	$cats   = ranstech_case_study_cats();
@@ -286,9 +170,6 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$class  = 'cs-card';
 	if ( $featured ) {
 		$class .= ' cs-card--featured';
-	}
-	if ( $cs['demo'] ) {
-		$class .= ' cs-card--demo';
 	}
 
 	$html  = '<article class="' . esc_attr( $class ) . '" id="' . esc_attr( $anchor ) . '"'
@@ -300,6 +181,10 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$html .= '<span class="cs-card__num" aria-hidden="true">' . esc_html( str_pad( (string) $index, 2, '0', STR_PAD_LEFT ) ) . '</span>';
 	if ( $cat && isset( $cats[ $cat ] ) ) {
 		$html .= '<span class="cs-card__cat">' . esc_html( $cats[ $cat ] ) . '</span>';
+	}
+	// Only genuinely published, non-demo entries reach this point.
+	if ( ! empty( $cs['verified'] ) ) {
+		$html .= '<span class="cs-badge cs-badge--verified">Client project</span>';
 	}
 	$html .= '</div>';
 

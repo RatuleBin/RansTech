@@ -110,48 +110,34 @@ required.
 
 ### Case studies page
 
-`/case-studies/` is served by the theme (`page-case-studies.php`), so it works as
-soon as the theme is active — there is no page to create. It lists every
-**Case Studies** entry (client, before/after, result, tools, plus the editor body).
+`/case-studies/` (and `/case-study/`) is served by the theme (`page-case-studies.php`),
+so it works as soon as the theme is active — there is no page to create.
 
-- **Demo content:** until real entries exist, the page shows four clearly labelled
-  example case studies from `inc/case-studies.php` (built around the theme's own
-  offers: AI receptionist, n8n lead intake, CRM automation, white-label web).
-  They are placeholders, **not client results** — replace them before launch.
-- **Going live:** add a real Case Study in wp-admin. As soon as one exists the demo
-  set disappears. "Settings → RansTech Settings → Install demo content" imports the
-  demo set as editable posts if you would rather rewrite them than delete them.
-- **Both slugs work:** `/case-studies/` and `/case-study/` (singular) are routed to
-  the same layout. A page called "Case Study" in wp-admin usually gets the singular
-  slug, so it no longer needs renaming to get the modern page.
-- **Your own page, your own copy:** if a page exists with either slug, its title
-  becomes the H1, its first paragraph fills the hero and the rest of the content is
-  printed under the cards — but it is still rendered by `page-case-studies.php`,
-  never by the plain `page.php`.
-- **Template choice is optional:** the layout is picked up automatically from the
-  slug. It can also be chosen explicitly in the page editor under
-  **Page Attributes → Template → "Case Studies"**, which is useful for a page with
-  any other slug.
-- To change the built-in intro copy or the demo examples, edit `inc/case-studies.php`.
+**There is no built-in demo set.** The page shows only real, published Case Studies
+from wp-admin. Until at least one exists it shows an empty state explaining that case
+studies are published once a project is finished and the client agrees to it. Nothing
+invented ever appears on this page.
 
-### Voice demo audio
+**Adding a real case study:** wp-admin → **Case Studies → Add New**.
 
-The homepage "LIVE DEMO / AI VOICE AGENT" player uses real recordings in
-`assets/audio/`, one short clip per transcript line (`ava-01..05`,
-`caller-01..04`). They play in order with a short pause between turns, so the call
-sounds like two people talking instead of a flat text-to-speech read-out. The
-transcript highlight follows the clip that is actually playing, and a call timer
-runs while it plays.
+| Field | What to put in it |
+|---|---|
+| Title | The outcome in one line, e.g. "After-hours calls answered for a plumbing company" |
+| Editor | The story: the starting problem, what you built, what changed |
+| Client / industry | The client's name **or** a description if unnamed ("a plumbing company, three vans") |
+| Before / After | The situation either side of the work |
+| Headline result | The honest outcome, in words. Only use a number if you measured it. |
+| Tools used | Comma-separated; these become chips on the card |
 
-- **Replacing the voice:** record your own clips with the same file names and drop
-  them in `assets/audio/` (MP3, mono, consistent bitrate). Edit the lines in
-  `ranstech_voice_script()` in `functions.php` so the text matches the audio.
-- **Adding a line:** add a script entry with its clip name, and the matching
-  `data-clip` is filled in automatically.
-- **Missing files are safe:** if a clip is absent the player falls back to a single
-  recorded demo file (Settings → voice audio URL), then to the device voice.
-- **One file instead:** set a URL in **Settings → RansTech Settings → voice audio**
-  to play one continuous recording instead of the per-line clips.
+Published entries (not demo imports) are badged **"Client project"**. Posts created by
+the demo installer carry the `_rgp_demo` meta flag and can never show that badge.
+
+The hero statistics are computed from the studies present (count, service areas) — they
+are never hardcoded, so they cannot overstate the work.
+
+**Clearing old demo entries:** if a previous version seeded demo case studies, remove
+them with **Settings → RansTech Settings → Remove demo content**. That also clears demo
+testimonials and the private demo page; real content is untouched.
 
 Client photos are optional. Drop a square image in `assets/images/clients/` named
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With

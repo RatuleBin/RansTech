@@ -2,8 +2,8 @@
 Theme Name: RansTech Digital
 Theme URI: https://ranstechdigital.com
 Author: RansTech Digital
-Description: One-page AI automation agency theme (n8n, AI agents, CRM, voice agents) with an AI voice receptionist section, pricing, FAQ and contact call-to-action. Converted from the original React/Vite page. v1.3.0 merges the former RansTech Site Updates, Growth Pack and Extras plugins into the theme (no plugins needed). v1.5.3 gives the Case Study page the modern layout. v1.5.4 fixes text that could stay invisible. v1.6.0 adds a real recorded voice demo. v1.6.1 adds a ringback tone to the demo call and makes the case studies read like documented engagements.
-Version: 1.6.1
+Description: One-page AI automation agency theme (n8n, AI agents, CRM, voice agents) with an AI voice receptionist section, pricing, FAQ and contact call-to-action. Converted from the original React/Vite page. v1.3.0 merges the former RansTech Site Updates, Growth Pack and Extras plugins into the theme (no plugins needed). v1.5.3 gives the Case Study page the modern layout. v1.5.4 fixes text that could stay invisible. v1.6.0 adds a real recorded voice demo. v1.6.1 adds a ringback tone to the demo call. v1.7.0 removes the built-in demo case studies entirely: the case studies page now shows only real published projects, with an empty state until one exists.
+Version: 1.7.0
 Requires at least: 6.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
