@@ -426,20 +426,21 @@ add_action( 'admin_post_rgp_seed_demo', function () {
 		$id = wp_insert_post( array( 'post_type' => 'rgp_testimonial', 'post_status' => 'publish', 'post_title' => $x[0], 'post_content' => $x[3] ) );
 		update_post_meta( $id, '_rgp_role', $x[1] ); update_post_meta( $id, '_rgp_rating', $x[2] ); update_post_meta( $id, '_rgp_demo', '1' );
 	}
-	// Same demo set the /case-studies/ page falls back to (inc/case-studies.php),
-	// imported here as editable posts so they can be rewritten or deleted.
-	foreach ( ranstech_case_studies_demo() as $x ) {
-		$body = implode( "\n\n", $x['body'] );
-		$id   = wp_insert_post( array(
-			'post_type'    => 'rgp_case_study',
-			'post_status'  => 'publish',
-			'post_title'   => '[DEMO] ' . $x['title'],
-			'post_content' => $body . "\n\nEditable draft. Add the real client, the real outcome and their permission to publish, then clear the [DEMO] prefix.",
-		) );
-		if ( ! $id || is_wp_error( $id ) ) { continue; }
-		foreach ( array( 'client', 'before', 'after', 'result', 'tools' ) as $k ) {
-			if ( ! empty( $x[ $k ] ) ) { update_post_meta( $id, '_rgp_' . $k, $x[ $k ] ); }
-		}
+	/*
+	 * Case studies: a single draft, kept as a private/unpublished starter rather
+	 * than a set of invented clients. It is the template for a real project, so
+	 * the demo installer still helps without putting fiction on the live page.
+	 */
+	$id = wp_insert_post( array(
+		'post_type'    => 'rgp_case_study',
+		'post_status'  => 'draft',
+		'post_title'   => 'Case study draft (fill in a real project)',
+		'post_content' => "Opening paragraph: who they are and what was going wrong, in their words.\n\nWhat we built and how it works.\n\nWhat changed for them, and one detail only someone on the project would know.",
+	) );
+	if ( $id && ! is_wp_error( $id ) ) {
+		update_post_meta( $id, '_rgp_client', 'Client name, or "a plumbing company in Dhaka" if unnamed' );
+		update_post_meta( $id, '_rgp_result', 'The honest outcome, in words. Only use a number if you measured it.' );
+		update_post_meta( $id, '_rgp_tools', 'n8n, HubSpot, Twilio' );
 		update_post_meta( $id, '_rgp_demo', '1' );
 	}
 	$page = wp_insert_post( array(

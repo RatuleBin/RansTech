@@ -113,26 +113,31 @@ required.
 `/case-studies/` (and `/case-study/`) is served by the theme (`page-case-studies.php`),
 so it works as soon as the theme is active — there is no page to create.
 
-**The studies are capability studies, not invented client results.** Each one
-describes the kind of engagement we build, how it is delivered and what changes —
-without client names or measured figures. That is deliberate:
+**There is no built-in demo set.** The page shows only real, published Case Studies
+from wp-admin. Until at least one exists it shows an empty state explaining that case
+studies are published once a project is finished and the client agrees to it. Nothing
+invented ever appears on this page.
 
-- No made-up company names. Naming a business that never hired us is a real risk.
-  Engagements are described by shape ("a plumbing company with six vans").
-- No invented numbers. "Calls no longer reach voicemail" describes the change in
-  kind; "38% more jobs" would be a claim we cannot back.
-- Every card carries a **Capability study** badge. Only a real, completed project
-  added in wp-admin shows **Client project**, because `verified` is false for the
-  built-in set and true only for published entries that are not demo imports.
+**Adding a real case study:** wp-admin → **Case Studies → Add New**.
 
-**Replacing them with real work:** add a Case Study in wp-admin (title, editor body,
-plus the Client / Before / After / Result / Tools boxes). Real entries take
-precedence over the built-in set automatically. Anything you publish there should be
-a project you actually delivered, with the client's permission to name them.
+| Field | What to put in it |
+|---|---|
+| Title | The outcome in one line, e.g. "After-hours calls answered for a plumbing company" |
+| Editor | The story: the starting problem, what you built, what changed |
+| Client / industry | The client's name **or** a description if unnamed ("a plumbing company, three vans") |
+| Before / After | The situation either side of the work |
+| Headline result | The honest outcome, in words. Only use a number if you measured it. |
+| Tools used | Comma-separated; these become chips on the card |
 
-The homepage testimonials work the same way: the built-in quotes are labelled
-**"Illustrative examples"** on the page and the section heading changes to match. As
-soon as one real Testimonial exists in wp-admin, the label and the change disappear.
+Published entries (not demo imports) are badged **"Client project"**. Posts created by
+the demo installer carry the `_rgp_demo` meta flag and can never show that badge.
+
+The hero statistics are computed from the studies present (count, service areas) — they
+are never hardcoded, so they cannot overstate the work.
+
+**Clearing old demo entries:** if a previous version seeded demo case studies, remove
+them with **Settings → RansTech Settings → Remove demo content**. That also clears demo
+testimonials and the private demo page; real content is untouched.
 
 Client photos are optional. Drop a square image in `assets/images/clients/` named
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With

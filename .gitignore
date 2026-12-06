@@ -45,3 +45,6 @@ pnpm-debug.log*
 
 # Local previews of the case studies page (generated, not part of the theme)
 case-study-preview.html
+
+# Local previews of the case studies page (generated, not part of the theme)
+case-studies-empty-preview.html

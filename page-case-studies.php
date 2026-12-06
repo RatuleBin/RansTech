@@ -47,22 +47,27 @@ if ( $page && $page->post_content ) {
 }
 
 $cats_used = ranstech_case_study_cats_used( $studies );
-$any_demo  = false;
-foreach ( $studies as $cs ) {
-	if ( ! empty( $cs['demo'] ) ) {
-		$any_demo = true;
-		break;
-	}
-}
+$count     = count( $studies );
 
-$count = count( $studies );
+/*
+ * The hero numbers come from the studies actually present, never from invented
+ * figures: a reader checks whether the headline matches the detail below.
+ */
+$hero_facts = array();
+if ( $count ) {
+	$hero_facts[] = array( (string) $count, 1 === $count ? 'documented build' : 'documented builds' );
+}
+$cats_n = count( ranstech_case_study_cats_used( $studies ) );
+if ( $cats_n > 1 ) {
+	$hero_facts[] = array( (string) $cats_n, 'service areas' );
+}
 ?>
 <main id="top" class="cs-page">
 	<section class="cs-hero">
 		<div class="cs-hero__orb cs-hero__orb--one" aria-hidden="true"></div>
 		<div class="cs-hero__orb cs-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
-			<div class="cs-hero__grid">
+			<div class="cs-hero__grid<?php echo $hero_facts ? '' : ' cs-hero__grid--solo'; ?>">
 				<div class="cs-hero__text">
 					<p class="eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
 					<h1 class="cs-hero__title"><?php echo esc_html( $headline ); ?></h1>
@@ -72,22 +77,6 @@ $count = count( $studies );
 						<a class="cs-hero__link" href="#case-studies">Read the case studies &darr;</a>
 					</p>
 				</div>
-				<?php
-				/*
-				 * The hero numbers come from the studies below, not from invented
-				 * figures: a client reading a case study page checks whether the
-				 * headline matches the detail. If there are no studies yet, only the
-				 * count is shown.
-				 */
-				$hero_facts = array();
-				if ( $count ) {
-					$hero_facts[] = array( (string) $count, 'documented builds' );
-				}
-				$cats_n = count( ranstech_case_study_cats_used( $studies ) );
-				if ( $cats_n > 1 ) {
-					$hero_facts[] = array( (string) $cats_n, 'service areas' );
-				}
-				?>
 				<?php if ( $hero_facts ) : ?>
 					<div class="cs-hero__stats">
 						<?php foreach ( $hero_facts as $fact ) : ?>
@@ -104,14 +93,11 @@ $count = count( $studies );
 
 	<section class="cs-body-section" id="case-studies">
 		<div class="container">
-			<?php if ( $any_demo ) : ?>
-				<p class="cs-note" data-reveal><strong>How to read this page.</strong> These are capability studies: the kinds of engagement we build and how we deliver them, described without client names or measured results. Each one is replaced by a client-verified case study as projects complete.</p>
-			<?php endif; ?>
-
 			<?php if ( ! $studies ) : ?>
 				<div class="cs-empty" data-reveal>
-					<h2>Case studies are on the way</h2>
-					<p>We are documenting the first projects in detail. In the meantime, tell us what is slowing your team down and we will show you what we would automate first.</p>
+					<h2>Our first case studies are being written</h2>
+					<p>We publish a case study only when a real project is finished and the client is happy for it to be shared &mdash; real problems, what we actually built, and what changed. There is nothing invented on this page.</p>
+					<p>Tell us what is slowing your team down and we will show you what we would automate first.</p>
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 				</div>
 			<?php else : ?>

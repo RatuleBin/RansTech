@@ -37,6 +37,12 @@
 
 .cs-hero .container { position: relative; z-index: 1; }
 
+/* With no studies yet there is no stat panel, so the copy gets the full width. */
+.cs-hero__grid--solo { grid-template-columns: minmax(0, 1fr); }
+.cs-hero__grid--solo .cs-hero__title,
+.cs-hero__grid--solo .cs-hero__lede { max-width: 30ch; }
+.cs-hero__grid--solo .cs-hero__lede { max-width: 58ch; }
+
 .cs-hero__grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
