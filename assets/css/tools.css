@@ -89,7 +89,8 @@
 
 .tl-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	/* min() keeps the column from overflowing the container on 320px screens */
+	grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
 	gap: 28px;
 	max-width: 1120px;
 	margin: 0 auto;
@@ -210,7 +211,7 @@
 	.tl-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 34px; align-items: start; }
 	.tl-hero__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 680px) {
 	.tl-hero { padding: 62px 0 54px; }
 	.tl-body { padding: 40px 0 64px; }
 	.tl-card__body { padding: 18px 18px 20px; }

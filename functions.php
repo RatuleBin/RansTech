@@ -13,6 +13,48 @@ function ranstech_setup() {
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'automatic-feed-links' );
 }
+
+/**
+ * A WhatsApp click-to-chat link in the only format WhatsApp accepts.
+ *
+ * wa.me takes digits only: no plus sign, no spaces, no leading 00. WhatsApp's
+ * own help page is explicit that wa.me/+15551234567 is wrong. Stored settings
+ * (and anything pasted by hand) are normalised here, so an older value saved
+ * with a "+" still produces a working link.
+ *
+ * @param string $value A wa.me URL or a phone number.
+ * @return string A safe wa.me URL with digits only, or '' if nothing usable.
+ */
+function ranstech_whatsapp_link( $value ) {
+	$value = trim( (string) $value );
+	if ( '' === $value ) {
+		return '';
+	}
+
+	// Accept a full URL, a bare number, or "+880 1575 115472".
+	$digits = preg_replace( '/\D/', '', preg_replace( '/^.*?wa\.me\//i', '', $value ) );
+
+	// "00" is an international dialling prefix, never part of the number.
+	if ( 0 === strpos( $digits, '00' ) ) {
+		$digits = substr( $digits, 2 );
+	}
+	/*
+	 * A leftover 0 is the domestic trunk prefix (0044 7911... -> 447911...).
+	 * Stripping one is safe; stripping every zero would mangle numbers that
+	 * legitimately follow the country code with 0 in some regions, so only the
+	 * stray leading run that is not part of a real number is removed.
+	 */
+	if ( strlen( $digits ) > 11 && 0 === strpos( $digits, '0' ) ) {
+		$digits = ltrim( $digits, '0' );
+	}
+
+	if ( strlen( $digits ) < 7 || strlen( $digits ) > 15 ) {
+		return '';
+	}
+
+	return 'https://wa.me/' . $digits;
+}
+
 add_action( 'after_setup_theme', 'ranstech_setup' );
 
 function ranstech_assets() {
@@ -108,7 +150,7 @@ function ranstech_customize( $wp_customize ) {
 	$links = array(
 		'ranstech_booking_url'  => array( __( 'Booking link (Calendly)', 'ranstech-digital' ), 'https://calendly.com/ranstechdigital/est' ),
 		'ranstech_linkedin_url' => array( __( 'LinkedIn URL', 'ranstech-digital' ), 'https://www.linkedin.com/in/ratulbin/' ),
-		'ranstech_whatsapp_url' => array( __( 'WhatsApp URL', 'ranstech-digital' ), 'https://wa.me/+8801575115472' ),
+		'ranstech_whatsapp_url' => array( __( 'WhatsApp URL', 'ranstech-digital' ), 'https://wa.me/8801575115472' ),
 	);
 	$wp_customize->add_section( 'ranstech_voice', array(
 		'title'       => __( 'Voice demo', 'ranstech-digital' ),

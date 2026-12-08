@@ -469,7 +469,7 @@
 	font-size: 14px; line-height: 1.6;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 680px) {
 	.cs-process { padding: 18px 16px; }
 }
 
@@ -526,7 +526,7 @@
 .cs-top:hover { transform: translateY(-2px); border-color: var(--sky); }
 .cs-top-wrap { text-align: center; }
 
-@media (max-width: 760px) {
+@media (max-width: 680px) {
 	.cs-filter { top: 68px; }
 }
 
@@ -551,7 +551,7 @@
 	.cs-card--featured .cs-card__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 680px) {
 	.cs-hero { padding: 64px 0 56px; }
 	.cs-hero__stats { grid-template-columns: minmax(0, 1fr); }
 	.cs-body-section { padding: 40px 0 64px; }
