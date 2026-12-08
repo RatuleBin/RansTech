@@ -161,6 +161,58 @@ function rgp_settings_page() {
 	echo '<h2>Shortcodes</h2><p><code>[rgp_contact_form]</code> <code>[rgp_lead_magnet]</code> <code>[rgp_testimonials]</code> <code>[rgp_case_studies]</code> <code>[rgp_stats]</code> <code>[rgp_voice_demo]</code> <code>[rgp_savings_calculator]</code> <code>[rx_lead_form]</code></p></form></div>';
 }
 
+
+/**
+ * The site's privacy policy URL.
+ *
+ * WordPress names the page under Settings -> Privacy; if one is set it is used,
+ * because that page may not be called "privacy-policy". Linking a hard-coded
+ * slug produced a dead link on the live site.
+ *
+ * @return string URL, or '' when the site has no privacy page yet.
+ */
+function rgp_privacy_url() {
+	$id = (int) get_option( 'wp_page_for_privacy_policy' );
+	if ( $id ) {
+		$url = get_permalink( $id );
+		if ( $url ) {
+			return $url;
+		}
+	}
+	$page = get_page_by_path( 'privacy-policy' );
+	if ( $page ) {
+		return get_permalink( $page );
+	}
+	return '';
+}
+
+/**
+ * Warn in wp-admin when one IP is using a large share of the hourly allowance.
+ *
+ * The form limit is per IP (5/hour), and a whole office or mobile carrier can
+ * share one address. When that happens genuine visitors get "Too many
+ * submissions" and the lead is lost silently, so say so where it will be seen.
+ */
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'edit-rgp_lead' !== $screen->id ) {
+		return;
+	}
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	if ( ! $ip ) {
+		return;
+	}
+	$n = (int) get_transient( 'rgp_rl_' . md5( $ip ) );
+	if ( $n < 5 ) {
+		return;
+	}
+	printf(
+		'<div class="notice notice-warning"><p><strong>%s</strong> %s</p></div>',
+		esc_html__( 'Your IP has used all 5 form submissions for this hour.', 'ranstech-digital' ),
+		esc_html__( 'That limit is per visitor IP and is meant to stop spam. If several people share one connection (an office, or a mobile network), they share this allowance too, and a real enquiry can be refused. The limit lives in inc/growth-pack.php if it needs raising.', 'ranstech-digital' )
+	);
+} );
+
 /* ---------- Assets ---------- */
 add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' );
@@ -382,7 +434,11 @@ add_action( 'wp_footer', function () {
 	}
 	echo '</div>';
 	if ( rgp_opt( 'ga_id' ) ) {
-		echo '<div class="rgp-cookie" hidden><p>We use cookies for analytics to improve this site. See our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">Privacy Policy</a>.</p><button type="button" data-c="yes">Accept</button><button type="button" data-c="no">Decline</button></div>';
+		$privacy  = rgp_privacy_url();
+		$sentence = $privacy
+			? 'We use cookies for analytics to improve this site. See our <a href="' . esc_url( $privacy ) . '">Privacy Policy</a>.'
+			: 'We use cookies for analytics to improve this site.';
+		echo '<div class="rgp-cookie" hidden><p>' . $sentence . '</p><button type="button" data-c="yes">Accept</button><button type="button" data-c="no">Decline</button></div>';
 	}
 } );
 
@@ -392,6 +448,13 @@ function rgp_has_seo_plugin() {
 }
 add_filter( 'pre_get_document_title', function ( $t ) {
 	if ( ! rgp_has_seo_plugin() && is_front_page() && rgp_opt( 'home_title' ) ) { return rgp_opt( 'home_title' ); }
+	// Theme routes are not "singular", so WordPress would title them as the site name.
+	if ( function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view() ) {
+		return __( 'Tools', 'ranstech-digital' ) . ' &ndash; ' . get_bloginfo( 'name' );
+	}
+	if ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+		return __( 'Case Studies', 'ranstech-digital' ) . ' &ndash; ' . get_bloginfo( 'name' );
+	}
 	return $t;
 } );
 add_action( 'wp_head', function () {
@@ -404,6 +467,21 @@ add_action( 'wp_head', function () {
 		if ( $d ) { $desc = $d; }
 	}
 	$url = is_singular() ? get_permalink() : home_url( '/' );
+
+	/*
+	 * The tools and case studies routes are rendered by the theme, not by a
+	 * WordPress page, so is_singular() is false and a shared link would preview
+	 * as the homepage. Name them properly instead.
+	 */
+	if ( function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view() ) {
+		$url   = home_url( '/tools/' );
+		$title = __( 'Free tools we build and use', 'ranstech-digital' );
+		$desc  = __( 'Small, focused utilities we made for our own work and released for anyone to use. Download, read the source, do what you like with them.', 'ranstech-digital' );
+	} elseif ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+		$url   = home_url( '/case-studies/' );
+		$title = __( 'Case studies', 'ranstech-digital' );
+		$desc  = __( 'Real problems, the systems we built, and the difference they made.', 'ranstech-digital' );
+	}
 	echo "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
 	echo '<meta property="og:type" content="website"><meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
 	if ( rgp_opt( 'og_image' ) ) { echo '<meta property="og:image" content="' . esc_url( rgp_opt( 'og_image' ) ) . '">'; }

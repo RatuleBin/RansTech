@@ -423,6 +423,8 @@ add_filter( 'query_vars', function ( $vars ) {
  * page-tools.php by slug; everything else is served straight from the theme.
  */
 add_action( 'template_redirect', function () {
+	// get_query_var() covers a flushed rule; ranstech_is_tools_view() covers the
+	// case where the rule was never registered — the path is enough either way.
 	if ( ! get_query_var( 'rt_tools' ) && ! ranstech_is_tools_view() ) {
 		return;
 	}
@@ -469,8 +471,35 @@ add_filter( 'query_vars', function ( $vars ) {
 	return $vars;
 } );
 
-add_action( 'template_redirect', function () {
+/**
+ * The tool ID being downloaded.
+ *
+ * Read from the query var when the rewrite rule is registered, and from the
+ * path otherwise. Rewrite rules only exist after a flush, which never happens
+ * on a theme *update*, so relying on the rule alone made every download link
+ * 404 until someone re-saved Permalinks. Parsing the path means a freshly
+ * uploaded theme works on the first click.
+ *
+ * @return int
+ */
+function ranstech_tool_download_id() {
 	$id = (int) get_query_var( 'rt_tool_download' );
+	if ( $id ) {
+		return $id;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' );
+	$home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+		$path = trim( substr( $path, strlen( $home ) ), '/' );
+	}
+	if ( preg_match( '#^tools/download/([0-9]+)/?$#', strtolower( $path ), $m ) ) {
+		return (int) $m[1];
+	}
+	return 0;
+}
+
+add_action( 'template_redirect', function () {
+	$id = ranstech_tool_download_id();
 	if ( ! $id ) {
 		return;
 	}
@@ -603,7 +632,7 @@ add_action( 'admin_notices', function () {
 	if ( ! isset( $_GET['rt_tool_refreshed'] ) ) {
 		return;
 	}
-	$ok = 'refreshed' === $_GET['rt_tool_refreshed'];
+	$ok = 'refreshed' === sanitize_key( wp_unslash( $_GET['rt_tool_refreshed'] ) );
 	printf(
 		'<div class="notice %s is-dismissible"><p>%s</p></div>',
 		$ok ? 'notice-success' : 'notice-error',

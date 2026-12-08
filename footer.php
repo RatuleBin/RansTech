@@ -56,7 +56,10 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 
 			<div class="footer-bottom">
 				<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> RansTech Digital. All Rights Reserved.</p>
-				<p><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></p>
+				<?php $privacy = function_exists( 'rgp_privacy_url' ) ? rgp_privacy_url() : ''; ?>
+				<?php if ( $privacy ) : ?>
+					<p><a href="<?php echo esc_url( $privacy ); ?>">Privacy Policy</a></p>
+				<?php endif; ?>
 			</div>
 		</div>
 	</footer>
