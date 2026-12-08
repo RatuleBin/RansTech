@@ -37,18 +37,6 @@ function ranstech_case_study_cats() {
  * @param array $cs Case study.
  * @return string Category slug, or '' when nothing matches.
  */
-/**
- * Is this entry actually written, or just a title waiting for content?
- *
- * @param array $cs Case study row.
- * @return bool
- */
-function ranstech_case_study_is_written( $cs ) {
-	$body   = isset( $cs['body'] ) && is_array( $cs['body'] ) ? trim( implode( ' ', $cs['body'] ) ) : '';
-	$detail = trim( (string) ( $cs['client'] ?? '' ) . (string) ( $cs['result'] ?? '' ) . (string) ( $cs['before'] ?? '' ) . (string) ( $cs['after'] ?? '' ) );
-	return '' !== $body && '' !== $detail;
-}
-
 function ranstech_case_study_category( $cs ) {
 	$cats = ranstech_case_study_cats();
 	if ( ! empty( $cs['category'] ) && isset( $cats[ $cs['category'] ] ) ) {
@@ -134,15 +122,6 @@ function ranstech_case_studies( $args = array() ) {
 	foreach ( $out as $i => $cs ) {
 		$out[ $i ]['category'] = ranstech_case_study_category( $cs );
 	}
-
-	/*
-	 * A draft left lying around in wp-admin must never reach a client page.
-	 * The Growth Pack writes a fill-in draft titled "Case study draft (fill in
-	 * a real project)", and it only takes one mis-click to publish it. An entry
-	 * counts as written once there is a real body and a real client or outcome;
-	 * a title on its own is not a case study.
-	 */
-	$out = array_values( array_filter( $out, 'ranstech_case_study_is_written' ) );
 
 	return $out;
 }
