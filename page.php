@@ -12,6 +12,12 @@ if ( is_page( ranstech_case_study_slugs() ) || is_page_template( 'page-case-stud
 	return;
 }
 
+// A page called "Tools" gets the tools layout, no template selection needed.
+if ( is_page( 'tools' ) || is_page_template( 'page-tools.php' ) ) {
+	include get_template_directory() . '/page-tools.php';
+	return;
+}
+
 get_header();
 
 $slug  = get_post_field( 'post_name', get_queried_object_id() );

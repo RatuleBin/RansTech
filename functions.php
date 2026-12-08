@@ -50,6 +50,20 @@ function ranstech_case_study_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'ranstech_case_study_assets', 40 );
 
+/* Tools library: same layer as the case studies sheet, loaded only where used. */
+function ranstech_tool_assets() {
+	if ( ! function_exists( 'ranstech_is_tools_view' ) || ! ranstech_is_tools_view() ) {
+		return;
+	}
+	wp_enqueue_style(
+		'ranstech-tools',
+		get_theme_file_uri( 'assets/css/tools.css' ),
+		array( 'ranstech-design' ),
+		wp_get_theme()->get( 'Version' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ranstech_tool_assets', 40 );
+
 /* Preconnect to Google Fonts for faster first paint. */
 function ranstech_resource_hints( $urls, $type ) {
 	if ( 'preconnect' === $type ) {
@@ -337,3 +351,4 @@ if ( ranstech_legacy_plugins_active() ) {
 /* Case studies: shared data/rendering plus the /case-studies/ route. */
 require_once get_template_directory() . '/inc/case-studies.php';
 require_once get_template_directory() . '/inc/case-study-route.php';
+require_once get_template_directory() . '/inc/tools.php';

@@ -27,6 +27,7 @@ function rgp_defaults() {
 		'home_title'   => 'AI Automation Agency | n8n, AI Agents, CRM & Voice Agents',
 		'home_desc'    => 'RansTech Digital builds n8n workflows, AI agents, CRM automation and AI voice receptionists for plumbing companies and growing businesses.',
 		'og_image'     => '',
+		'github_token' => '',
 		'stats'        => "200+|Websites delivered\n2020|Building since\n24/7|AI voice coverage",
 		'show_wa'      => '1',
 		'show_top'     => '1',
@@ -110,6 +111,8 @@ add_action( 'admin_init', function () {
 			if ( in_array( $k, array( 'voice_audio', 'magnet_file', 'announce_url', 'og_image' ), true ) ) { $out[ $k ] = esc_url_raw( $v ); }
 			elseif ( in_array( $k, array( 'stats', 'home_desc', 'wa_message' ), true ) ) { $out[ $k ] = sanitize_textarea_field( $v ); }
 			elseif ( 'email' === $k ) { $out[ $k ] = sanitize_email( $v ); }
+			// GitHub token: keep only token-safe characters, never echo it back in a URL.
+			elseif ( 'github_token' === $k ) { $out[ $k ] = preg_replace( '/[^A-Za-z0-9_]/', '', $v ); }
 			elseif ( 'accent' === $k ) { $out[ $k ] = sanitize_hex_color( $v ) ?: $d; }
 			elseif ( 'whatsapp' === $k ) { $out[ $k ] = preg_replace( '/\D/', '', $v ); }
 			else { $out[ $k ] = sanitize_text_field( $v ); }
@@ -128,6 +131,7 @@ function rgp_settings_page() {
 		'announce_txt' => array( 'Announcement bar text', 'text' ), 'announce_url' => array( 'Announcement bar link', 'text' ),
 		'home_title' => array( 'Home page SEO title', 'text' ), 'home_desc' => array( 'Default meta description', 'textarea' ),
 		'og_image' => array( 'Social share image URL (1200x630)', 'text' ), 'stats' => array( 'Stats, one per line as value|label', 'textarea' ),
+		'github_token' => array( 'GitHub token for the Tools page (optional). A read-only fine-grained token for public repositories. Without it, GitHub allows 60 lookups an hour, which is plenty for a handful of tools.', 'password' ),
 	);
 	$checks = array( 'announce_on' => 'Show announcement bar', 'show_wa' => 'Floating WhatsApp button', 'show_top' => 'Back to top button' );
 	echo '<div class="wrap"><h1>RansTech Settings</h1><form method="post" action="options.php">';

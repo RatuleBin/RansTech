@@ -25,11 +25,13 @@
 			 * query rather than by comparing the URL string.
 			 */
 			$rt_on_cases = function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view();
+			$rt_on_tools = function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view();
 			?>
 			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>>About</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">Services</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'voice' ) ); ?>">Voice AI</a>
 			<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>"<?php echo $rt_on_cases ? ' aria-current="page"' : ''; ?>>Case Studies</a>
+			<a href="<?php echo esc_url( home_url( '/tools/' ) ); ?>"<?php echo $rt_on_tools ? ' aria-current="page"' : ''; ?>>Tools</a>
 			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
 		</nav>
 		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
