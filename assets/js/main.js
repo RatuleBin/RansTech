@@ -225,21 +225,31 @@
 			});
 		}
 
-		/* Count-up for the "50+" proof stat */
+		/*
+		 * Count-up for the "50+" proof stat.
+		 *
+		 * The value is server-rendered as "50+", so it must stay correct if this
+		 * never runs. It is only zeroed once the observer actually fires; setting
+		 * it to "0" up front meant a stat that never came into view (hidden
+		 * section, observer never firing) advertised "0+ AI agents delivered".
+		 */
 		var stat = document.querySelector('.t-proof [data-count]');
-		if (stat && !reduce && 'IntersectionObserver' in window) {
-			var target = parseInt(stat.getAttribute('data-count'), 10), io = new IntersectionObserver(function (en) {
-				if (!en[0].isIntersecting) { return; }
-				io.disconnect();
-				var t0 = performance.now();
-				(function step(now) {
-					var p = Math.min(1, (now - t0) / 1400);
-					stat.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-					if (p < 1) { requestAnimationFrame(step); }
-				})(t0);
-			}, { threshold: 0.6 });
-			stat.textContent = '0';
-			io.observe(stat);
+		if (stat) {
+			var target = parseInt(stat.getAttribute('data-count'), 10);
+			if (!isNaN(target) && !reduce && 'IntersectionObserver' in window) {
+				var io = new IntersectionObserver(function (en) {
+					if (!en[0].isIntersecting) { return; }
+					io.disconnect();
+					var t0 = performance.now();
+					stat.textContent = '0';
+					(function step(now) {
+						var progress = Math.min(1, (now - t0) / 1400);
+						stat.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3)));
+						if (progress < 1) { requestAnimationFrame(step); }
+					})(t0);
+				}, { threshold: 0.6 });
+				io.observe(stat);
+			}
 		}
 
 		jump(base);
