@@ -29,15 +29,6 @@ function ranstech_case_study_cats() {
 }
 
 /**
- * Work out which service category a case study belongs to.
- *
- * Uses the explicit category when present, then falls back to the words in the
- * tools/title/sector, so real wp-admin entries get a chip without extra fields.
- *
- * @param array $cs Case study.
- * @return string Category slug, or '' when nothing matches.
- */
-/**
  * Render the block list of a case study.
  *
  * @param array $blocks Blocks from ranstech_case_study_blocks().
@@ -203,6 +194,15 @@ function ranstech_case_study_is_written( $cs ) {
 	return '' !== $body && '' !== $detail;
 }
 
+/**
+ * Work out which service category a case study belongs to.
+ *
+ * Uses the explicit category when present, then falls back to the words in the
+ * tools/title/sector, so real wp-admin entries get a chip without extra fields.
+ *
+ * @param array $cs Case study.
+ * @return string Category slug, or '' when nothing matches.
+ */
 function ranstech_case_study_category( $cs ) {
 	$cats = ranstech_case_study_cats();
 	if ( ! empty( $cs['category'] ) && isset( $cats[ $cs['category'] ] ) ) {
