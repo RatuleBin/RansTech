@@ -79,13 +79,36 @@ add_action( 'add_meta_boxes', function () {
 			printf( '<p><label>%s<br><textarea class="widefat" rows="2" name="rgp_%s">%s</textarea></label></p>', esc_html( $l ), esc_attr( $k ), esc_textarea( get_post_meta( $p->ID, '_rgp_' . $k, true ) ) );
 		}
 		echo '<p><strong>Note:</strong> leave Before / After / Result empty if you would rather write these into the editor above as headings and paragraphs. Fields left empty are not printed twice.</p>';
+
+		printf(
+			'<p><label><strong>Hero image URL</strong><br><input type="url" class="widefat" name="rgp_hero" value="%s" placeholder="Leave empty to use the Featured Image"></label></p>',
+			esc_attr( get_post_meta( $p->ID, '_rgp_hero', true ) )
+		);
+		printf(
+			'<p><label><input type="checkbox" name="rgp_callflow" value="1" %s> <strong>Show the animated call replay</strong></label><br>'
+			. '<span class="description">Plays the recorded Ava clips line by line inside this case study. Uses the voice demo clips in assets/audio.</span></p>',
+			checked( get_post_meta( $p->ID, '_rgp_callflow', true ), '1', false )
+		);
+		printf(
+			'<p><label><input type="checkbox" name="rgp_walkthrough" value="1" %s> <strong>This describes the service, not a delivered client job</strong></label><br>'
+			. '<span class="description">Labels the card "Service walkthrough" instead of "Client project". Keep it ticked until a real client agrees to be named.</span></p>',
+			checked( get_post_meta( $p->ID, '_rgp_walkthrough', true ), '1', false )
+		);
+		printf(
+			'<p><label><strong>Price table (optional)</strong><br><textarea class="widefat" rows="3" name="rgp_pricing" placeholder="One-time setup|$600 to $1,800">%s</textarea></label><br>'
+			. '<span class="description">One <code>label|value</code> per line. Leave empty for no table.</span></p>',
+			esc_textarea( get_post_meta( $p->ID, '_rgp_pricing', true ) )
+		);
 	}, 'rgp_case_study' );
 } );
 add_action( 'save_post', function ( $id ) {
 	if ( ! isset( $_POST['rgp_meta_n'] ) || ! wp_verify_nonce( $_POST['rgp_meta_n'], 'rgp_meta' ) || ! current_user_can( 'edit_post', $id ) ) { return; }
-	foreach ( array( 'role', 'rating', 'takeaway', 'moment', 'client', 'before', 'after', 'result', 'tools' ) as $k ) {
+	foreach ( array( 'role', 'rating', 'takeaway', 'moment', 'client', 'before', 'after', 'result', 'tools', 'pricing' ) as $k ) {
 		if ( isset( $_POST[ 'rgp_' . $k ] ) ) { update_post_meta( $id, '_rgp_' . $k, sanitize_textarea_field( wp_unslash( $_POST[ 'rgp_' . $k ] ) ) ); }
 	}
+	if ( isset( $_POST['rgp_hero'] ) ) { update_post_meta( $id, '_rgp_hero', esc_url_raw( wp_unslash( $_POST['rgp_hero'] ) ) ); }
+	update_post_meta( $id, '_rgp_callflow', empty( $_POST['rgp_callflow'] ) ? '' : '1' );
+	update_post_meta( $id, '_rgp_walkthrough', empty( $_POST['rgp_walkthrough'] ) ? '' : '1' );
 } );
 
 /* Leads list columns */
@@ -156,6 +179,8 @@ function rgp_settings_page() {
 	echo '<h2>Demo content</h2><p>Creates clearly marked sample testimonials, case studies and a private "Growth Pack Demo" page (visible only to logged-in admins) showing every feature. Replace or remove before launch.</p>';
 	echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_seed_demo' ), 'rgp_demo' ) ) . '">Install demo content</a> ';
 	echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_remove_demo' ), 'rgp_demo' ) ) . '" onclick="return confirm(\'Delete all demo content?\')">Remove demo content</a></p>';
+	echo '<h2>Case study: AI receptionist for plumbers</h2><p>Creates one published entry describing the plumbing receptionist, with two images and the animated call replay. It is written as a service walkthrough, not a client result, and the page says so. Edit it after importing to add a real client story and real numbers.</p>';
+	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rt_seed_plumbing_case' ), 'rgp_demo' ) ) . '">Create the plumbing case study</a></p>';
 	echo '<h2>Current testimonials</h2><p>Copies the six testimonials shown on the home page into Testimonials as real, editable entries (safe to click twice).</p>';
 	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_import_testimonials' ), 'rgp_demo' ) ) . '">Import current testimonials</a></p>';
 	echo '<h2>Shortcodes</h2><p><code>[rgp_contact_form]</code> <code>[rgp_lead_magnet]</code> <code>[rgp_testimonials]</code> <code>[rgp_case_studies]</code> <code>[rgp_stats]</code> <code>[rgp_voice_demo]</code> <code>[rgp_savings_calculator]</code> <code>[rx_lead_form]</code></p></form></div>';
@@ -533,6 +558,48 @@ add_action( 'admin_post_rgp_seed_demo', function () {
 	if ( $page ) { update_post_meta( $page, '_rgp_demo', '1' ); }
 	rgp_demo_redirect( 'Demo content installed. View the private page "Growth Pack Demo" under Pages.' );
 } );
+/* ---------- One-click case study: AI receptionist for plumbing companies ---------- */
+add_action( 'admin_post_rt_seed_plumbing_case', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) {
+		wp_die( 'Not allowed.' );
+	}
+
+	$title = 'The 11 p.m. leak, and who answers it';
+	$slug  = 'ai-receptionist-plumbing-companies';
+
+	// Idempotent: clicking twice updates the same entry instead of duplicating it.
+	$existing = get_page_by_path( $slug, OBJECT, 'rgp_case_study' );
+	if ( $existing ) {
+		rgp_demo_redirect( 'That case study already exists. Opening the editor would be the next step; nothing was duplicated.' );
+	}
+
+	$id = wp_insert_post( array(
+		'post_type'    => 'rgp_case_study',
+		'post_status'  => 'publish',
+		'post_title'   => $title,
+		'post_name'    => $slug,
+		'post_content' => ranstech_plumbing_case_content(),
+	) );
+
+	if ( ! $id || is_wp_error( $id ) ) {
+		rgp_demo_redirect( 'Could not create the case study.' );
+	}
+
+	update_post_meta( $id, '_rgp_client', 'Plumbing service walkthrough' );
+	update_post_meta( $id, '_rgp_walkthrough', '1' );
+	update_post_meta( $id, '_rgp_tools', 'AI voice agent, n8n, CRM, SMS' );
+	update_post_meta( $id, '_rgp_result', 'After-hours calls answered, emergencies flagged, details in the CRM before the morning.' );
+	update_post_meta( $id, '_rgp_callflow', '1' );
+	update_post_meta( $id, '_rgp_pricing', "One-time setup|$600 to $1,800\nMonthly maintenance|$150 to $300\nPhone + AI usage|Billed separately" );
+	update_post_meta( $id, '_rgp_hero', get_theme_file_uri( 'assets/images/case-plumbing-night.jpg' ) );
+
+	// Deliberately NOT flagged _rgp_demo: this is real, published thematic content
+	// that the site stands behind. It is not a client result and does not claim one.
+	delete_post_meta( $id, '_rgp_demo' );
+
+	rgp_demo_redirect( 'Case study created. It is published — review it under Case Studies, then edit in a real client story when you have one.' );
+} );
+
 /* ---------- One-click import of the six current testimonials as real, editable entries ---------- */
 add_action( 'admin_post_rgp_import_testimonials', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) { wp_die( 'Not allowed.' ); }

@@ -79,8 +79,11 @@ function ranstech_case_study_assets() {
 	$ver = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'ranstech-case-studies', get_theme_file_uri( 'assets/css/case-studies.css' ), array( 'ranstech-design' ), $ver );
 
-	// Filter chips are the only interactive part; load their script on that page only.
-	if ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+	/*
+	 * The script covers two things: the filter chips on /case-studies/, and the
+	 * call replay on a single case study. Load it for both, and nowhere else.
+	 */
+	if ( ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) || is_singular( 'rgp_case_study' ) ) {
 		wp_enqueue_script(
 			'ranstech-case-studies',
 			get_theme_file_uri( 'assets/js/case-studies.js' ),
@@ -392,5 +395,6 @@ if ( ranstech_legacy_plugins_active() ) {
 
 /* Case studies: shared data/rendering plus the /case-studies/ route. */
 require_once get_template_directory() . '/inc/case-studies.php';
+require_once get_template_directory() . '/inc/case-plumbing.php';
 require_once get_template_directory() . '/inc/case-study-route.php';
 require_once get_template_directory() . '/inc/tools.php';

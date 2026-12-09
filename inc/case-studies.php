@@ -38,6 +38,160 @@ function ranstech_case_study_cats() {
  * @return string Category slug, or '' when nothing matches.
  */
 /**
+ * Render the block list of a case study.
+ *
+ * @param array $blocks Blocks from ranstech_case_study_blocks().
+ * @return string HTML.
+ */
+function ranstech_render_case_study_blocks( $blocks ) {
+	$html = '';
+	$i    = 0;
+
+	foreach ( (array) $blocks as $block ) {
+		$type = isset( $block['type'] ) ? $block['type'] : 'p';
+		$i++;
+
+		if ( 'h2' === $type ) {
+			$html .= '<h3 class="cs-body__h">' . esc_html( $block['text'] ) . '</h3>';
+		} elseif ( 'h3' === $type ) {
+			$html .= '<h4 class="cs-body__h cs-body__h--minor">' . esc_html( $block['text'] ) . '</h4>';
+		} elseif ( 'ul' === $type || 'ol' === $type ) {
+			$tag   = 'ul' === $type ? 'ul' : 'ol';
+			$html .= '<' . $tag . ' class="cs-body__list">';
+			foreach ( (array) $block['items'] as $item ) {
+				$html .= '<li>' . esc_html( $item ) . '</li>';
+			}
+			$html .= '</' . $tag . '>';
+		} elseif ( 'quote' === $type ) {
+			$html .= '<blockquote class="cs-body__quote">' . esc_html( $block['text'] ) . '</blockquote>';
+		} elseif ( 'image' === $type && ! empty( $block['src'] ) ) {
+			/*
+			 * A bare filename in the editor is resolved against the theme's image
+			 * folder, so content can be written before the media library is set up.
+			 */
+			$src = $block['src'];
+			if ( ! preg_match( '#^(https?:)?//#', $src ) ) {
+				$src = get_theme_file_uri( 'assets/images/' . ltrim( $src, '/' ) );
+			}
+			$alt = ! empty( $block['alt'] ) ? $block['alt'] : '';
+			$html .= '<figure class="cs-figure"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy"></figure>';
+		} elseif ( 'p' === $type ) {
+			$text = (string) $block['text'];
+			// A lead paragraph is the first one that is short and comes early.
+			$lead = ( $i <= 2 && strlen( $text ) < 220 );
+			$html .= '<p' . ( $lead ? ' class="cs-body__lead"' : '' ) . '>' . esc_html( $text ) . '</p>';
+		}
+	}
+
+	return $html;
+}
+
+/**
+ * The animated call replay.
+ *
+ * Plays the same recorded Ava clips the home page uses, one line at a time, so
+ * a visitor hears the flow instead of reading a claim about it. Falls back to a
+ * static transcript when the audio is not deployed, and never autoplays.
+ *
+ * @return string HTML.
+ */
+function ranstech_render_call_replay() {
+	$script = function_exists( 'ranstech_voice_script' ) ? ranstech_voice_script() : array();
+	$clips  = function_exists( 'ranstech_voice_demo_clips' ) ? ranstech_voice_demo_clips() : array();
+
+	if ( ! $script ) {
+		return '';
+	}
+
+	$lines = '';
+	$data  = array();
+	foreach ( $script as $index => $line ) {
+		$who  = isset( $line[0] ) ? $line[0] : 'ai';
+		$text = isset( $line[1] ) ? $line[1] : '';
+		$clip = ( $clips && isset( $clips[ $index ][1 ] ) ) ? $clips[ $index ][1] : '';
+		$data[] = array( 'clip' => $clip );
+		$lines .= '<li class="cs-call__line cs-call__line--' . esc_attr( $who ) . '" data-line="' . (int) $index . '">'
+			. '<span class="cs-call__who">' . ( 'ai' === $who ? 'AVA · AI RECEPTIONIST' : 'CALLER' ) . '</span>'
+			. '<span class="cs-call__text">' . esc_html( $text ) . '</span>'
+			. '</li>';
+	}
+
+	$has_audio = (bool) $clips;
+	$steps     = array(
+		array( '01', 'Answers', 'Any hour, any day, before the second ring has finished.' ),
+		array( '02', 'Checks urgency', 'A burst pipe is not the same call as a dripping tap.' ),
+		array( '03', 'Takes the address', 'A real location, not "somewhere near the school".' ),
+		array( '04', 'Takes the booking', 'Slot, callback number, what they think is wrong.' ),
+		array( '05', 'Confirms by text', 'The caller is not left wondering if anyone heard.' ),
+	);
+	$steps_html = '';
+	foreach ( $steps as $n => $step ) {
+		$steps_html .= '<li class="cs-flow__step" data-step="' . (int) $n . '">'
+			. '<span class="cs-flow__num">' . esc_html( $step[0] ) . '</span>'
+			. '<strong>' . esc_html( $step[1] ) . '</strong>'
+			. '<span class="cs-flow__note">' . esc_html( $step[2] ) . '</span>'
+			. '</li>';
+	}
+
+	$html  = '<div class="cs-call" data-cs-call data-clips="' . esc_attr( wp_json_encode( $data ) ) . '" data-has-audio="' . ( $has_audio ? '1' : '0' ) . '">';
+	$html .= '<div class="cs-call__head">';
+	$html .= '<p class="cs-call__kicker">The call, as it happens</p>';
+	$html .= '<h3 class="cs-call__title">Listen to the first five minutes</h3>';
+	$html .= '<p class="cs-call__sub">'
+		. ( $has_audio
+			? 'Recorded from the demo line. Press play and the transcript follows the voice.'
+			: 'The recorded demo is not deployed on this site, so the transcript below stands in for it.' )
+		. '</p>';
+	$html .= '</div>';
+
+	$html .= '<div class="cs-call__stage">';
+	$html .= '<div class="cs-call__phone" aria-hidden="true"><span class="cs-call__pulse"></span><span class="cs-call__avatar">A</span></div>';
+	$html .= '<ol class="cs-call__lines" data-cs-lines>' . $lines . '</ol>';
+	$html .= '</div>';
+
+	$html .= '<div class="cs-call__controls">';
+	$html .= '<button type="button" class="cs-call__play" data-cs-play>'
+		. '<span class="cs-call__playicon" aria-hidden="true">&#9654;</span>'
+		. '<span data-cs-playlabel>' . ( $has_audio ? 'Play the call' : 'Read as a sequence' ) . '</span>'
+		. '</button>';
+	$html .= '<p class="cs-call__status" role="status" aria-live="polite" data-cs-status></p>';
+	$html .= '</div>';
+
+	$html .= '<ol class="cs-flow" data-cs-flow>' . $steps_html . '</ol>';
+	$html .= '</div>';
+
+	return $html;
+}
+
+/**
+ * Render a small price table from "label|value" lines.
+ *
+ * @param string $text One "label|value" per line.
+ * @return string HTML.
+ */
+function ranstech_render_pricing_from_text( $text ) {
+	$rows = array();
+	foreach ( preg_split( '/\R/', (string) $text ) as $line ) {
+		$line = trim( $line );
+		if ( '' === $line ) {
+			continue;
+		}
+		$parts  = array_map( 'trim', explode( '|', $line ) );
+		$rows[] = array( isset( $parts[0] ) ? $parts[0] : '', isset( $parts[1] ) ? $parts[1] : '' );
+	}
+	if ( ! $rows ) {
+		return '';
+	}
+
+	$html = '<div class="cs-price"><table class="cs-price__table"><caption class="cs-price__caption">What it costs</caption><tbody>';
+	foreach ( $rows as $row ) {
+		$html .= '<tr><th scope="row">' . esc_html( $row[0] ) . '</th><td>' . esc_html( $row[1] ) . '</td></tr>';
+	}
+	$html .= '</tbody></table></div>';
+	return $html;
+}
+
+/**
  * Is this entry actually written, or just a title waiting for content?
  *
  * @param array $cs Case study row.
@@ -106,10 +260,15 @@ function ranstech_case_studies( $args = array() ) {
 			'update_post_term_cache' => false,
 		) );
 		foreach ( $posts as $post ) {
-			// Keep paragraph breaks: a single block would drop the author's structure.
+			// Paragraphs are still kept flat for read-time maths and the shortcode.
 			$body = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $post->post_content ) ) );
 			$body = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
 			$out[] = array(
+				// Rendered blocks: headings, lists, quotes and media survive editing.
+				'blocks'   => ranstech_case_study_blocks( $post->post_content ),
+				'hero'     => (string) get_post_meta( $post->ID, '_rgp_hero', true ),
+				'callflow' => '1' === get_post_meta( $post->ID, '_rgp_callflow', true ),
+				'pricing'  => (string) get_post_meta( $post->ID, '_rgp_pricing', true ),
 				'title'    => get_the_title( $post ),
 				'client'   => (string) get_post_meta( $post->ID, '_rgp_client', true ),
 				'sector'   => '',
@@ -126,6 +285,7 @@ function ranstech_case_studies( $args = array() ) {
 				'body'     => $body,
 				// Only a real project written in wp-admin can claim verification.
 				'verified' => '1' !== get_post_meta( $post->ID, '_rgp_demo', true ),
+				'service'  => '1' === get_post_meta( $post->ID, '_rgp_walkthrough', true ),
 			);
 		}
 	}
@@ -169,6 +329,137 @@ function ranstech_case_study_cats_used( $studies ) {
 	return $out;
 }
 
+
+/**
+ * Turn post content into render-safe blocks.
+ *
+ * The editor content for a case study is a small, deliberate subset: H2/H3,
+ * paragraphs, bullet and numbered lists, blockquotes, and images. Each is
+ * converted to an array the renderer can print without guessing, so a long
+ * write-up reads like an article instead of one wall of escaped text.
+ *
+ * Anything else is kept as text, never as raw HTML.
+ *
+ * @param string $content Post content.
+ * @return array List of blocks: array( 'type' => ..., ... ).
+ */
+function ranstech_case_study_blocks( $content ) {
+	$content = (string) $content;
+	if ( '' === trim( $content ) ) {
+		return array();
+	}
+
+	$blocks = array();
+
+	// Images first: they are the only block that carries a URL we must keep.
+	$content = preg_replace_callback(
+		'/<!--\s*wp:image[^>]*-->\s*<figure[^>]*>.*?<img[^>]*src="([^"]+)"(?:[^>]*alt="([^"]*)")?[^>]*>.*?<\/figure>\s*<!--\s*\/wp:image\s*-->/is',
+		function ( $m ) {
+			$alt = isset( $m[2] ) ? trim( $m[2] ) : '';
+			return "\n\n[img:" . $m[1] . ( '' !== $alt ? '|' . $alt : '' ) . "]\n\n";
+		},
+		$content
+	);
+
+	// Headings, before the tags are stripped.
+	$content = preg_replace( '/<h2[^>]*>(.*?)<\/h2>/is', "\n\n## $1\n\n", $content );
+	$content = preg_replace( '/<h3[^>]*>(.*?)<\/h3>/is', "\n\n### $1\n\n", $content );
+
+	/*
+	 * Lists: every item is marked inline inside a single [ul]...[/ul] run. Using
+	 * a newline per item split the list into separate paragraphs, and the markers
+	 * then survived into the page as literal text.
+	 */
+	$content = preg_replace( '/<ul[^>]*>(.*?)<\/ul>/is', "\n\n[ul]$1[/ul]\n\n", $content );
+	$content = preg_replace( '/<ol[^>]*>(.*?)<\/ol>/is', "\n\n[ol]$1[/ol]\n\n", $content );
+	$content = preg_replace( '/<li[^>]*>(.*?)<\/li>/is', "[li]$1[/li]", $content );
+
+	// Quotes.
+	$content = preg_replace( '/<blockquote[^>]*>(.*?)<\/blockquote>/is', "\n\n> $1\n\n", $content );
+
+	// Everything else becomes plain text, but keep the paragraph breaks.
+	$content = preg_replace( '/<\/p>/i', "\n\n", $content );
+	$content = preg_replace( '/<br\s*\/?>/i', "\n", $content );
+	$content = wp_strip_all_tags( $content );
+
+	foreach ( preg_split( '/\n\s*\n/', $content ) as $chunk ) {
+		$text = trim( $chunk );
+		if ( '' === $text ) {
+			continue;
+		}
+
+		if ( preg_match( '/^\[img:(.+)\]$/', $text, $m ) ) {
+			// [img:file.jpg] or [img:file.jpg|Alt text describing the picture].
+			$parts   = explode( '|', $m[1], 2 );
+			$blocks[] = array(
+				'type' => 'image',
+				'src'  => esc_url_raw( trim( $parts[0] ) ),
+				'alt'  => isset( $parts[1] ) ? sanitize_text_field( trim( $parts[1] ) ) : '',
+			);
+			continue;
+		}
+		if ( preg_match( '/^##\s+(.+)$/s', $text, $m ) ) {
+			$blocks[] = array( 'type' => 'h2', 'text' => trim( $m[1] ) );
+			continue;
+		}
+		if ( preg_match( '/^###\s+(.+)$/s', $text, $m ) ) {
+			$blocks[] = array( 'type' => 'h3', 'text' => trim( $m[1] ) );
+			continue;
+		}
+		if ( preg_match( '/^\[ul\](.*?)\[\/ul\]$/s', $text, $m ) ) {
+			$blocks[] = array( 'type' => 'ul', 'items' => ranstech_case_study_items( $m[1] ) );
+			continue;
+		}
+		if ( preg_match( '/^\[ol\](.*?)\[\/ol\]$/s', $text, $m ) ) {
+			$blocks[] = array( 'type' => 'ol', 'items' => ranstech_case_study_items( $m[1] ) );
+			continue;
+		}
+		if ( preg_match( '/^>\s*(.+)$/s', $text, $m ) ) {
+			$blocks[] = array( 'type' => 'quote', 'text' => trim( $m[1] ) );
+			continue;
+		}
+		if ( preg_match( '/^\|(.+)\|$/', $text ) ) {
+			$blocks[] = array( 'type' => 'p', 'text' => $text );
+			continue;
+		}
+
+		$blocks[] = array( 'type' => 'p', 'text' => $text );
+	}
+
+	return $blocks;
+}
+
+/**
+ * Split a marker-wrapped list into clean items.
+ *
+ * @param string $raw List body.
+ * @return array
+ */
+function ranstech_case_study_items( $raw ) {
+	$raw   = (string) $raw;
+	$items = array();
+
+	if ( false !== strpos( $raw, '[li]' ) ) {
+		preg_match_all( '/\[li\](.*?)\[\/li\]/s', $raw, $m );
+		foreach ( $m[1] as $item ) {
+			$item = trim( preg_replace( '/\s+/', ' ', $item ) );
+			if ( '' !== $item ) {
+				$items[] = $item;
+			}
+		}
+		return $items;
+	}
+
+	// Fallback: dash-prefixed lines, as before.
+	foreach ( preg_split( '/\n/', $raw ) as $line ) {
+		$line = trim( preg_replace( '/^[-*•]\s*/', '', trim( $line ) ) );
+		if ( '' !== $line ) {
+			$items[] = $line;
+		}
+	}
+	return $items;
+}
+
 /**
  * Render one case study as a card.
  *
@@ -181,7 +472,7 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	$cs = wp_parse_args( $cs, array(
 		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
 		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
-		'timeline' => '', 'process' => array(), 'outcome' => array(), 'verified' => false,
+		'timeline' => '', 'process' => array(), 'outcome' => array(), 'verified' => false, 'service' => false,
 		'body' => array(), 'category' => '',
 	) );
 
@@ -203,8 +494,15 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	if ( $cat && isset( $cats[ $cat ] ) ) {
 		$html .= '<span class="cs-card__cat">' . esc_html( $cats[ $cat ] ) . '</span>';
 	}
-	// Only genuinely published, non-demo entries reach this point.
-	if ( ! empty( $cs['verified'] ) ) {
+	/*
+	 * Only genuinely published, non-demo entries reach this point. An entry that
+	 * describes the service rather than a delivered job is labelled as such, so
+	 * the badge never claims a client we cannot name.
+	 */
+	if ( ! empty( $cs['service'] ) ) {
+		// Reuses the existing "engagement type, not a named result" badge.
+		$html .= '<span class="cs-badge cs-badge--capability">Service walkthrough</span>';
+	} elseif ( ! empty( $cs['verified'] ) ) {
 		$html .= '<span class="cs-badge cs-badge--verified">Client project</span>';
 	}
 	$html .= '</div>';
@@ -234,7 +532,18 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	}
 	$html .= '</header>';
 
-	if ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
+	if ( ! empty( $cs['hero'] ) ) {
+		$html .= '<figure class="cs-figure cs-figure--hero">'
+			. '<img src="' . esc_url( $cs['hero'] ) . '" alt="' . esc_attr( $cs['title'] ) . '" loading="lazy" width="1568" height="880">'
+			. '</figure>';
+	}
+
+	if ( ! empty( $cs['blocks'] ) && is_array( $cs['blocks'] ) ) {
+		$html .= '<div class="cs-body">';
+		$html .= ranstech_render_case_study_blocks( $cs['blocks'] );
+		$html .= '</div>';
+	} elseif ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
+		// Fallback for entries saved before blocks existed.
 		$html .= '<div class="cs-body">';
 		foreach ( $cs['body'] as $paragraph ) {
 			if ( '' === trim( (string) $paragraph ) ) {
@@ -243,6 +552,14 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 			$html .= '<p>' . esc_html( $paragraph ) . '</p>';
 		}
 		$html .= '</div>';
+	}
+
+	if ( ! empty( $cs['callflow'] ) ) {
+		$html .= ranstech_render_call_replay();
+	}
+
+	if ( ! empty( $cs['pricing'] ) ) {
+		$html .= ranstech_render_pricing_from_text( $cs['pricing'] );
 	}
 
 	$html .= '</div><aside class="cs-card__side">';

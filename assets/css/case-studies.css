@@ -576,3 +576,294 @@
 	.cs-filter__btn:hover,
 	.cs-hero__link:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Rich case study content: figures, headings, lists, quotes, price table,
+   and the animated call replay.
+   ========================================================================== */
+
+/* ---------- Figures ---------- */
+.cs-figure {
+	margin: 30px 0 0;
+	border-radius: var(--r-md);
+	overflow: hidden;
+	background: var(--mist);
+	border: 1px solid var(--line);
+}
+.cs-figure img { display: block; width: 100%; height: auto; }
+.cs-figure--hero {
+	margin: 26px 0 6px;
+	box-shadow: var(--shadow-md);
+	position: relative;
+}
+.cs-figure--hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(5, 42, 60, 0) 55%, rgba(5, 42, 60, .28));
+	pointer-events: none;
+}
+
+/* ---------- Body blocks ---------- */
+.cs-body__lead {
+	font-size: clamp(16px, 1.7vw, 18.5px) !important;
+	line-height: 1.72 !important;
+	color: var(--ink) !important;
+}
+.cs-body__h {
+	margin: 34px 0 0;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(20px, 2.2vw, 25px);
+	line-height: 1.25;
+	letter-spacing: -.02em;
+	color: var(--ink);
+}
+.cs-body__h--minor {
+	font-size: clamp(17px, 1.8vw, 20px);
+	color: var(--ink-2);
+}
+.cs-body__list {
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.cs-body__list li {
+	position: relative;
+	padding-left: 26px;
+	margin: 9px 0;
+	line-height: 1.65;
+}
+.cs-body__list li::before {
+	content: "";
+	position: absolute;
+	left: 2px;
+	top: .62em;
+	width: 7px;
+	height: 7px;
+	border-radius: 2px;
+	background: var(--coral);
+	transform: rotate(45deg);
+}
+.cs-body__list ol { counter-reset: cs; }
+.cs-body__quote {
+	margin: 26px 0 0;
+	padding: 20px 24px;
+	border-left: 4px solid var(--coral);
+	background: var(--mist);
+	border-radius: 0 var(--r-sm) var(--r-sm) 0;
+	font-size: 16.5px;
+	line-height: 1.65;
+	color: var(--ink-2);
+	font-style: italic;
+}
+
+/* ---------- Price table ---------- */
+.cs-price { margin: 30px 0 0; }
+.cs-price__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: #fff;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	overflow: hidden;
+}
+.cs-price__caption {
+	caption-side: top;
+	text-align: left;
+	font-family: var(--f-body);
+	font-weight: 700;
+	font-size: 11px;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+	padding: 0 0 10px;
+}
+.cs-price__table th,
+.cs-price__table td {
+	padding: 13px 18px;
+	text-align: left;
+	border-top: 1px solid var(--line);
+	font-size: 15px;
+}
+.cs-price__table tr:first-child th,
+.cs-price__table tr:first-child td { border-top: 0; }
+.cs-price__table th { font-weight: 600; color: var(--muted); }
+.cs-price__table td { font-weight: 700; color: var(--ink); text-align: right; }
+
+/* ---------- Animated call replay ---------- */
+.cs-call {
+	margin: 34px 0 0;
+	padding: 26px 26px 22px;
+	border-radius: var(--r-lg);
+	border: 1px solid var(--line);
+	background:
+		radial-gradient(520px 260px at 8% 0%, rgba(116, 193, 217, .18), transparent 60%),
+		#fff;
+}
+.cs-call__kicker {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+}
+.cs-call__title {
+	margin: 8px 0 0;
+	font-family: var(--f-display);
+	font-size: clamp(20px, 2.3vw, 26px);
+	line-height: 1.2;
+	letter-spacing: -.02em;
+	color: var(--ink);
+}
+.cs-call__sub { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+.cs-call__stage {
+	display: grid;
+	grid-template-columns: 74px minmax(0, 1fr);
+	gap: 18px;
+	align-items: start;
+	margin: 22px 0 0;
+}
+.cs-call__phone {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background: #052a3c;
+	color: #fff;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: 22px;
+}
+.cs-call__pulse {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	border: 2px solid rgba(119, 214, 161, .8);
+	opacity: 0;
+}
+.cs-call.is-playing .cs-call__pulse { animation: cs-ring 1.8s ease-out infinite; }
+@keyframes cs-ring {
+	0%   { opacity: .85; transform: scale(1); }
+	100% { opacity: 0;   transform: scale(1.65); }
+}
+
+.cs-call__lines { margin: 0; padding: 0; list-style: none; }
+.cs-call__line {
+	padding: 10px 14px;
+	border-radius: 12px;
+	max-width: 92%;
+	/* Readable before play: the transcript is information, not a hidden reveal. */
+	opacity: .78;
+	transition: opacity .35s ease, transform .35s ease, background .35s ease;
+	transform: translateY(2px);
+}
+.cs-call__line--ai {
+	background: var(--mist);
+	border-bottom-left-radius: 4px;
+}
+.cs-call__line--caller {
+	margin-left: auto;
+	background: #fdf1ef;
+	border-bottom-right-radius: 4px;
+}
+.cs-call__line + .cs-call__line { margin-top: 9px; }
+.cs-call__line.is-active {
+	opacity: 1;
+	transform: none;
+	box-shadow: 0 6px 18px rgba(5, 42, 60, .07);
+}
+.cs-call__line.is-done { opacity: .72; }
+.cs-call__who {
+	display: block;
+	font-size: 9.5px;
+	font-weight: 800;
+	letter-spacing: .09em;
+	color: var(--coral-deep);
+	margin-bottom: 3px;
+}
+.cs-call__line--caller .cs-call__who { color: var(--ink-2); }
+.cs-call__text { display: block; font-size: 14.5px; line-height: 1.5; color: var(--text); }
+
+.cs-call__controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	margin: 20px 0 0;
+}
+.cs-call__play {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 46px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 99px;
+	background: var(--coral);
+	color: #151b22;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	transition: transform .2s, background .2s;
+}
+.cs-call__play:hover { background: var(--coral-hi); transform: translateY(-2px); }
+.cs-call__play:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.cs-call__play[aria-pressed="true"] { background: #052a3c; color: #fff; }
+.cs-call__playicon { font-size: 13px; }
+.cs-call__status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+
+.cs-flow {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 10px;
+	margin: 24px 0 0;
+	padding: 20px 0 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+}
+.cs-flow__step {
+	opacity: .45;
+	transition: opacity .4s ease, transform .4s ease;
+}
+.cs-flow__step.is-active { opacity: 1; transform: translateY(-2px); }
+.cs-flow__num {
+	display: block;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: .08em;
+	color: var(--coral-deep);
+}
+.cs-flow__step strong {
+	display: block;
+	margin-top: 5px;
+	font-size: 13.5px;
+	line-height: 1.3;
+	color: var(--ink);
+}
+.cs-flow__note {
+	display: block;
+	margin-top: 4px;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--muted);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 680px) {
+	.cs-call { padding: 20px 18px 18px; }
+	.cs-call__stage { grid-template-columns: minmax(0, 1fr); }
+	.cs-call__phone { width: 52px; height: 52px; font-size: 18px; }
+	.cs-call__line { max-width: 100%; }
+	.cs-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+	.cs-price__table th, .cs-price__table td { padding: 11px 13px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cs-call.is-playing .cs-call__pulse { animation: none; }
+	.cs-call__line, .cs-flow__step, .cs-call__play { transition: none; }
+}
