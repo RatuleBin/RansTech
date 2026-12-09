@@ -54,3 +54,6 @@ case-studies-empty-preview.html
 
 # Locally rendered previews of the pages (generated, not part of the theme)
 *-preview.html
+
+# Locally served preview site (generated, not part of the theme)
+/preview/

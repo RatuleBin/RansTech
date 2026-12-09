@@ -46,11 +46,17 @@ add_action( 'init', function () {
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'rt_tool_source', __( 'GitHub source', 'ranstech-digital' ), function ( $post ) {
 		wp_nonce_field( 'rt_tool_meta', 'rt_tool_nonce' );
-		$url = get_post_meta( $post->ID, '_rt_github', true );
+		$url     = get_post_meta( $post->ID, '_rt_github', true );
+		$invalid = (string) get_post_meta( $post->ID, '_rt_github_invalid', true );
 		?>
+		<?php if ( $invalid && ! $url ) : ?>
+			<?php /* Never silently discard what was typed: it is probably one character off. */ ?>
+			<p style="color:#b32d2e"><strong><?php esc_html_e( 'That did not look like a GitHub repository URL:', 'ranstech-digital' ); ?></strong>
+				<code><?php echo esc_html( $invalid ); ?></code></p>
+		<?php endif; ?>
 		<p>
 			<label for="rt_github"><strong><?php esc_html_e( 'GitHub repository URL', 'ranstech-digital' ); ?></strong></label><br>
-			<input type="url" class="widefat code" id="rt_github" name="rt_github" value="<?php echo esc_attr( $url ); ?>"
+			<input type="url" class="widefat code" id="rt_github" name="rt_github" value="<?php echo esc_attr( $url ? $url : ( $invalid ? $invalid : '' ) ); ?>"
 				placeholder="https://github.com/you/tool-name" autocomplete="off">
 		</p>
 		<p class="description">
@@ -88,7 +94,10 @@ add_action( 'add_meta_boxes', function () {
 } );
 
 add_action( 'save_post', function ( $post_id ) {
-	if ( ! isset( $_POST['rt_tool_nonce'] ) || ! wp_verify_nonce( $_POST['rt_tool_nonce'], 'rt_tool_meta' ) ) {
+	if ( 'rt_tool' !== get_post_type( $post_id ) ) {
+		return;
+	}
+	if ( ! isset( $_POST['rt_tool_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['rt_tool_nonce'] ) ), 'rt_tool_meta' ) ) {
 		return;
 	}
 	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -98,7 +107,8 @@ add_action( 'save_post', function ( $post_id ) {
 		return;
 	}
 
-	$url = isset( $_POST['rt_github'] ) ? trim( wp_unslash( $_POST['rt_github'] ) ) : '';
+	$previous = (string) get_post_meta( $post_id, '_rt_github', true );
+	$url      = isset( $_POST['rt_github'] ) ? trim( wp_unslash( $_POST['rt_github'] ) ) : '';
 	if ( $url && ! ranstech_github_parse( $url ) ) {
 		// Keep what was typed so it can be corrected, but store nothing usable.
 		update_post_meta( $post_id, '_rt_github_invalid', $url );
@@ -117,8 +127,17 @@ add_action( 'save_post', function ( $post_id ) {
 		}
 	}
 
-	// A changed repository must not reuse the previous resolution.
-	delete_transient( 'rt_tool_release_' . $post_id );
+	/*
+	 * A changed repository must not reuse the previous resolution — but an
+	 * unchanged one should keep it. Clearing on every save meant each edit
+	 * was followed by a fresh set of GitHub calls on the next page view.
+	 */
+	$saved = (string) get_post_meta( $post_id, '_rt_github', true );
+	if ( $saved !== $previous ) {
+		delete_transient( 'rt_tool_release_' . $post_id );
+		delete_transient( 'rt_tool_release_' . $post_id . '_err' );
+		delete_transient( 'rt_tool_release_' . $post_id . '_noasset' );
+	}
 } );
 
 /* -------------------------------------------------------------------------
@@ -294,31 +313,59 @@ function ranstech_tool_release( $post_id, $fresh = false ) {
 		}
 	}
 
+	/*
+	 * A failed lookup is remembered for a couple of minutes. The admin list
+	 * table renders one cell per tool, and without this every column refresh
+	 * spent an API call on a repository that is gone — on a shared IP with no
+	 * token that alone is enough to exhaust the 60/hour budget and make the
+	 * working tools look broken too.
+	 */
+	$failed = get_transient( $key . '_err' );
+	if ( ! $fresh && is_array( $failed ) && isset( $failed['msg'] ) ) {
+		return new WP_Error( 'rt_gh_cached', $failed['msg'] );
+	}
+
 	$url   = (string) get_post_meta( $post_id, '_rt_github', true );
 	$parts = ranstech_github_parse( $url );
 	if ( ! $parts ) {
 		return new WP_Error( 'rt_no_repo', __( 'Add a valid GitHub repository URL.', 'ranstech-digital' ) );
 	}
+
+	$remember_failure = function ( $err ) use ( $key ) {
+		if ( is_wp_error( $err ) ) {
+			set_transient( $key . '_err', array( 'msg' => $err->get_error_message() ), 3 * MINUTE_IN_SECONDS );
+		}
+		return $err;
+	};
 	list( $owner, $repo ) = $parts;
 	$slug = $owner . '/' . $repo;
 
-	// 1. Newest release.
-	$release = ranstech_github_api( 'repos/' . $slug . '/releases/latest' );
-	if ( ! is_wp_error( $release ) ) {
-		$asset = ranstech_tool_best_asset( $release );
-		if ( $asset ) {
-			$out = array(
-				'url'    => $asset['url'],
-				'label'  => ! empty( $release['tag_name'] ) ? $release['tag_name'] : $asset['name'],
-				'size'   => $asset['size'],
-				'source' => 'release',
-				'repo'   => $slug,
-				'name'   => $asset['name'],
-			);
-			set_transient( $key, $out, 6 * HOUR_IN_SECONDS );
-			return $out;
+	// 1. Newest release, unless a recent attempt found no archive in it.
+	if ( ! get_transient( $key . '_noasset' ) ) {
+		$release = ranstech_github_api( 'repos/' . $slug . '/releases/latest' );
+		if ( ! is_wp_error( $release ) ) {
+			$asset = ranstech_tool_best_asset( $release );
+			if ( $asset ) {
+				$out = array(
+					'url'    => $asset['url'],
+					'label'  => ! empty( $release['tag_name'] ) ? $release['tag_name'] : $asset['name'],
+					'size'   => $asset['size'],
+					'source' => 'release',
+					'repo'   => $slug,
+					'name'   => $asset['name'],
+				);
+				delete_transient( $key . '_err' );
+				set_transient( $key, $out, 6 * HOUR_IN_SECONDS );
+				return $out;
+			}
+			/*
+			 * A latest release with no archive attached (only checksums, or a
+			 * tag with no assets). Falling through to the branch ZIP is right,
+			 * but the next page view would ask GitHub about the release again,
+			 * so note it and skip straight to the ZIP for a few hours.
+			 */
+			set_transient( $key . '_noasset', 1, 6 * HOUR_IN_SECONDS );
 		}
-		// A release with no archive (e.g. only checksums): fall through to the ZIP.
 	}
 
 	// 2. Default branch as a ZIP.
@@ -328,11 +375,12 @@ function ranstech_tool_release( $post_id, $fresh = false ) {
 	if ( ! $branch ) {
 		// No branch known: the repo itself is unreachable, so report why.
 		if ( is_wp_error( $info ) ) {
-			return $info;
+			return $remember_failure( $info );
 		}
 		$branch = 'main';
 	}
 
+	delete_transient( $key . '_err' );
 	$out = array(
 		'url'    => 'https://codeload.github.com/' . $slug . '/zip/refs/heads/' . rawurlencode( $branch ),
 		'label'  => $branch . ' ' . __( 'branch', 'ranstech-digital' ),
@@ -375,6 +423,8 @@ add_filter( 'query_vars', function ( $vars ) {
  * page-tools.php by slug; everything else is served straight from the theme.
  */
 add_action( 'template_redirect', function () {
+	// get_query_var() covers a flushed rule; ranstech_is_tools_view() covers the
+	// case where the rule was never registered — the path is enough either way.
 	if ( ! get_query_var( 'rt_tools' ) && ! ranstech_is_tools_view() ) {
 		return;
 	}
@@ -421,14 +471,53 @@ add_filter( 'query_vars', function ( $vars ) {
 	return $vars;
 } );
 
-add_action( 'template_redirect', function () {
+/**
+ * The tool ID being downloaded.
+ *
+ * Read from the query var when the rewrite rule is registered, and from the
+ * path otherwise. Rewrite rules only exist after a flush, which never happens
+ * on a theme *update*, so relying on the rule alone made every download link
+ * 404 until someone re-saved Permalinks. Parsing the path means a freshly
+ * uploaded theme works on the first click.
+ *
+ * @return int
+ */
+function ranstech_tool_download_id() {
 	$id = (int) get_query_var( 'rt_tool_download' );
+	if ( $id ) {
+		return $id;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' );
+	$home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+	if ( '' !== $home && 0 === strpos( $path, $home . '/' ) ) {
+		$path = trim( substr( $path, strlen( $home ) ), '/' );
+	}
+	if ( preg_match( '#^tools/download/([0-9]+)/?$#', strtolower( $path ), $m ) ) {
+		return (int) $m[1];
+	}
+	return 0;
+}
+
+add_action( 'template_redirect', function () {
+	$id = ranstech_tool_download_id();
 	if ( ! $id ) {
 		return;
 	}
 
 	$post = get_post( $id );
-	if ( ! $post || 'rt_tool' !== $post->post_type || 'publish' !== $post->post_status ) {
+
+	/*
+	 * Only a public tool is downloadable. Contributors can create tools, so a
+	 * private entry is someone's work in progress and a password-protected one
+	 * is deliberately withheld; neither may be fetched by guessing an ID. A
+	 * logged-in user who can edit the tool still gets it, so "Test download"
+	 * works on a draft.
+	 */
+	$exists  = $post && 'rt_tool' === $post->post_type;
+	$public  = $exists && 'publish' === $post->post_status && '' === (string) $post->post_password;
+	$preview = $exists && current_user_can( 'edit_post', $post->ID );
+
+	if ( ! $exists || ( ! $public && ! $preview ) ) {
 		wp_die( esc_html__( 'That tool could not be found.', 'ranstech-digital' ), '', array( 'response' => 404 ) );
 	}
 
@@ -441,9 +530,11 @@ add_action( 'template_redirect', function () {
 		);
 	}
 
-	// Only count real intent to download, not the admin refreshing a page.
-	$count = (int) get_post_meta( $id, '_rt_downloads', true );
-	update_post_meta( $id, '_rt_downloads', $count + 1 );
+	// Count public downloads only: an editor testing a draft is not a visitor.
+	if ( $public ) {
+		$count = (int) get_post_meta( $id, '_rt_downloads', true );
+		update_post_meta( $id, '_rt_downloads', $count + 1 );
+	}
 
 	/**
 	 * Filter the URL a download redirects to.
@@ -541,7 +632,7 @@ add_action( 'admin_notices', function () {
 	if ( ! isset( $_GET['rt_tool_refreshed'] ) ) {
 		return;
 	}
-	$ok = 'refreshed' === $_GET['rt_tool_refreshed'];
+	$ok = 'refreshed' === sanitize_key( wp_unslash( $_GET['rt_tool_refreshed'] ) );
 	printf(
 		'<div class="notice %s is-dismissible"><p>%s</p></div>',
 		$ok ? 'notice-success' : 'notice-error',

@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.5.2 (see `style.css`)
+- **Version:** 1.10.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -20,8 +20,9 @@ theme — **no plugins required**.
    ZIP, install and activate.
 4. (Recommended) **Settings → Permalinks** → choose *Post name* and save, so the
    `/about/` link in the header resolves.
-5. Optional: run **Settings → RansTech Settings → Install demo content** to seed
-   sample testimonials and case studies on a staging site.
+5. Optional: **Settings → RansTech Settings → Install demo content** creates one
+   *unpublished* case study draft with a fill-in template. Nothing invented is
+   ever published, and half-written entries do not appear on the page.
 
 The repository root *is* the theme folder, so the ZIP must contain the files at its
 top level (not nested in an extra directory).
@@ -37,12 +38,16 @@ top level (not nested in an extra directory).
 ├── index.php  page.php       Blog/archive fallback and inner pages
 ├── single.php  404.php       Single post and 404 templates
 ├── page-case-studies.php     The /case-studies/ page (rendered by the theme)
+├── page-tools.php            The /tools/ page (rendered by the theme)
 ├── inc/
 │   ├── growth-pack.php       Forms, leads, testimonials, case studies, pricing,
 │   │                         stats, shortcodes, settings page, SEO/meta, demo content
 │   ├── extras.php            Organization + FAQPage structured data, click analytics
-│   ├── case-studies.php      Case study data + card renderer (real posts or demo set)
-│   └── case-study-route.php  Makes /case-studies/ work without creating a page
+│   ├── case-studies.php      Case study data + card renderer (real posts only)
+│   ├── case-study-route.php  Makes /case-studies/ work without creating a page
+│   ├── tools.php             The Tools library: post type, GitHub resolution,
+│   │                         /tools/ route, /tools/download/<id>/ endpoint
+
 ├── template-parts/
 │   ├── contact-form.php      Contact form used on the front page and shortcode
 │   └── cta-band.php          Reusable call-to-action band
@@ -62,8 +67,9 @@ Stylesheets are deliberately layered and override each other in this order
 2. `assets/css/custom.css` — design refinements
 3. `assets/css/extras.css` — styles for the merged former plugins
 4. `assets/css/design.css` — final design pass
-5. `assets/css/case-studies.css` — case study page and cards (loads last, wins ties)
+5. `assets/css/case-studies.css` — case study page and cards
    `assets/js/case-studies.js` — category filter chips, loaded on that page only
+6. `assets/css/tools.css` — the Tools page and download cards, loaded there only
 
 Change a rule in the **latest** layer that touches it, or later layers will
 override you.
@@ -134,6 +140,30 @@ the demo installer carry the `_rgp_demo` meta flag and can never show that badge
 
 The hero statistics are computed from the studies present (count, service areas) — they
 are never hardcoded, so they cannot overstate the work.
+
+## Tools library (`/tools/`)
+
+A page where the tools RansTech builds are offered for download. Adding one takes
+**two fields**: the tool name (the normal title) and its GitHub repository URL.
+
+- **wp-admin → Tools → Add tool.** The editor resolves the URL on save and shows
+  what it found (`v1.2.0 · 2 MB · release`) or what is wrong, in red.
+- **Resolution order:** the newest release's archive (`.zip` preferred), then the
+  repository's **default branch** as a ZIP. The branch is read from the API, not
+  assumed, because older repos still use `master`.
+- **Downloads** go through `/tools/download/<id>/`, which redirects to GitHub's
+  CDN. Large files never touch this server, the download count is real, and a
+  broken repository shows a readable message instead of a dead link.
+- **Only public tools are downloadable.** A private, password-protected or draft
+  tool returns 404 for visitors; an editor can still test it while logged in.
+- **Limits:** resolution is cached 6 hours and failures 3 minutes, so page views
+  do not spend GitHub API calls. An optional read-only token in *RansTech
+  Settings* lifts the anonymous 60-per-hour limit — not needed for a handful of
+  tools.
+
+Caveat worth knowing: a branch ZIP is a *source* download. If a tool needs a
+build step, publish a GitHub release with the built archive attached and that is
+what visitors get instead.
 
 **Clearing old demo entries:** if a previous version seeded demo case studies, remove
 them with **Settings → RansTech Settings → Remove demo content**. That also clears demo

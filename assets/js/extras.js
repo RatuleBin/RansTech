@@ -129,6 +129,12 @@
         if (f.checkValidity && !f.checkValidity()) { f.reportValidity(); return; }
         var data = new FormData(f);
         data.append('ajax', '1');
+        /*
+         * The honeypot field is off-screen but not `disabled`, and some
+         * browsers autofill an extra text input named like an address. Clear
+         * it so a real visitor is never silently swallowed as spam.
+         */
+        data.delete('website');
         var label = btn ? btn.textContent : '';
         if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
         fetch(RGP.ajax || f.action, { method: 'POST', body: data, credentials: 'same-origin' })
@@ -252,12 +258,21 @@
       var a = e.target.closest ? e.target.closest('a') : null;
       if (!a || !a.href) return;
       var h = a.href;
+      /* Only a concrete page: confirmations (/thank-you/) often leak submission IDs. */
       var name = a.getAttribute('data-rx-event') ||
         (h.indexOf('wa.me') > -1 ? 'click_whatsapp' :
          h.indexOf('calendly.com') > -1 ? 'click_booking' :
          h.indexOf('mailto:') === 0 ? 'click_email' :
          h.indexOf('tel:') === 0 ? 'click_phone' : '');
-      if (name) track(name, h);
+      if (name) {
+        var label = h;
+        try {
+          var u = new URL(h);
+          // mailto:/tel: have no host; their pathname already holds the value.
+          label = (u.origin && u.origin !== 'null') ? u.origin + u.pathname : (u.protocol + (u.pathname || ''));
+        } catch (e) {}
+        track(name, label);
+      }
     });
   });
 })();

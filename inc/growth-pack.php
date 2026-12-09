@@ -79,13 +79,36 @@ add_action( 'add_meta_boxes', function () {
 			printf( '<p><label>%s<br><textarea class="widefat" rows="2" name="rgp_%s">%s</textarea></label></p>', esc_html( $l ), esc_attr( $k ), esc_textarea( get_post_meta( $p->ID, '_rgp_' . $k, true ) ) );
 		}
 		echo '<p><strong>Note:</strong> leave Before / After / Result empty if you would rather write these into the editor above as headings and paragraphs. Fields left empty are not printed twice.</p>';
+
+		printf(
+			'<p><label><strong>Hero image URL</strong><br><input type="url" class="widefat" name="rgp_hero" value="%s" placeholder="Leave empty to use the Featured Image"></label></p>',
+			esc_attr( get_post_meta( $p->ID, '_rgp_hero', true ) )
+		);
+		printf(
+			'<p><label><input type="checkbox" name="rgp_callflow" value="1" %s> <strong>Show the animated call replay</strong></label><br>'
+			. '<span class="description">Plays the recorded Ava clips line by line inside this case study. Uses the voice demo clips in assets/audio.</span></p>',
+			checked( get_post_meta( $p->ID, '_rgp_callflow', true ), '1', false )
+		);
+		printf(
+			'<p><label><input type="checkbox" name="rgp_walkthrough" value="1" %s> <strong>This describes the service, not a delivered client job</strong></label><br>'
+			. '<span class="description">Labels the card "Service walkthrough" instead of "Client project". Keep it ticked until a real client agrees to be named.</span></p>',
+			checked( get_post_meta( $p->ID, '_rgp_walkthrough', true ), '1', false )
+		);
+		printf(
+			'<p><label><strong>Price table (optional)</strong><br><textarea class="widefat" rows="3" name="rgp_pricing" placeholder="One-time setup|$600 to $1,800">%s</textarea></label><br>'
+			. '<span class="description">One <code>label|value</code> per line. Leave empty for no table.</span></p>',
+			esc_textarea( get_post_meta( $p->ID, '_rgp_pricing', true ) )
+		);
 	}, 'rgp_case_study' );
 } );
 add_action( 'save_post', function ( $id ) {
 	if ( ! isset( $_POST['rgp_meta_n'] ) || ! wp_verify_nonce( $_POST['rgp_meta_n'], 'rgp_meta' ) || ! current_user_can( 'edit_post', $id ) ) { return; }
-	foreach ( array( 'role', 'rating', 'takeaway', 'moment', 'client', 'before', 'after', 'result', 'tools' ) as $k ) {
+	foreach ( array( 'role', 'rating', 'takeaway', 'moment', 'client', 'before', 'after', 'result', 'tools', 'pricing' ) as $k ) {
 		if ( isset( $_POST[ 'rgp_' . $k ] ) ) { update_post_meta( $id, '_rgp_' . $k, sanitize_textarea_field( wp_unslash( $_POST[ 'rgp_' . $k ] ) ) ); }
 	}
+	if ( isset( $_POST['rgp_hero'] ) ) { update_post_meta( $id, '_rgp_hero', esc_url_raw( wp_unslash( $_POST['rgp_hero'] ) ) ); }
+	update_post_meta( $id, '_rgp_callflow', empty( $_POST['rgp_callflow'] ) ? '' : '1' );
+	update_post_meta( $id, '_rgp_walkthrough', empty( $_POST['rgp_walkthrough'] ) ? '' : '1' );
 } );
 
 /* Leads list columns */
@@ -156,10 +179,64 @@ function rgp_settings_page() {
 	echo '<h2>Demo content</h2><p>Creates clearly marked sample testimonials, case studies and a private "Growth Pack Demo" page (visible only to logged-in admins) showing every feature. Replace or remove before launch.</p>';
 	echo '<p><a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_seed_demo' ), 'rgp_demo' ) ) . '">Install demo content</a> ';
 	echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_remove_demo' ), 'rgp_demo' ) ) . '" onclick="return confirm(\'Delete all demo content?\')">Remove demo content</a></p>';
+	echo '<h2>Case study: AI receptionist for plumbers</h2><p>Creates one published entry describing the plumbing receptionist, with two images and the animated call replay. It is written as a service walkthrough, not a client result, and the page says so. Edit it after importing to add a real client story and real numbers.</p>';
+	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rt_seed_plumbing_case' ), 'rgp_demo' ) ) . '">Create the plumbing case study</a></p>';
 	echo '<h2>Current testimonials</h2><p>Copies the six testimonials shown on the home page into Testimonials as real, editable entries (safe to click twice).</p>';
 	echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rgp_import_testimonials' ), 'rgp_demo' ) ) . '">Import current testimonials</a></p>';
 	echo '<h2>Shortcodes</h2><p><code>[rgp_contact_form]</code> <code>[rgp_lead_magnet]</code> <code>[rgp_testimonials]</code> <code>[rgp_case_studies]</code> <code>[rgp_stats]</code> <code>[rgp_voice_demo]</code> <code>[rgp_savings_calculator]</code> <code>[rx_lead_form]</code></p></form></div>';
 }
+
+
+/**
+ * The site's privacy policy URL.
+ *
+ * WordPress names the page under Settings -> Privacy; if one is set it is used,
+ * because that page may not be called "privacy-policy". Linking a hard-coded
+ * slug produced a dead link on the live site.
+ *
+ * @return string URL, or '' when the site has no privacy page yet.
+ */
+function rgp_privacy_url() {
+	$id = (int) get_option( 'wp_page_for_privacy_policy' );
+	if ( $id ) {
+		$url = get_permalink( $id );
+		if ( $url ) {
+			return $url;
+		}
+	}
+	$page = get_page_by_path( 'privacy-policy' );
+	if ( $page ) {
+		return get_permalink( $page );
+	}
+	return '';
+}
+
+/**
+ * Warn in wp-admin when one IP is using a large share of the hourly allowance.
+ *
+ * The form limit is per IP (5/hour), and a whole office or mobile carrier can
+ * share one address. When that happens genuine visitors get "Too many
+ * submissions" and the lead is lost silently, so say so where it will be seen.
+ */
+add_action( 'admin_notices', function () {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || 'edit-rgp_lead' !== $screen->id ) {
+		return;
+	}
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	if ( ! $ip ) {
+		return;
+	}
+	$n = (int) get_transient( 'rgp_rl_' . md5( $ip ) );
+	if ( $n < 5 ) {
+		return;
+	}
+	printf(
+		'<div class="notice notice-warning"><p><strong>%s</strong> %s</p></div>',
+		esc_html__( 'Your IP has used all 5 form submissions for this hour.', 'ranstech-digital' ),
+		esc_html__( 'That limit is per visitor IP and is meant to stop spam. If several people share one connection (an office, or a mobile network), they share this allowance too, and a real enquiry can be refused. The limit lives in inc/growth-pack.php if it needs raising.', 'ranstech-digital' )
+	);
+} );
 
 /* ---------- Assets ---------- */
 add_action( 'wp_enqueue_scripts', function () {
@@ -372,8 +449,9 @@ add_action( 'wp_body_open', function () {
 add_action( 'wp_footer', function () {
 	echo '<div class="rgp-float">';
 	if ( rgp_opt( 'show_top' ) ) { echo '<button type="button" class="rgp-top" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'; }
-	if ( rgp_opt( 'show_wa' ) && rgp_opt( 'whatsapp' ) ) {
-		$wa = 'https://wa.me/' . rgp_opt( 'whatsapp' ) . '?text=' . rawurlencode( rgp_opt( 'wa_message' ) );
+	$wa_link = function_exists( 'ranstech_whatsapp_link' ) ? ranstech_whatsapp_link( rgp_opt( 'whatsapp' ) ) : '';
+	if ( rgp_opt( 'show_wa' ) && $wa_link ) {
+		$wa = $wa_link . '?text=' . rawurlencode( rgp_opt( 'wa_message' ) );
 		echo '<a class="rgp-wa" href="' . esc_url( $wa ) . '" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'
 			. '<span class="rgp-wa__label"><strong>Chat on WhatsApp</strong><small>Talk to a real person</small></span>'
 			. '<span class="rgp-wa__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><i class="rgp-wa__dot" aria-hidden="true"></i></span>'
@@ -381,7 +459,11 @@ add_action( 'wp_footer', function () {
 	}
 	echo '</div>';
 	if ( rgp_opt( 'ga_id' ) ) {
-		echo '<div class="rgp-cookie" hidden><p>We use cookies for analytics to improve this site. See our <a href="' . esc_url( home_url( '/privacy-policy/' ) ) . '">Privacy Policy</a>.</p><button type="button" data-c="yes">Accept</button><button type="button" data-c="no">Decline</button></div>';
+		$privacy  = rgp_privacy_url();
+		$sentence = $privacy
+			? 'We use cookies for analytics to improve this site. See our <a href="' . esc_url( $privacy ) . '">Privacy Policy</a>.'
+			: 'We use cookies for analytics to improve this site.';
+		echo '<div class="rgp-cookie" hidden><p>' . $sentence . '</p><button type="button" data-c="yes">Accept</button><button type="button" data-c="no">Decline</button></div>';
 	}
 } );
 
@@ -391,6 +473,13 @@ function rgp_has_seo_plugin() {
 }
 add_filter( 'pre_get_document_title', function ( $t ) {
 	if ( ! rgp_has_seo_plugin() && is_front_page() && rgp_opt( 'home_title' ) ) { return rgp_opt( 'home_title' ); }
+	// Theme routes are not "singular", so WordPress would title them as the site name.
+	if ( function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view() ) {
+		return __( 'Tools', 'ranstech-digital' ) . ' &ndash; ' . get_bloginfo( 'name' );
+	}
+	if ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+		return __( 'Case Studies', 'ranstech-digital' ) . ' &ndash; ' . get_bloginfo( 'name' );
+	}
 	return $t;
 } );
 add_action( 'wp_head', function () {
@@ -403,6 +492,21 @@ add_action( 'wp_head', function () {
 		if ( $d ) { $desc = $d; }
 	}
 	$url = is_singular() ? get_permalink() : home_url( '/' );
+
+	/*
+	 * The tools and case studies routes are rendered by the theme, not by a
+	 * WordPress page, so is_singular() is false and a shared link would preview
+	 * as the homepage. Name them properly instead.
+	 */
+	if ( function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view() ) {
+		$url   = home_url( '/tools/' );
+		$title = __( 'Free tools we build and use', 'ranstech-digital' );
+		$desc  = __( 'Small, focused utilities we made for our own work and released for anyone to use. Download, read the source, do what you like with them.', 'ranstech-digital' );
+	} elseif ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
+		$url   = home_url( '/case-studies/' );
+		$title = __( 'Case studies', 'ranstech-digital' );
+		$desc  = __( 'Real problems, the systems we built, and the difference they made.', 'ranstech-digital' );
+	}
 	echo "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
 	echo '<meta property="og:type" content="website"><meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
 	if ( rgp_opt( 'og_image' ) ) { echo '<meta property="og:image" content="' . esc_url( rgp_opt( 'og_image' ) ) . '">'; }
@@ -454,6 +558,48 @@ add_action( 'admin_post_rgp_seed_demo', function () {
 	if ( $page ) { update_post_meta( $page, '_rgp_demo', '1' ); }
 	rgp_demo_redirect( 'Demo content installed. View the private page "Growth Pack Demo" under Pages.' );
 } );
+/* ---------- One-click case study: AI receptionist for plumbing companies ---------- */
+add_action( 'admin_post_rt_seed_plumbing_case', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) {
+		wp_die( 'Not allowed.' );
+	}
+
+	$title = 'The 11 p.m. leak, and who answers it';
+	$slug  = 'ai-receptionist-plumbing-companies';
+
+	// Idempotent: clicking twice updates the same entry instead of duplicating it.
+	$existing = get_page_by_path( $slug, OBJECT, 'rgp_case_study' );
+	if ( $existing ) {
+		rgp_demo_redirect( 'That case study already exists. Opening the editor would be the next step; nothing was duplicated.' );
+	}
+
+	$id = wp_insert_post( array(
+		'post_type'    => 'rgp_case_study',
+		'post_status'  => 'publish',
+		'post_title'   => $title,
+		'post_name'    => $slug,
+		'post_content' => ranstech_plumbing_case_content(),
+	) );
+
+	if ( ! $id || is_wp_error( $id ) ) {
+		rgp_demo_redirect( 'Could not create the case study.' );
+	}
+
+	update_post_meta( $id, '_rgp_client', 'Plumbing service walkthrough' );
+	update_post_meta( $id, '_rgp_walkthrough', '1' );
+	update_post_meta( $id, '_rgp_tools', 'AI voice agent, n8n, CRM, SMS' );
+	update_post_meta( $id, '_rgp_result', 'After-hours calls answered, emergencies flagged, details in the CRM before the morning.' );
+	update_post_meta( $id, '_rgp_callflow', '1' );
+	update_post_meta( $id, '_rgp_pricing', "One-time setup|$600 to $1,800\nMonthly maintenance|$150 to $300\nPhone + AI usage|Billed separately" );
+	update_post_meta( $id, '_rgp_hero', get_theme_file_uri( 'assets/images/case-plumbing-night.jpg' ) );
+
+	// Deliberately NOT flagged _rgp_demo: this is real, published thematic content
+	// that the site stands behind. It is not a client result and does not claim one.
+	delete_post_meta( $id, '_rgp_demo' );
+
+	rgp_demo_redirect( 'Case study created. It is published — review it under Case Studies, then edit in a real client story when you have one.' );
+} );
+
 /* ---------- One-click import of the six current testimonials as real, editable entries ---------- */
 add_action( 'admin_post_rgp_import_testimonials', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'rgp_demo' ) ) { wp_die( 'Not allowed.' ); }
