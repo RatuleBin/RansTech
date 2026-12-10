@@ -1,6 +1,6 @@
 <?php
 /**
- * Single page / post template.
+ * Single post template.
  */
 get_header(); ?>
 <main id="top" class="rt-content">

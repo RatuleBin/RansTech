@@ -16,20 +16,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 
 $tools = ranstech_tools();
-$page  = get_page_by_path( 'tools' );
+// Published page only: a draft must not supply the hero copy of the live route.
+$page  = function_exists( 'ranstech_tools_page' ) ? ranstech_tools_page() : get_page_by_path( 'tools' );
 
 $eyebrow  = __( 'Tools', 'ranstech-digital' );
 $headline = __( 'Free tools we build and use', 'ranstech-digital' );
 $lede     = __( 'Small, focused utilities we made for our own work and released for anyone to use. Download, read the source, do what you like with them.', 'ranstech-digital' );
 
 if ( $page && $page->post_content ) {
-	$paras = preg_split( '/\R+/', trim( $page->post_content ) );
-	$paras = array_values( array_filter( array_map( 'trim', (array) $paras ), 'strlen' ) );
+	list( $page_lede ) = ranstech_page_intro( $page->post_content );
 	if ( $page->post_title ) {
 		$headline = get_the_title( $page );
 	}
-	if ( $paras ) {
-		$lede = array_shift( $paras );
+	if ( '' !== $page_lede ) {
+		$lede = $page_lede;
 	}
 }
 

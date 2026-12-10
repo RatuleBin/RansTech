@@ -193,6 +193,28 @@ function ranstech_anchor( $hash ) {
 	return is_front_page() ? '#' . $hash : home_url( '/#' . $hash );
 }
 
+/**
+ * Split a page's content into a hero lede and the rest.
+ *
+ * The block editor stores every block as an HTML comment pair, so splitting the
+ * raw content on line breaks put literal "<!-- wp:paragraph -->" text on screen
+ * as the hero paragraph of the Case Studies and Tools pages. The comments are
+ * removed first; the first paragraph is reduced to text because it is printed
+ * with esc_html(), and the remainder is returned as HTML for the page body.
+ *
+ * @param string $content Raw post content.
+ * @return array array( string $lede, string $rest ).
+ */
+function ranstech_page_intro( $content ) {
+	$content = preg_replace( '/<!--.*?-->/s', '', (string) $content );
+	$paras   = preg_split( '/\R+/', trim( (string) $content ) );
+	$paras   = array_values( array_filter( array_map( 'trim', (array) $paras ), 'strlen' ) );
+
+	$lede = $paras ? trim( wp_strip_all_tags( array_shift( $paras ) ) ) : '';
+
+	return array( $lede, implode( "\n\n", $paras ) );
+}
+
 /* Booking link: Calendly by default, editable in the Customizer. */
 function ranstech_booking_url() {
 	return get_theme_mod( 'ranstech_booking_url', 'https://calendly.com/ranstechdigital/est' );
@@ -263,7 +285,8 @@ add_action( 'template_redirect', 'ranstech_whitelabel_redirect', 1 );
  * the same updates to text saved inside pages and posts (About, Privacy...).
  */
 function ranstech_content_updates( $html ) {
-	$html = preg_replace( '/Nearly\s+200\s+websites\s+delivered/i', 'Nearly 50+ AI agents delivered', $html );
+	// "Nearly 50+" contradicted the "50+ AI agents" proof figures shown elsewhere.
+	$html = preg_replace( '/Nearly\s+200\s+websites\s+delivered/i', '50+ AI agents delivered', $html );
 	$html = preg_replace_callback(
 		'/\$\s?1,000\s*(?:–|&ndash;|&#8211;|&#x2013;|-)\s*\$\s?2,000/u',
 		function () {
@@ -318,11 +341,13 @@ function ranstech_voice_clip_url( $clip ) {
 	if ( ! $clip ) {
 		return '';
 	}
-	$path = get_template_directory() . '/assets/audio/' . $clip . '.mp3';
-	if ( ! file_exists( $path ) ) {
+	// Check the same path the URL is built from, so a child theme's override is
+	// what gets tested (and what gets played).
+	$rel = 'assets/audio/' . $clip . '.mp3';
+	if ( ! file_exists( get_theme_file_path( $rel ) ) ) {
 		return '';
 	}
-	return get_theme_file_uri( 'assets/audio/' . $clip . '.mp3' );
+	return get_theme_file_uri( $rel );
 }
 
 /**

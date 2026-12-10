@@ -119,7 +119,7 @@ get_header();
 				</div>
 				<ul class="hero-proof">
 					<li>Since 2020</li>
-					<li>Nearly 50+ AI agents delivered</li>
+					<li>50+ AI agents delivered</li>
 					<li>Automation with people in control</li>
 				</ul>
 				<p class="micro-title">CONNECTED SYSTEMS. LESS MANUAL WORK.</p>

@@ -417,9 +417,41 @@ add_filter( 'query_vars', function ( $vars ) {
 } );
 
 /**
+ * Is there a published page at /tools/ ?
+ *
+ * get_page_by_path() ignores post status, so a draft or trashed page used to
+ * count as "the page exists" and the route stepped aside for a page WordPress
+ * would never serve — leaving the visitor on the front page.
+ *
+ * @return WP_Post|null
+ */
+function ranstech_tools_page() {
+	$page = get_page_by_path( 'tools', OBJECT, 'page' );
+	return ( $page && 'publish' === $page->post_status ) ? $page : null;
+}
+
+/*
+ * Let a real page win over the theme's own route: the rewrite rule is added
+ * "top", so it is matched before WordPress's page rule for the same slug.
+ * Without this the request stayed on a query var core does not know, and once
+ * the route below stepped aside for the page the front page was rendered
+ * instead of the page.
+ */
+add_filter( 'request', function ( $query_vars ) {
+	if ( empty( $query_vars['rt_tools'] ) ) {
+		return $query_vars;
+	}
+	$page = ranstech_tools_page();
+	if ( ! $page ) {
+		return $query_vars;
+	}
+	return array( 'page_id' => (int) $page->ID );
+} );
+
+/**
  * Render the tools page for the routed URL.
  *
- * A real page with the slug "tools" is left to WordPress, which picks up
+ * A published page with the slug "tools" is left to WordPress, which picks up
  * page-tools.php by slug; everything else is served straight from the theme.
  */
 add_action( 'template_redirect', function () {
@@ -428,7 +460,7 @@ add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'rt_tools' ) && ! ranstech_is_tools_view() ) {
 		return;
 	}
-	if ( get_page_by_path( 'tools' ) ) {
+	if ( ranstech_tools_page() ) {
 		return;
 	}
 

@@ -62,14 +62,19 @@ function ranstech_is_case_studies_request() {
 }
 
 /**
- * Does a real page use one of the case study slugs?
+ * Does a published page use one of the case study slugs?
+ *
+ * Only a published page counts. get_page_by_path() ignores post status, so a
+ * draft or a trashed page called "Case Studies" used to win here and pushed the
+ * route aside, even though WordPress would never serve that page to a visitor.
+ * The route is the right answer in that case; it is the page that is not ready.
  *
  * @return WP_Post|null
  */
 function ranstech_case_studies_page() {
 	foreach ( ranstech_case_study_slugs() as $slug ) {
-		$page = get_page_by_path( $slug );
-		if ( $page ) {
+		$page = get_page_by_path( $slug, OBJECT, 'page' );
+		if ( $page && 'publish' === $page->post_status ) {
 			return $page;
 		}
 	}
@@ -105,16 +110,40 @@ add_filter( 'query_vars', function ( $vars ) {
 } );
 
 /**
+ * Let a real page win over the theme's own route.
+ *
+ * The rewrite rule above is added "top", so it is matched before the page rule
+ * that WordPress generated for the same slug. The route then stepped aside for
+ * the page ("a real page is left to WordPress"), but by that point WordPress had
+ * already resolved the request to a query var it does not know, so nothing
+ * matched and the visitor got the front page instead of the page.
+ *
+ * Re-pointing the query at the page here means a published page keeps its own
+ * title, content, admin bar and template, exactly as intended.
+ */
+add_filter( 'request', function ( $query_vars ) {
+	if ( empty( $query_vars['ranstech_case_studies'] ) ) {
+		return $query_vars;
+	}
+	$page = ranstech_case_studies_page();
+	if ( ! $page ) {
+		return $query_vars;
+	}
+	return array( 'page_id' => (int) $page->ID );
+} );
+
+/**
  * Render the case studies template for the routed URL.
  *
  * Deliberately does not test is_404(): core may already have flagged this URL as
  * a 404 when the rewrite rule has not been flushed yet, and that is exactly the
  * case the path check is here to rescue.
  *
- * A real page with either slug is left to WordPress so its title, content and
- * admin bar keep working — but it is rendered by page-case-studies.php, which
- * WordPress picks up automatically for the "case-study" / "case-studies" page
- * slug, and which page.php also hands over to (see page.php).
+ * A published page with either slug is left to WordPress by the request filter
+ * above, so its title, content and admin bar keep working. It is still rendered
+ * with the modern layout: WordPress picks up page-case-studies.php for the
+ * "case-studies" slug on its own, and page.php hands the "case-study" slug over
+ * to it (see page.php).
  */
 add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'ranstech_case_studies' ) && ! ranstech_is_case_studies_request() ) {
