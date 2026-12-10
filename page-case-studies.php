@@ -5,12 +5,12 @@
  * Case studies page, used at /case-studies/ (routed by inc/case-study-route.php)
  * and for any page where this template is picked in Page Attributes.
  *
- * It lists the "Case Studies" entries. Until some exist it shows the demo set
- * from inc/case-studies.php so the page is never empty during a build.
+ * It lists the "Case Studies" entries. There is no demo set: until a real
+ * project is published the page shows its empty state, which says so.
  *
- * When a real page exists, its title becomes the H1, its first paragraph fills
- * the hero and the rest of the content is shown under the cards — so the page can
- * be edited in wp-admin without touching theme code.
+ * When a published page exists at this slug, its title becomes the H1, its first
+ * paragraph fills the hero and the rest of the content is shown under the cards,
+ * so the page can be edited in wp-admin without touching theme code.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,20 +29,19 @@ $footnote = '';
 
 if ( $page && $page->post_content ) {
 	// The page's own words win, so the copy can be changed in wp-admin.
-	// Split on any line break, not only blank lines: a single line break is still
-	// a paragraph in the block editor, and blank-line splitting was swallowing
-	// headings and short lines (they ended up glued into the paragraph before them).
-	$paras = preg_split( '/\R+/', trim( $page->post_content ) );
-	$paras = array_values( array_filter( array_map( 'trim', (array) $paras ), 'strlen' ) );
+	// Block comments are removed and the hero paragraph is reduced to text (see
+	// ranstech_page_intro()), so a block-editor page does not print
+	// "<!-- wp:paragraph -->" as its first line.
+	list( $page_lede, $page_rest ) = ranstech_page_intro( $page->post_content );
 
 	if ( $page->post_title ) {
 		$headline = get_the_title( $page );
 	}
-	if ( $paras ) {
-		$lede = array_shift( $paras );
+	if ( '' !== $page_lede ) {
+		$lede = $page_lede;
 	}
-	if ( $paras ) {
-		$footnote = implode( "\n\n", $paras );
+	if ( '' !== $page_rest ) {
+		$footnote = $page_rest;
 	}
 }
 

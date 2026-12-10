@@ -200,17 +200,50 @@
       c.addEventListener('input', calc); calc();
     });
 
-    /* ---------- Browser-voice sample call ([rgp_voice_demo] shortcode) ---------- */
+    /* ---------- Sample call ([rgp_voice_demo] shortcode) ----------
+     * Two players share one button: the recorded line clips that ship with the
+     * theme (data-clips), and the device voice (data-script) as a last resort.
+     */
     $$('.rgp-speak').forEach(function (b) {
-      var lines = []; try { lines = JSON.parse(b.getAttribute('data-script')); } catch (e) {}
+      var lines = []; try { lines = JSON.parse(b.getAttribute('data-script') || '[]'); } catch (e) {}
+      var clips = []; try { clips = JSON.parse(b.getAttribute('data-clips') || '[]'); } catch (e) {}
+      var audio = null, playing = false;
+
+      function setLabel(t) { b.textContent = t; }
+
+      function stopClips() {
+        playing = false;
+        if (audio) { audio.onended = null; audio.onerror = null; try { audio.pause(); } catch (e) {} }
+        setLabel('\u25B6 Play sample call');
+      }
+
+      function playClip(i) {
+        if (!playing) { return; }
+        if (i >= clips.length) { stopClips(); return; }
+        audio = audio || new Audio();
+        audio.src = clips[i];
+        audio.onended = function () { playClip(i + 1); };
+        /* One missing clip should not end the demo. */
+        audio.onerror = function () { playClip(i + 1); };
+        var p = audio.play();
+        if (p && p.catch) { p.catch(stopClips); }
+      }
+
       b.addEventListener('click', function () {
-        if (!('speechSynthesis' in window)) { b.textContent = 'Audio not supported here'; return; }
-        if (speechSynthesis.speaking) { speechSynthesis.cancel(); b.textContent = '\u25B6 Play sample call'; return; }
-        b.textContent = '\u25A0 Stop';
+        if (clips.length) {
+          if (playing) { stopClips(); return; }
+          playing = true;
+          setLabel('\u25A0 Stop');
+          playClip(0);
+          return;
+        }
+        if (!('speechSynthesis' in window)) { setLabel('Audio not supported here'); return; }
+        if (speechSynthesis.speaking) { speechSynthesis.cancel(); setLabel('\u25B6 Play sample call'); return; }
+        setLabel('\u25A0 Stop');
         lines.forEach(function (l, i) {
           var u = new SpeechSynthesisUtterance(l.slice(2));
           u.pitch = l.charAt(0) === 'A' ? 1.15 : 0.8; u.rate = 1;
-          if (i === lines.length - 1) u.onend = function () { b.textContent = '\u25B6 Play sample call'; };
+          if (i === lines.length - 1) { u.onend = function () { setLabel('\u25B6 Play sample call'); }; }
           speechSynthesis.speak(u);
         });
       });

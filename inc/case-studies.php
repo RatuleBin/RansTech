@@ -59,10 +59,16 @@ function ranstech_render_case_study_blocks( $blocks ) {
 			/*
 			 * A bare filename in the editor is resolved against the theme's image
 			 * folder, so content can be written before the media library is set up.
+			 *
+			 * A path that already starts at the site root (/wp-content/uploads/…)
+			 * is a media-library file, not a theme file: resolving it against
+			 * assets/images/ produced a link to a directory that does not exist.
 			 */
-			$src = $block['src'];
-			if ( ! preg_match( '#^(https?:)?//#', $src ) ) {
-				$src = get_theme_file_uri( 'assets/images/' . ltrim( $src, '/' ) );
+			$src = trim( (string) $block['src'] );
+			if ( ! preg_match( '#^(https?:)?//#i', $src ) && 0 !== strpos( $src, 'data:' ) ) {
+				$src = ( '/' === substr( $src, 0, 1 ) )
+					? home_url( $src )
+					: get_theme_file_uri( 'assets/images/' . ltrim( $src, '/' ) );
 			}
 			$alt = ! empty( $block['alt'] ) ? $block['alt'] : '';
 			$html .= '<figure class="cs-figure"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy"></figure>';
@@ -157,6 +163,11 @@ function ranstech_render_call_replay() {
 /**
  * Render a small price table from "label|value" lines.
  *
+ * A line without a "|" is a note, not a row: it used to render as a label with
+ * an empty value cell, so "Prices exclude GST." looked like a broken row. Notes
+ * now span the table instead. A line with "|" on both ends but nothing either
+ * side is dropped entirely.
+ *
  * @param string $text One "label|value" per line.
  * @return string HTML.
  */
@@ -164,11 +175,18 @@ function ranstech_render_pricing_from_text( $text ) {
 	$rows = array();
 	foreach ( preg_split( '/\R/', (string) $text ) as $line ) {
 		$line = trim( $line );
-		if ( '' === $line ) {
+		if ( '' === $line || '|' === $line ) {
 			continue;
 		}
-		$parts  = array_map( 'trim', explode( '|', $line ) );
-		$rows[] = array( isset( $parts[0] ) ? $parts[0] : '', isset( $parts[1] ) ? $parts[1] : '' );
+		// Split once only: a price range may legitimately contain no bar, but a
+		// value that does (e.g. "$150 | $300") must stay in the value cell.
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		$label = $parts[0];
+		$value = isset( $parts[1] ) ? $parts[1] : '';
+		if ( '' === $label && '' === $value ) {
+			continue;
+		}
+		$rows[] = array( $label, $value );
 	}
 	if ( ! $rows ) {
 		return '';
@@ -176,7 +194,16 @@ function ranstech_render_pricing_from_text( $text ) {
 
 	$html = '<div class="cs-price"><table class="cs-price__table"><caption class="cs-price__caption">What it costs</caption><tbody>';
 	foreach ( $rows as $row ) {
-		$html .= '<tr><th scope="row">' . esc_html( $row[0] ) . '</th><td>' . esc_html( $row[1] ) . '</td></tr>';
+		list( $label, $value ) = $row;
+		if ( '' !== $label && '' !== $value ) {
+			$html .= '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( $value ) . '</td></tr>';
+		} elseif ( '' !== $value ) {
+			// A value without a label still reads as a row of its own.
+			$html .= '<tr><td class="cs-price__note" colspan="2">' . esc_html( $value ) . '</td></tr>';
+		} else {
+			// A line with no value is a note, not a price.
+			$html .= '<tr><td class="cs-price__note" colspan="2">' . esc_html( $label ) . '</td></tr>';
+		}
 	}
 	$html .= '</tbody></table></div>';
 	return $html;
@@ -260,8 +287,14 @@ function ranstech_case_studies( $args = array() ) {
 			'update_post_term_cache' => false,
 		) );
 		foreach ( $posts as $post ) {
-			// Paragraphs are still kept flat for read-time maths and the shortcode.
-			$body = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $post->post_content ) ) );
+			/*
+			 * Paragraphs are still kept flat for read-time maths and the shortcode.
+			 * Block comments are removed first: wp_strip_all_tags() leaves them
+			 * behind, and they were being counted as words and printed as text by
+			 * the fallback renderer.
+			 */
+			$plain = preg_replace( '/<!--.*?-->/s', '', (string) $post->post_content );
+			$body  = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $plain ) ) );
 			$body = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
 			$out[] = array(
 				// Rendered blocks: headings, lists, quotes and media survive editing.
@@ -361,6 +394,24 @@ function ranstech_case_study_blocks( $content ) {
 		$content
 	);
 
+	/*
+	 * Any <img> still in the content was written by hand (classic editor, pasted
+	 * HTML). wp_strip_all_tags() would delete it, so a picture the editor shows
+	 * silently disappeared from the page. Block images were already turned into
+	 * markers above, so nothing is handled twice.
+	 */
+	$content = preg_replace_callback(
+		'/<img\b[^>]*>/i',
+		function ( $m ) {
+			if ( ! preg_match( '/\bsrc\s*=\s*(["\'])(.*?)\1/i', $m[0], $src ) ) {
+				return '';
+			}
+			$alt = preg_match( '/\balt\s*=\s*(["\'])(.*?)\1/i', $m[0], $a ) ? $a[2] : '';
+			return "\n\n[img:" . $src[2] . ( '' !== $alt ? '|' . $alt : '' ) . "]\n\n";
+		},
+		$content
+	);
+
 	// Headings, before the tags are stripped.
 	$content = preg_replace( '/<h2[^>]*>(.*?)<\/h2>/is', "\n\n## $1\n\n", $content );
 	$content = preg_replace( '/<h3[^>]*>(.*?)<\/h3>/is', "\n\n### $1\n\n", $content );
@@ -389,11 +440,19 @@ function ranstech_case_study_blocks( $content ) {
 		}
 
 		if ( preg_match( '/^\[img:(.+)\]$/', $text, $m ) ) {
-			// [img:file.jpg] or [img:file.jpg|Alt text describing the picture].
+			/*
+			 * [img:file.jpg] or [img:file.jpg|Alt text describing the picture].
+			 *
+			 * The source is kept exactly as written. Running esc_url_raw() here
+			 * turned a bare filename ("file.jpg") into "http://file.jpg" — a
+			 * dead link to a host that does not exist — which also stopped the
+			 * renderer from resolving it against the theme's image folder. The
+			 * renderer escapes the URL it finally prints.
+			 */
 			$parts   = explode( '|', $m[1], 2 );
 			$blocks[] = array(
 				'type' => 'image',
-				'src'  => esc_url_raw( trim( $parts[0] ) ),
+				'src'  => trim( $parts[0] ),
 				'alt'  => isset( $parts[1] ) ? sanitize_text_field( trim( $parts[1] ) ) : '',
 			);
 			continue;

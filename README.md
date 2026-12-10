@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.10.0 (see `style.css`)
+- **Version:** 1.10.1 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -81,7 +81,7 @@ override you.
 | Section | Settings |
 | --- | --- |
 | **Contact** | Contact email, booking link (Calendly), LinkedIn URL, WhatsApp URL |
-| **Voice demo** | Ships with a real recorded call in `assets/audio/` (9 clips, two speakers). Settings → voice audio URL overrides it; the device voice is only a last-resort fallback |
+| **Voice demo** | Ships with a real recorded call in `assets/audio/` (9 clips, two speakers). Both the homepage player and `[rgp_voice_demo]` play those clips; a Settings → voice audio URL overrides them, and the device voice is only a last-resort fallback |
 
 ### Settings → RansTech Settings
 
@@ -99,7 +99,7 @@ required.
 
 | Shortcode | Renders |
 | --- | --- |
-| `[rgp_contact_form]` | Contact form |
+| `[rgp_contact_form]` | Contact form (submits without JavaScript too) |
 | `[rgp_lead_magnet]` | Lead magnet opt-in |
 | `[rgp_testimonials]` | Testimonials grid |
 | `[rgp_case_studies]` | Case studies grid |

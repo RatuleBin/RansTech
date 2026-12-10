@@ -690,6 +690,8 @@
 .cs-price__table tr:first-child td { border-top: 0; }
 .cs-price__table th { font-weight: 600; color: var(--muted); }
 .cs-price__table td { font-weight: 700; color: var(--ink); text-align: right; }
+/* A line written without a "|" is a note, so it is not a bold right-aligned price. */
+.cs-price__table td.cs-price__note { font-weight: 500; color: var(--muted); text-align: left; }
 
 /* ---------- Animated call replay ---------- */
 .cs-call {

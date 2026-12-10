@@ -5,6 +5,12 @@
  */
 $email    = get_theme_mod( 'ranstech_contact_email', 'ratul@ranstechdigital.com' );
 $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'https://wa.me/8801575115472' ) );
+/*
+ * The privacy page the site owner picked under Settings -> Privacy, not a
+ * hard-coded slug: a site whose policy lives at /legal/privacy/ was linking to
+ * a dead /privacy-policy/.
+ */
+$privacy  = function_exists( 'rgp_privacy_url' ) ? rgp_privacy_url() : '';
 $options  = array(
 	'AI Receptionist for Plumbing',
 	'AI Voice Agent',
@@ -78,7 +84,7 @@ if ( '1' === $sent || '0' === $sent ) {
 				<label><span>How can we help? *</span><textarea name="message" rows="5" required placeholder="Tell us a little about your business and what you’d like to automate."></textarea></label>
 				<button type="submit" class="rt-btn">Send message <span aria-hidden="true">&rarr;</span></button>
 				<p class="rgp-status rt-status<?php echo esc_attr( $class ); ?>" role="status" aria-live="polite"><?php echo esc_html( $status ); ?></p>
-				<p class="rt-fineprint">We only use your details to reply to your enquiry. See our <a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a>.</p>
+				<p class="rt-fineprint">We only use your details to reply to your enquiry.<?php if ( $privacy ) : ?> See our <a href="<?php echo esc_url( $privacy ); ?>">Privacy Policy</a>.<?php endif; ?></p>
 			</form>
 		</div>
 	</div>
