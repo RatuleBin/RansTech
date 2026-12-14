@@ -11,6 +11,7 @@
 	if (!list || !buttons.length) { return; }
 
 	var cards = list.querySelectorAll('.cs-card');
+	var status = document.querySelector('[data-cs-status]');
 
 	function apply(cat) {
 		var shown = 0;
@@ -24,6 +25,18 @@
 			}
 		});
 		list.setAttribute('data-shown', String(shown));
+
+		/*
+		 * The chips only change visually, so the result is announced separately.
+		 * Empty is not silent: the .cs-none panel says the same thing on screen.
+		 */
+		if (status) {
+			if (!shown) {
+				status.textContent = 'No case studies in this category yet.';
+			} else {
+				status.textContent = shown === 1 ? '1 case study shown.' : shown + ' case studies shown.';
+			}
+		}
 	}
 
 	buttons.forEach(function (btn) {

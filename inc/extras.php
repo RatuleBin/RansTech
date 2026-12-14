@@ -9,6 +9,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The theme logo as a schema.org ImageObject, or an empty array.
+ *
+ * @return array
+ */
+function ranstech_logo_schema() {
+	$file = 'assets/images/logo.png';
+	if ( ! file_exists( get_theme_file_path( $file ) ) ) {
+		return array();
+	}
+	$image = array(
+		'@type' => 'ImageObject',
+		'url'   => get_theme_file_uri( $file ),
+	);
+	$size = @getimagesize( get_theme_file_path( $file ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	if ( $size ) {
+		$image['width']  = (int) $size[0];
+		$image['height'] = (int) $size[1];
+	}
+	return $image;
+}
+
 /* ---------- Structured data: Organization + FAQPage on the front page ---------- */
 add_action( 'wp_head', function () {
 	if ( ! is_front_page() && ! is_home() ) {
@@ -29,21 +51,11 @@ add_action( 'wp_head', function () {
 		'email'  => get_theme_mod( 'ranstech_contact_email', 'ratul@ranstechdigital.com' ),
 		'sameAs' => array( get_theme_mod( 'ranstech_linkedin_url', 'https://www.linkedin.com/in/ratulbin/' ) ),
 	);
-	/*
-	 * Google wants a logo for the Organization node; without one the rich result
-	 * is dropped. The theme ships logo.png, so point at it when it is there.
-	 */
-	$logo = get_theme_file_path( 'assets/images/logo.png' );
-	if ( file_exists( $logo ) ) {
-		$organization['logo'] = array(
-			'@type' => 'ImageObject',
-			'url'   => get_theme_file_uri( 'assets/images/logo.png' ),
-		);
-		$size = @getimagesize( $logo ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
-		if ( $size ) {
-			$organization['logo']['width']  = (int) $size[0];
-			$organization['logo']['height'] = (int) $size[1];
-		}
+	// Google wants a logo for the Organization node; without one the rich result
+	// is dropped. The theme ships logo.png, so point at it when it is there.
+	$logo = ranstech_logo_schema();
+	if ( $logo ) {
+		$organization['logo'] = $logo;
 	}
 
 	$data = array(
@@ -58,3 +70,47 @@ add_action( 'wp_head', function () {
 	);
 	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
 }, 5 );
+
+
+/* ---------- Structured data: one case study ---------- */
+add_action( 'wp_head', function () {
+	if ( ! is_singular( 'rgp_case_study' ) ) {
+		return;
+	}
+	$post = get_queried_object();
+	if ( ! $post instanceof WP_Post ) {
+		return;
+	}
+
+	$data = array(
+		'@context'         => 'https://schema.org',
+		'@type'            => 'Article',
+		'headline'         => wp_strip_all_tags( get_the_title( $post ) ),
+		'description'      => wp_trim_words( wp_strip_all_tags( strip_shortcodes( $post->post_content ) ), 30, '…' ),
+		'datePublished'    => get_post_time( 'c', true, $post ),
+		'dateModified'     => get_post_modified_time( 'c', true, $post ),
+		'mainEntityOfPage' => get_permalink( $post ),
+		'url'              => get_permalink( $post ),
+		'author'           => array(
+			'@type' => 'Organization',
+			'name'  => 'RansTech Digital',
+			'url'   => home_url( '/' ),
+		),
+		'publisher'        => array(
+			'@type' => 'Organization',
+			'name'  => 'RansTech Digital',
+			'url'   => home_url( '/' ),
+		),
+	);
+
+	$hero = (string) get_post_meta( $post->ID, '_rgp_hero', true );
+	if ( '' !== $hero ) {
+		$data['image'] = $hero;
+	}
+	$logo = ranstech_logo_schema();
+	if ( $logo ) {
+		$data['publisher']['logo'] = $logo;
+	}
+
+	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+}, 6 );

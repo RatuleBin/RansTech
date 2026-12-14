@@ -24,7 +24,9 @@
 			 * or the theme route), so its aria-current state is worked out from the
 			 * query rather than by comparing the URL string.
 			 */
-			$rt_on_cases = function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view();
+			// Also current on one case study's own page (/case-study/{slug}/).
+			$rt_on_cases = ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() )
+				|| ( function_exists( 'ranstech_is_case_study_single' ) && ranstech_is_case_study_single() );
 			$rt_on_tools = function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view();
 			?>
 			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>>About</a>

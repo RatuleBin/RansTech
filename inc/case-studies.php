@@ -31,21 +31,28 @@ function ranstech_case_study_cats() {
 /**
  * Render the block list of a case study.
  *
- * @param array $blocks Blocks from ranstech_case_study_blocks().
+ * Headings keep their meaning but step down one level for a card, where the
+ * title is already an h2. On the case study's own page the page title is the h1,
+ * so the editor's <h2> stays an <h2> and the outline is h1 -> h2 -> h3.
+ *
+ * @param array  $blocks  Blocks from ranstech_case_study_blocks().
+ * @param string $heading 'h3' for lists (default), 'h2' for a single page.
  * @return string HTML.
  */
-function ranstech_render_case_study_blocks( $blocks ) {
-	$html = '';
-	$i    = 0;
+function ranstech_render_case_study_blocks( $blocks, $heading = 'h3' ) {
+	$html  = '';
+	$i     = 0;
+	$major = 'h2' === $heading ? 'h2' : 'h3';
+	$minor = 'h2' === $heading ? 'h3' : 'h4';
 
 	foreach ( (array) $blocks as $block ) {
 		$type = isset( $block['type'] ) ? $block['type'] : 'p';
 		$i++;
 
 		if ( 'h2' === $type ) {
-			$html .= '<h3 class="cs-body__h">' . esc_html( $block['text'] ) . '</h3>';
+			$html .= '<' . $major . ' class="cs-body__h">' . esc_html( $block['text'] ) . '</' . $major . '>';
 		} elseif ( 'h3' === $type ) {
-			$html .= '<h4 class="cs-body__h cs-body__h--minor">' . esc_html( $block['text'] ) . '</h4>';
+			$html .= '<' . $minor . ' class="cs-body__h cs-body__h--minor">' . esc_html( $block['text'] ) . '</' . $minor . '>';
 		} elseif ( 'ul' === $type || 'ol' === $type ) {
 			$tag   = 'ul' === $type ? 'ul' : 'ol';
 			$html .= '<' . $tag . ' class="cs-body__list">';
@@ -261,7 +268,128 @@ function ranstech_case_study_category( $cs ) {
 }
 
 /**
- * Return the case studies to display.
+ * Public URL for one case study.
+ *
+ * The post type is not publicly queryable on its own — WordPress would build
+ * /rgp_case_study/{slug}/ for it — so the theme routes single case studies
+ * through /case-study/. This is the only place that URL is built, and
+ * inc/case-study-route.php filters get_permalink() to match, so the canonical
+ * tag, og:url and every share link agree with what the site actually serves.
+ *
+ * @param string $slug Post slug.
+ * @return string URL, or '' when there is no slug.
+ */
+function ranstech_case_study_url( $slug ) {
+	$slug = sanitize_title( (string) $slug );
+	return '' === $slug ? '' : home_url( '/case-study/' . $slug . '/' );
+}
+
+/**
+ * Normalise one case study post into the array the renderers use.
+ *
+ * Shared by the list and the single page, so a case study looks the same
+ * wherever it appears.
+ *
+ * @param WP_Post $post Post object.
+ * @return array
+ */
+function ranstech_case_study_entry( $post ) {
+	/*
+	 * Paragraphs are kept flat for read-time maths and the shortcode.
+	 * Block comments are removed first: wp_strip_all_tags() leaves them behind,
+	 * and they were being counted as words and printed as text.
+	 */
+	$plain = preg_replace( '/<!--.*?-->/s', '', (string) $post->post_content );
+	$body  = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $plain ) ) );
+	$body  = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
+
+	$entry = array(
+		'id'       => (int) $post->ID,
+		'slug'     => (string) $post->post_name,
+		'url'      => ranstech_case_study_url( $post->post_name ),
+		// Rendered blocks: headings, lists, quotes and media survive editing.
+		'blocks'   => ranstech_case_study_blocks( $post->post_content ),
+		'hero'     => (string) get_post_meta( $post->ID, '_rgp_hero', true ),
+		'callflow' => '1' === get_post_meta( $post->ID, '_rgp_callflow', true ),
+		'pricing'  => (string) get_post_meta( $post->ID, '_rgp_pricing', true ),
+		'title'    => get_the_title( $post ),
+		'client'   => (string) get_post_meta( $post->ID, '_rgp_client', true ),
+		'sector'   => '',
+		'category' => '',
+		'before'   => (string) get_post_meta( $post->ID, '_rgp_before', true ),
+		'after'    => (string) get_post_meta( $post->ID, '_rgp_after', true ),
+		'result'   => (string) get_post_meta( $post->ID, '_rgp_result', true ),
+		'tools'    => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
+		'date'     => get_post_time( get_option( 'date_format' ), false, $post ),
+		'date_iso' => get_post_time( 'c', true, $post ),
+		// Metrics are optional on real entries; keep the panel consistent without them.
+		'metrics'  => array(),
+		'timeline' => '',
+		'process'  => array(),
+		'outcome'  => array(),
+		'body'     => $body,
+		// Only a real project written in wp-admin can claim verification.
+		'verified' => '1' !== get_post_meta( $post->ID, '_rgp_demo', true ),
+		'service'  => '1' === get_post_meta( $post->ID, '_rgp_walkthrough', true ),
+	);
+
+	$entry['category']   = ranstech_case_study_category( $entry );
+	$entry['tools_list'] = array_values( array_filter( array_map( 'trim', explode( ',', $entry['tools'] ) ), 'strlen' ) );
+	$entry['excerpt']    = ranstech_case_study_excerpt( $entry );
+	$entry['read_time']  = ranstech_case_study_read_time( $entry );
+
+	return $entry;
+}
+
+/**
+ * The sentence a list card shows under its title.
+ *
+ * The first paragraph of the write-up, cut at a word boundary. A card is a
+ * teaser: the whole story lives on the case study's own page.
+ *
+ * @param array $cs Case study.
+ * @return string
+ */
+function ranstech_case_study_excerpt( $cs ) {
+	$text = '';
+	foreach ( (array) ( isset( $cs['blocks'] ) ? $cs['blocks'] : array() ) as $block ) {
+		if ( isset( $block['type'], $block['text'] ) && 'p' === $block['type'] ) {
+			$text = (string) $block['text'];
+			break;
+		}
+	}
+	if ( '' === trim( $text ) && ! empty( $cs['body'] ) ) {
+		$text = (string) reset( $cs['body'] );
+	}
+	if ( '' === trim( $text ) && ! empty( $cs['result'] ) ) {
+		$text = (string) $cs['result'];
+	}
+
+	$text = trim( preg_replace( '/\s+/u', ' ', $text ) );
+	if ( mb_strlen( $text ) > 220 ) {
+		$cut  = mb_substr( $text, 0, 220 );
+		$last = mb_strrpos( $cut, ' ' );
+		$text = rtrim( mb_substr( $cut, 0, $last ? $last : 220 ), " ,.;:" ) . '…';
+	}
+	return $text;
+}
+
+/**
+ * Estimated reading time in whole minutes, or 0 for a very short entry.
+ *
+ * @param array $cs Case study.
+ * @return int
+ */
+function ranstech_case_study_read_time( $cs ) {
+	$text = implode( ' ', (array) ( isset( $cs['body'] ) ? $cs['body'] : array() ) );
+	$text = $text . ' ' . ( isset( $cs['before'] ) ? $cs['before'] : '' ) . ' ' . ( isset( $cs['after'] ) ? $cs['after'] : '' );
+	$text = preg_replace( '/[\x{2018}\x{2019}]/u', "'", (string) $text );
+	$words = str_word_count( $text, 0, "'" );
+	return $words > 40 ? max( 1, (int) ceil( $words / 200 ) ) : 0;
+}
+
+/**
+ * Return the case studies to display, newest first.
  *
  * Only real entries are returned: these come from published "Case Studies" posts
  * in wp-admin. There is no built-in fallback set, so the page shows its empty
@@ -273,69 +401,56 @@ function ranstech_case_study_category( $cs ) {
  * @return array List of normalised case studies.
  */
 function ranstech_case_studies( $args = array() ) {
-	$args = wp_parse_args( $args, array( 'limit' => 12 ) );
-	$out  = array();
+	$args  = wp_parse_args( $args, array( 'limit' => 12 ) );
+	$limit = max( 1, (int) $args['limit'] );
+	$out   = array();
+	$batch = 24;
+	$page  = 1;
 
-	if ( post_type_exists( 'rgp_case_study' ) ) {
+	/*
+	 * Entries are filtered *after* they are read, because "written" depends on
+	 * the content, not on a query flag. Asking the database for exactly $limit
+	 * posts therefore lost a real case study whenever an unfinished entry sat
+	 * above it: the empty one was fetched, discarded, and nothing took its
+	 * place. Read in batches until the list is full or the posts run out.
+	 */
+	while ( post_type_exists( 'rgp_case_study' ) && count( $out ) < $limit ) {
 		$posts = get_posts( array(
 			'post_type'              => 'rgp_case_study',
 			'post_status'            => 'publish',
-			'numberposts'            => (int) $args['limit'],
+			'numberposts'            => $batch,
+			'paged'                  => $page,
 			'orderby'                => 'date',
 			'order'                  => 'DESC',
 			'no_found_rows'          => true,
 			'update_post_term_cache' => false,
 		) );
-		foreach ( $posts as $post ) {
-			/*
-			 * Paragraphs are still kept flat for read-time maths and the shortcode.
-			 * Block comments are removed first: wp_strip_all_tags() leaves them
-			 * behind, and they were being counted as words and printed as text by
-			 * the fallback renderer.
-			 */
-			$plain = preg_replace( '/<!--.*?-->/s', '', (string) $post->post_content );
-			$body  = preg_split( '/\R\s*\R/', trim( wp_strip_all_tags( $plain ) ) );
-			$body = array_values( array_filter( array_map( 'trim', (array) $body ), 'strlen' ) );
-			$out[] = array(
-				// Rendered blocks: headings, lists, quotes and media survive editing.
-				'blocks'   => ranstech_case_study_blocks( $post->post_content ),
-				'hero'     => (string) get_post_meta( $post->ID, '_rgp_hero', true ),
-				'callflow' => '1' === get_post_meta( $post->ID, '_rgp_callflow', true ),
-				'pricing'  => (string) get_post_meta( $post->ID, '_rgp_pricing', true ),
-				'title'    => get_the_title( $post ),
-				'client'   => (string) get_post_meta( $post->ID, '_rgp_client', true ),
-				'sector'   => '',
-				'category' => '',
-				'before'   => (string) get_post_meta( $post->ID, '_rgp_before', true ),
-				'after'    => (string) get_post_meta( $post->ID, '_rgp_after', true ),
-				'result'   => (string) get_post_meta( $post->ID, '_rgp_result', true ),
-				'tools'    => (string) get_post_meta( $post->ID, '_rgp_tools', true ),
-				// Metrics are optional on real entries; keep the panel consistent without them.
-				'metrics'  => array(),
-				'timeline' => '',
-				'process'  => array(),
-				'outcome'  => array(),
-				'body'     => $body,
-				// Only a real project written in wp-admin can claim verification.
-				'verified' => '1' !== get_post_meta( $post->ID, '_rgp_demo', true ),
-				'service'  => '1' === get_post_meta( $post->ID, '_rgp_walkthrough', true ),
-			);
+		if ( ! $posts ) {
+			break;
 		}
+		foreach ( $posts as $post ) {
+			$entry = ranstech_case_study_entry( $post );
+			/*
+			 * A draft left lying around in wp-admin must never reach a client
+			 * page. The Growth Pack writes a fill-in draft titled "Case study
+			 * draft (fill in a real project)", and it only takes one mis-click
+			 * to publish it. An entry counts as written once there is a real
+			 * body and a real client or outcome; a title on its own is not a
+			 * case study.
+			 */
+			if ( ! ranstech_case_study_is_written( $entry ) ) {
+				continue;
+			}
+			$out[] = $entry;
+			if ( count( $out ) >= $limit ) {
+				break;
+			}
+		}
+		if ( count( $posts ) < $batch ) {
+			break;
+		}
+		$page++;
 	}
-
-	// Resolve a category for every entry once, so the renderer stays simple.
-	foreach ( $out as $i => $cs ) {
-		$out[ $i ]['category'] = ranstech_case_study_category( $cs );
-	}
-
-	/*
-	 * A draft left lying around in wp-admin must never reach a client page.
-	 * The Growth Pack writes a fill-in draft titled "Case study draft (fill in
-	 * a real project)", and it only takes one mis-click to publish it. An entry
-	 * counts as written once there is a real body and a real client or outcome;
-	 * a title on its own is not a case study.
-	 */
-	$out = array_values( array_filter( $out, 'ranstech_case_study_is_written' ) );
 
 	return $out;
 }
@@ -520,7 +635,67 @@ function ranstech_case_study_items( $raw ) {
 }
 
 /**
- * Render one case study as a card.
+ * Provenance badge: what the entry can actually back up.
+ *
+ * @param array $cs Case study.
+ * @return string HTML, or '' when there is nothing honest to say.
+ */
+function ranstech_case_study_badge( $cs ) {
+	if ( ! empty( $cs['service'] ) ) {
+		// An engagement type we build, not a named result.
+		return '<span class="cs-badge cs-badge--capability">Service walkthrough</span>';
+	}
+	if ( ! empty( $cs['verified'] ) ) {
+		return '<span class="cs-badge cs-badge--verified">Client project</span>';
+	}
+	return '';
+}
+
+/**
+ * Defaults every renderer can rely on.
+ *
+ * @param array $cs Case study.
+ * @return array
+ */
+function ranstech_case_study_defaults( $cs ) {
+	return wp_parse_args( $cs, array(
+		'title'      => '',
+		'slug'       => '',
+		'url'        => '',
+		'client'     => '',
+		'sector'     => '',
+		'before'     => '',
+		'after'      => '',
+		'result'     => '',
+		'tools'      => '',
+		'tools_list' => array(),
+		'excerpt'    => '',
+		'read_time'  => 0,
+		'date'       => '',
+		'date_iso'   => '',
+		'hero'       => '',
+		'metrics'    => array(),
+		'timeline'   => '',
+		'process'    => array(),
+		'outcome'    => array(),
+		'body'       => array(),
+		'blocks'     => array(),
+		'category'   => '',
+		'verified'   => false,
+		'service'    => false,
+		'callflow'   => false,
+		'pricing'    => '',
+	) );
+}
+
+/**
+ * Render one case study as a list card.
+ *
+ * A card is a teaser, not the story: category, title, who it was for, how long
+ * it takes to read, the opening paragraph and the result. The full write-up,
+ * the call replay and the price table live on the case study's own page at
+ * /case-study/{slug}/, which keeps the list scannable however many studies are
+ * published and gives each one a URL worth sharing.
  *
  * @param array $cs       Case study as returned by ranstech_case_studies().
  * @param int   $index    1-based position, shown as the card number.
@@ -528,46 +703,37 @@ function ranstech_case_study_items( $raw ) {
  * @return string HTML.
  */
 function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
-	$cs = wp_parse_args( $cs, array(
-		'title' => '', 'client' => '', 'sector' => '', 'before' => '',
-		'after' => '', 'result' => '', 'tools' => '', 'metrics' => array(),
-		'timeline' => '', 'process' => array(), 'outcome' => array(), 'verified' => false, 'service' => false,
-		'body' => array(), 'category' => '',
-	) );
+	$cs = ranstech_case_study_defaults( $cs );
 
 	$cats   = ranstech_case_study_cats();
 	$cat    = $cs['category'];
-	$anchor = sanitize_title( $cs['title'] );
-	$class  = 'cs-card';
+	$anchor = '' !== $cs['slug'] ? $cs['slug'] : sanitize_title( $cs['title'] );
+	$url    = '' !== $cs['url'] ? $cs['url'] : ranstech_case_study_url( $cs['slug'] );
+	$side   = ( '' !== $cs['hero'] || '' !== $cs['result'] );
+
+	$class = 'cs-card';
 	if ( $featured ) {
 		$class .= ' cs-card--featured';
 	}
+	if ( ! $side ) {
+		$class .= ' cs-card--solo';
+	}
 
-	$html  = '<article class="' . esc_attr( $class ) . '" id="' . esc_attr( $anchor ) . '"'
-		. ' data-cat="' . esc_attr( $cat ) . '" data-reveal>';
+	$html  = '<article class="' . esc_attr( $class ) . '" id="' . esc_attr( $anchor ) . '" data-cat="' . esc_attr( $cat ) . '" data-reveal>';
 	$html .= '<div class="cs-card__grid"><div class="cs-card__main">';
 
-	$html .= '<header class="cs-card__head">';
 	$html .= '<div class="cs-card__meta">';
 	$html .= '<span class="cs-card__num" aria-hidden="true">' . esc_html( str_pad( (string) $index, 2, '0', STR_PAD_LEFT ) ) . '</span>';
 	if ( $cat && isset( $cats[ $cat ] ) ) {
 		$html .= '<span class="cs-card__cat">' . esc_html( $cats[ $cat ] ) . '</span>';
 	}
-	/*
-	 * Only genuinely published, non-demo entries reach this point. An entry that
-	 * describes the service rather than a delivered job is labelled as such, so
-	 * the badge never claims a client we cannot name.
-	 */
-	if ( ! empty( $cs['service'] ) ) {
-		// Reuses the existing "engagement type, not a named result" badge.
-		$html .= '<span class="cs-badge cs-badge--capability">Service walkthrough</span>';
-	} elseif ( ! empty( $cs['verified'] ) ) {
-		$html .= '<span class="cs-badge cs-badge--verified">Client project</span>';
-	}
+	$html .= ranstech_case_study_badge( $cs ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside.
 	$html .= '</div>';
 
-	if ( $cs['title'] ) {
-		$html .= '<h2 class="cs-card__title">' . esc_html( $cs['title'] ) . '</h2>';
+	if ( '' !== $cs['title'] ) {
+		// The title link covers the whole card (see .cs-card__title a::after), so
+		// the card is one big target without turning the text into one.
+		$html .= '<h2 class="cs-card__title"><a href="' . esc_url( $url ) . '">' . esc_html( $cs['title'] ) . '</a></h2>';
 	}
 
 	$byline = array_filter( array( $cs['client'], $cs['sector'] ) );
@@ -575,32 +741,79 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 		$html .= '<p class="cs-card__client">' . esc_html( implode( ' · ', $byline ) ) . '</p>';
 	}
 
-	// A read time makes the card feel like a real write-up, not a marketing tile.
-	$read_text = wp_strip_all_tags( implode( ' ', (array) $cs['body'] ) . ' ' . $cs['before'] . ' ' . $cs['after'] );
-	$read_text = preg_replace( '/[\x{2018}\x{2019}]/u', "'", $read_text );
-	$words     = str_word_count( (string) $read_text, 0, "'" );
 	$facts = array();
-	if ( $words > 40 ) {
-		$facts[] = max( 1, (int) ceil( $words / 200 ) ) . ' min read';
+	if ( ! empty( $cs['read_time'] ) ) {
+		$facts[] = sprintf( _n( '%d min read', '%d min read', (int) $cs['read_time'], 'ranstech-digital' ), (int) $cs['read_time'] );
 	}
-	if ( $cs['timeline'] ) {
+	if ( '' !== $cs['timeline'] ) {
 		$facts[] = 'Delivered in ' . $cs['timeline'];
+	}
+	if ( '' !== $cs['date'] ) {
+		$facts[] = $cs['date'];
 	}
 	if ( $facts ) {
 		$html .= '<p class="cs-card__time">' . esc_html( implode( ' · ', $facts ) ) . '</p>';
 	}
-	$html .= '</header>';
 
-	if ( ! empty( $cs['hero'] ) ) {
+	if ( '' !== $cs['excerpt'] ) {
+		$html .= '<p class="cs-card__excerpt">' . esc_html( $cs['excerpt'] ) . '</p>';
+	}
+
+	if ( $cs['tools_list'] ) {
+		$html .= '<div class="cs-card__foot"><span class="cs-tools__label">Tools</span><span class="cs-tools__list">';
+		foreach ( $cs['tools_list'] as $tool ) {
+			$html .= '<span class="cs-chip">' . esc_html( $tool ) . '</span>';
+		}
+		$html .= '</span></div>';
+	}
+
+	if ( '' !== $url ) {
+		$html .= '<p class="cs-card__more-wrap"><a class="cs-card__more" href="' . esc_url( $url ) . '">'
+			. esc_html__( 'Read the case study', 'ranstech-digital' )
+			. ' <span aria-hidden="true">&rarr;</span></a></p>';
+	}
+
+	$html .= '</div>';
+
+	if ( $side ) {
+		$html .= '<aside class="cs-card__side">';
+		if ( '' !== $cs['hero'] ) {
+			$html .= '<figure class="cs-card__media"><img src="' . esc_url( $cs['hero'] ) . '" alt="" loading="lazy" width="1568" height="880"></figure>';
+		}
+		if ( '' !== $cs['result'] ) {
+			$html .= '<p class="cs-result"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
+		}
+		$html .= '</aside>';
+	}
+
+	$html .= '</div></article>';
+
+	return $html;
+}
+
+/**
+ * Render the article body of one case study, for its own page.
+ *
+ * @param array $cs Case study.
+ * @return string HTML.
+ */
+function ranstech_render_case_study_article( $cs ) {
+	$cs   = ranstech_case_study_defaults( $cs );
+	$html = '';
+
+	if ( '' !== $cs['hero'] ) {
 		$html .= '<figure class="cs-figure cs-figure--hero">'
-			. '<img src="' . esc_url( $cs['hero'] ) . '" alt="' . esc_attr( $cs['title'] ) . '" loading="lazy" width="1568" height="880">'
+			. '<img src="' . esc_url( $cs['hero'] ) . '" alt="' . esc_attr( $cs['title'] ) . '" width="1568" height="880">'
 			. '</figure>';
 	}
 
+	if ( '' !== $cs['result'] ) {
+		$html .= '<p class="cs-result cs-result--lead"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
+	}
+
 	if ( ! empty( $cs['blocks'] ) && is_array( $cs['blocks'] ) ) {
-		$html .= '<div class="cs-body">';
-		$html .= ranstech_render_case_study_blocks( $cs['blocks'] );
-		$html .= '</div>';
+		// The page title is the h1 here, so the write-up's headings are h2/h3.
+		$html .= '<div class="cs-body">' . ranstech_render_case_study_blocks( $cs['blocks'], 'h2' ) . '</div>';
 	} elseif ( ! empty( $cs['body'] ) && is_array( $cs['body'] ) ) {
 		// Fallback for entries saved before blocks existed.
 		$html .= '<div class="cs-body">';
@@ -617,11 +830,20 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 		$html .= ranstech_render_call_replay();
 	}
 
-	if ( ! empty( $cs['pricing'] ) ) {
+	if ( '' !== $cs['pricing'] ) {
 		$html .= ranstech_render_pricing_from_text( $cs['pricing'] );
 	}
 
-	$html .= '</div><aside class="cs-card__side">';
+	if ( '' !== $cs['before'] || '' !== $cs['after'] ) {
+		$html .= '<div class="cs-ba">';
+		if ( '' !== $cs['before'] ) {
+			$html .= '<div class="cs-ba__col cs-ba__before"><h3>Before</h3><p>' . esc_html( $cs['before'] ) . '</p></div>';
+		}
+		if ( '' !== $cs['after'] ) {
+			$html .= '<div class="cs-ba__col cs-ba__after"><h3>After</h3><p>' . esc_html( $cs['after'] ) . '</p></div>';
+		}
+		$html .= '</div>';
+	}
 
 	if ( ! empty( $cs['metrics'] ) && is_array( $cs['metrics'] ) ) {
 		$html .= '<ul class="cs-metrics">';
@@ -635,23 +857,6 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 		}
 		$html .= '</ul>';
 	}
-
-	if ( $cs['before'] || $cs['after'] ) {
-		$html .= '<div class="cs-ba">';
-		if ( $cs['before'] ) {
-			$html .= '<div class="cs-ba__col cs-ba__before"><h3>Before</h3><p>' . esc_html( $cs['before'] ) . '</p></div>';
-		}
-		if ( $cs['after'] ) {
-			$html .= '<div class="cs-ba__col cs-ba__after"><h3>After</h3><p>' . esc_html( $cs['after'] ) . '</p></div>';
-		}
-		$html .= '</div>';
-	}
-
-	if ( $cs['result'] ) {
-		$html .= '<p class="cs-result"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
-	}
-
-	$html .= '</aside></div>';
 
 	if ( ! empty( $cs['process'] ) && is_array( $cs['process'] ) ) {
 		$html .= '<div class="cs-process">';
@@ -667,16 +872,6 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 		}
 		$html .= '</ol></div>';
 	}
-
-	if ( $cs['tools'] ) {
-		$html .= '<footer class="cs-card__foot"><span class="cs-tools__label">Tools</span><span class="cs-tools__list">';
-		foreach ( array_filter( array_map( 'trim', explode( ',', $cs['tools'] ) ) ) as $tool ) {
-			$html .= '<span class="cs-chip">' . esc_html( $tool ) . '</span>';
-		}
-		$html .= '</span></footer>';
-	}
-
-	$html .= '</article>';
 
 	return $html;
 }

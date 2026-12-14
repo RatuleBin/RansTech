@@ -208,18 +208,25 @@
 .cs-card:hover::before { opacity: 1; }
 .cs-card--demo { border-style: dashed; }
 
+/*
+ * Copy left, evidence right: the card reads as a story with its picture and
+ * result beside it. Cards with neither become a single column (--solo).
+ */
 .cs-card__grid {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 30px;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	gap: 34px;
+	align-items: start;
 }
+.cs-card--solo .cs-card__grid { grid-template-columns: minmax(0, 1fr); }
 .cs-card__main { min-width: 0; }
-.cs-card__side { min-width: 0; }
+.cs-card__side { min-width: 0; display: grid; gap: 16px; align-content: start; }
 
-/* Featured card: copy left, evidence right. */
+/* Featured card: the first study gets more room. */
 .cs-card--featured { padding: 42px 44px 34px; }
-.cs-card--featured .cs-card__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 44px; align-items: start; }
+.cs-card--featured .cs-card__grid { gap: 44px; }
 .cs-card--featured .cs-card__title { font-size: clamp(25px, 3.2vw, 38px); }
+.cs-card--featured .cs-card__excerpt { font-size: 16.5px; }
 
 /* ---------- Provenance badge: every card says what it can back up ---------- */
 .cs-badge {
@@ -548,7 +555,15 @@
 	.cs-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
 	.cs-hero__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.cs-hero__stat { padding: 16px 18px; }
-	.cs-card--featured .cs-card__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+/* One column below the point where the side panel stops paying for itself. */
+@media (max-width: 900px) {
+	.cs-card__grid,
+	.cs-card--featured .cs-card__grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+	.cs-card__side { grid-template-columns: minmax(0, 1fr); }
+	/* The picture leads on a phone, where there is no second column to sit in. */
+	.cs-card__side { order: -1; }
 }
 
 @media (max-width: 680px) {
@@ -868,4 +883,305 @@
 @media (prefers-reduced-motion: reduce) {
 	.cs-call.is-playing .cs-call__pulse { animation: none; }
 	.cs-call__line, .cs-flow__step, .cs-call__play { transition: none; }
+}
+
+/* ==========================================================================
+   The list card as a teaser, and the single case study page.
+   A card carries the opening line and the result; /case-study/{slug}/ carries
+   the story. Nothing below overrides an earlier rule by accident: it only adds
+   the pieces the teaser and the single page introduced.
+   ========================================================================== */
+
+/* ---------- Card: picture, excerpt, "read" link ---------- */
+.cs-card__media {
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: var(--mist);
+}
+.cs-card__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	transition: transform .6s var(--ease);
+}
+.cs-card:hover .cs-card__media img { transform: scale(1.035); }
+.cs-card--solo .cs-card__media { display: none; }
+
+.cs-card__excerpt {
+	margin: 14px 0 0;
+	max-width: 62ch;
+	color: var(--text);
+	font-size: 15.5px;
+	line-height: 1.7;
+}
+
+/* The whole card is clickable through the title link. */
+.cs-card__title a {
+	color: inherit;
+	text-decoration: none;
+	background-image: linear-gradient(var(--coral), var(--coral));
+	background-repeat: no-repeat;
+	background-position: 0 100%;
+	background-size: 0 2px;
+	transition: background-size .3s var(--ease);
+}
+.cs-card__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: inherit;
+}
+.cs-card__title a:hover { background-size: 100% 2px; }
+.cs-card__title a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+
+.cs-card__more-wrap { margin: 18px 0 0; }
+.cs-card__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--coral-deep);
+	font-family: var(--f-body);
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+.cs-card__more span { transition: transform .25s var(--ease); }
+.cs-card:hover .cs-card__more span { transform: translateX(4px); }
+
+/* The result sits under the picture as the card's evidence. */
+.cs-card__side .cs-result { margin: 0; }
+
+/* ---------- Filter chips carry a count ---------- */
+.cs-filter__btn {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 7px;
+}
+.cs-filter__count {
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--mist);
+	color: var(--muted);
+	font-size: 11px;
+	font-weight: 800;
+	line-height: 1.6;
+}
+.cs-filter__btn.is-active .cs-filter__count { background: rgba(255, 255, 255, .18); color: #fff; }
+
+/* ==========================================================================
+   Single case study
+   ========================================================================== */
+.cs-single__hero {
+	position: relative;
+	overflow: hidden;
+	padding: 68px 0 60px;
+	color: #eaf5f8;
+	background:
+		radial-gradient(720px 380px at 10% -20%, rgba(116, 193, 217, .28), transparent 62%),
+		radial-gradient(620px 380px at 94% 0%, rgba(214, 107, 93, .22), transparent 60%),
+		linear-gradient(160deg, #062f43 0%, #052a3c 48%, #04222f 100%);
+}
+.cs-single__hero .container { position: relative; z-index: 1; }
+.cs-single__orb {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(60px);
+	opacity: .45;
+	pointer-events: none;
+}
+.cs-single__orb--one { width: 300px; height: 300px; top: -140px; left: -60px; background: rgba(116, 193, 217, .5); }
+.cs-single__orb--two { width: 360px; height: 360px; right: -150px; bottom: -240px; background: rgba(214, 107, 93, .4); }
+
+.cs-crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 9px;
+	margin: 0 0 26px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: rgba(234, 245, 248, .62);
+}
+.cs-crumbs a {
+	color: #fff;
+	text-decoration: none;
+	border-bottom: 1px solid rgba(255, 255, 255, .3);
+	transition: border-color .25s var(--ease);
+}
+.cs-crumbs a:hover { border-color: var(--coral-hi); }
+.cs-crumbs__sep { color: rgba(234, 245, 248, .38); }
+
+.cs-single__hero .eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 11px;
+	color: rgba(234, 245, 248, .74);
+}
+.cs-single__hero .eyebrow::before {
+	content: "";
+	display: block;
+	width: 28px;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--coral);
+}
+
+.cs-single__title {
+	margin: 16px 0 0;
+	max-width: 26ch;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(30px, 5vw, 56px);
+	line-height: 1.06;
+	letter-spacing: -.032em;
+	color: #fff;
+}
+
+.cs-single__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 20px 0 0;
+}
+.cs-single__client { color: rgba(234, 245, 248, .8); font-size: 14px; font-weight: 600; }
+
+.cs-single__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 34px;
+	margin: 28px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.cs-single__facts strong {
+	display: block;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(19px, 2.2vw, 24px);
+	line-height: 1.1;
+	color: #fff;
+}
+.cs-single__facts span {
+	display: block;
+	margin-top: 4px;
+	font-size: 11.5px;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	color: rgba(234, 245, 248, .55);
+}
+
+.cs-single__main { padding: 56px 0 84px; background: var(--paper); }
+.cs-single__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 56px;
+	align-items: start;
+}
+.cs-single__body { min-width: 0; }
+.cs-single__body .cs-figure--hero { margin-top: 0; }
+.cs-single__body > p:first-child { margin-top: 0; }
+
+.cs-single__side {
+	position: sticky;
+	top: 96px;
+	display: grid;
+	gap: 18px;
+	align-content: start;
+}
+
+.cs-single__panel {
+	padding: 20px 22px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: #fff;
+}
+.cs-single__panel-label {
+	margin: 0 0 12px;
+	font-family: var(--f-body);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+}
+.cs-single__list { display: grid; gap: 12px; margin: 0; }
+.cs-single__list dt {
+	font-size: 10.5px;
+	letter-spacing: .07em;
+	text-transform: uppercase;
+	color: var(--muted);
+	font-weight: 700;
+}
+.cs-single__list dd { margin: 3px 0 0; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+.cs-single__cta {
+	padding: 22px;
+	border-radius: var(--r-md);
+	color: #eaf5f8;
+	background: linear-gradient(160deg, #062f43, #04222f);
+}
+.cs-single__cta .cs-single__panel-label { color: var(--coral-hi); }
+.cs-single__cta-copy { margin: 0 0 18px; color: rgba(234, 245, 248, .82); font-size: 14.5px; line-height: 1.6; }
+.cs-single__cta .button { display: flex; justify-content: center; width: 100%; }
+.cs-single__back {
+	display: inline-block;
+	margin-top: 14px;
+	color: rgba(234, 245, 248, .78);
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: none;
+}
+.cs-single__back:hover { color: #fff; }
+
+/* The headline result, given the weight it deserves at the top of the page. */
+.cs-result--lead {
+	margin: 26px 0 0;
+	padding: 20px 22px;
+	font-size: clamp(17px, 2vw, 21px);
+	line-height: 1.45;
+}
+
+/* ---------- More case studies ---------- */
+.cs-related { padding: 4px 0 76px; background: var(--paper); }
+.cs-related__head { max-width: 720px; margin: 0 0 28px; }
+.cs-related__head h2 {
+	margin: 12px 0 0;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(24px, 3vw, 34px);
+	line-height: 1.16;
+	letter-spacing: -.02em;
+	color: var(--ink);
+}
+.cs-list--related { gap: 22px; max-width: none; }
+/* [rgp_case_studies] inside a page or post keeps the same cards, full width. */
+.cs-list--shortcode { max-width: none; margin: 32px 0; }
+.cs-list--related .cs-card { padding: 28px 30px 24px; }
+.cs-list--related .cs-card__title { font-size: clamp(19px, 2.2vw, 24px); }
+
+@media (max-width: 1000px) {
+	.cs-single__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+	.cs-single__side { position: static; }
+}
+
+@media (max-width: 680px) {
+	.cs-single__hero { padding: 52px 0 44px; }
+	.cs-single__facts { gap: 22px; }
+	.cs-single__main { padding: 36px 0 56px; }
+	.cs-single__title { max-width: none; }
+	.cs-related { padding-bottom: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cs-card__media img,
+	.cs-card__more span,
+	.cs-card__title a { transition: none; }
+	.cs-card:hover .cs-card__media img,
+	.cs-card:hover .cs-card__more span { transform: none; }
 }

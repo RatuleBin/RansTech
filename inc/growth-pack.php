@@ -412,18 +412,24 @@ add_shortcode( 'rgp_testimonials', function ( $atts ) {
 	return $o . '</div>';
 } );
 add_shortcode( 'rgp_case_studies', function ( $atts ) {
-	$args = array( 'post_type' => 'rgp_case_study', 'numberposts' => 6 );
-	if ( is_array( $atts ) && ! empty( $atts['real'] ) ) { $args['meta_query'] = array( array( 'key' => '_rgp_demo', 'compare' => 'NOT EXISTS' ) ); }
-	$q = get_posts( $args );
-	if ( ! $q ) { return ''; }
-	$o = '<div class="rgp-grid">';
-	foreach ( $q as $p ) {
-		$g = function ( $k ) use ( $p ) { return esc_html( get_post_meta( $p->ID, '_rgp_' . $k, true ) ); };
-		$o .= '<article class="rgp-card rgp-case"><small>' . $g( 'client' ) . '</small><h3>' . esc_html( $p->post_title ) . '</h3>';
-		$o .= '<div class="rgp-ba"><div><b>Before</b><p>' . $g( 'before' ) . '</p></div><div><b>After</b><p>' . $g( 'after' ) . '</p></div></div>';
-		$o .= '<p class="rgp-result">' . $g( 'result' ) . '</p>' . wp_kses_post( wpautop( $p->post_content ) );
-		if ( get_post_meta( $p->ID, '_rgp_tools', true ) ) { $o .= '<p class="rgp-tools">' . $g( 'tools' ) . '</p>'; }
-		$o .= '</article>';
+	/*
+	 * Same cards as /case-studies/, so a case study placed in a page, post or
+	 * widget looks like the ones on the case studies page and links to the same
+	 * /case-study/{slug}/ page. This used to be a second renderer with its own
+	 * markup, which drifted from the real one.
+	 */
+	$atts = shortcode_atts( array( 'limit' => 6, 'real' => '' ), (array) $atts, 'rgp_case_studies' );
+	if ( ! function_exists( 'ranstech_case_studies' ) ) { return ''; }
+	$studies = ranstech_case_studies( array( 'limit' => (int) $atts['limit'] ) );
+	if ( $atts['real'] ) {
+		$studies = array_values( array_filter( $studies, function ( $cs ) {
+			return '1' !== get_post_meta( $cs['id'], '_rgp_demo', true );
+		} ) );
+	}
+	if ( ! $studies ) { return ''; }
+	$o = '<div class="cs-list cs-list--shortcode">';
+	foreach ( $studies as $i => $cs ) {
+		$o .= ranstech_render_case_study( $cs, $i + 1, false );
 	}
 	return $o . '</div>';
 } );
@@ -512,6 +518,11 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 	if ( function_exists( 'ranstech_is_case_studies_view' ) && ranstech_is_case_studies_view() ) {
 		return __( 'Case Studies', 'ranstech-digital' ) . ' &ndash; ' . get_bloginfo( 'name' );
 	}
+	// Any other routed page (the YouTube SEO sub-service registers one).
+	$route = apply_filters( 'ranstech_seo_route_meta', array() );
+	if ( is_array( $route ) && ! empty( $route['title'] ) ) {
+		return $route['title'] . ' &ndash; ' . get_bloginfo( 'name' );
+	}
 	return $t;
 } );
 add_action( 'wp_head', function () {
@@ -539,10 +550,33 @@ add_action( 'wp_head', function () {
 		$title = __( 'Case studies', 'ranstech-digital' );
 		$desc  = __( 'Real problems, the systems we built, and the difference they made.', 'ranstech-digital' );
 	}
+
+	/*
+	 * Other theme routes describe themselves through this filter, so a new
+	 * sub-service page only has to register its own copy (see
+	 * inc/youtube-seo.php) instead of adding another branch here.
+	 */
+	$route = apply_filters( 'ranstech_seo_route_meta', array() );
+	if ( is_array( $route ) && ! empty( $route['url'] ) ) {
+		$url   = $route['url'];
+		$title = ! empty( $route['title'] ) ? $route['title'] : $title;
+		$desc  = ! empty( $route['desc'] ) ? $route['desc'] : $desc;
+	}
 	echo "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
-	echo '<meta property="og:type" content="website"><meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
-	if ( rgp_opt( 'og_image' ) ) { echo '<meta property="og:image" content="' . esc_url( rgp_opt( 'og_image' ) ) . '">'; }
-	echo '<meta name="twitter:card" content="' . ( rgp_opt( 'og_image' ) ? 'summary_large_image' : 'summary' ) . '">' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
+	/*
+	 * A case study is an article, and its own picture is the best preview image:
+	 * a share of /case-study/{slug}/ used to preview as a generic website with
+	 * no image at all.
+	 */
+	$og_type  = is_singular( array( 'post', 'rgp_case_study' ) ) ? 'article' : 'website';
+	$og_image = rgp_opt( 'og_image' );
+	if ( ! $og_image && is_singular( 'rgp_case_study' ) ) {
+		$og_image = (string) get_post_meta( get_queried_object_id(), '_rgp_hero', true );
+	}
+	echo '<meta property="og:type" content="' . esc_attr( $og_type ) . '">';
+	if ( $og_image ) { echo '<meta property="og:image" content="' . esc_url( $og_image ) . '">'; }
+	echo '<meta name="twitter:card" content="' . ( $og_image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
 }, 1 );
 
 

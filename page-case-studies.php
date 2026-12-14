@@ -48,6 +48,14 @@ if ( $page && $page->post_content ) {
 $cats_used = ranstech_case_study_cats_used( $studies );
 $count     = count( $studies );
 
+// Chips carry how much is behind them, so a filter is never a blind click.
+$cat_counts = array( 'all' => $count );
+foreach ( $studies as $cs ) {
+	if ( ! empty( $cs['category'] ) ) {
+		$cat_counts[ $cs['category'] ] = isset( $cat_counts[ $cs['category'] ] ) ? $cat_counts[ $cs['category'] ] + 1 : 1;
+	}
+}
+
 /*
  * The hero numbers come from the studies actually present, never from invented
  * figures: a reader checks whether the headline matches the detail below.
@@ -102,11 +110,19 @@ if ( $cats_n > 1 ) {
 			<?php else : ?>
 				<?php if ( count( $cats_used ) > 1 ) : ?>
 					<div class="cs-filter" role="group" aria-label="<?php esc_attr_e( 'Filter case studies', 'ranstech-digital' ); ?>">
-						<button type="button" class="cs-filter__btn is-active" data-cs-filter="all" aria-pressed="true"><?php esc_html_e( 'All work', 'ranstech-digital' ); ?></button>
+						<button type="button" class="cs-filter__btn is-active" data-cs-filter="all" aria-pressed="true">
+							<?php esc_html_e( 'All work', 'ranstech-digital' ); ?>
+							<span class="cs-filter__count"><?php echo esc_html( (string) $count ); ?></span>
+						</button>
 						<?php foreach ( $cats_used as $slug => $label ) : ?>
-							<button type="button" class="cs-filter__btn" data-cs-filter="<?php echo esc_attr( $slug ); ?>" aria-pressed="false"><?php echo esc_html( $label ); ?></button>
+							<button type="button" class="cs-filter__btn" data-cs-filter="<?php echo esc_attr( $slug ); ?>" aria-pressed="false">
+								<?php echo esc_html( $label ); ?>
+								<span class="cs-filter__count"><?php echo esc_html( (string) ( isset( $cat_counts[ $slug ] ) ? $cat_counts[ $slug ] : 0 ) ); ?></span>
+							</button>
 						<?php endforeach; ?>
 					</div>
+					<!-- The chips announce the result for screen readers; see case-studies.js. -->
+					<p class="screen-reader-text" data-cs-status aria-live="polite"></p>
 				<?php endif; ?>
 
 				<div class="cs-list" data-cs-list>
