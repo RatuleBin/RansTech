@@ -423,3 +423,4 @@ require_once get_template_directory() . '/inc/case-studies.php';
 require_once get_template_directory() . '/inc/case-plumbing.php';
 require_once get_template_directory() . '/inc/case-study-route.php';
 require_once get_template_directory() . '/inc/tools.php';
+require_once get_template_directory() . '/inc/youtube-seo.php';

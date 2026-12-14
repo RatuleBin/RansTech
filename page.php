@@ -18,6 +18,12 @@ if ( is_page( 'tools' ) || is_page_template( 'page-tools.php' ) ) {
 	return;
 }
 
+// A page called "YouTube SEO" gets the sub-service layout, likewise by slug.
+if ( is_page( 'youtube-seo' ) || is_page_template( 'page-youtube-seo.php' ) ) {
+	include get_template_directory() . '/page-youtube-seo.php';
+	return;
+}
+
 get_header();
 
 $slug  = get_post_field( 'post_name', get_queried_object_id() );
@@ -25,6 +31,7 @@ $intro = array(
 	'about'           => array( 'ABOUT US', 'The people behind your websites and automations.' ),
 	'case-studies'    => array( 'CASE STUDIES', 'Real problems, the systems we built, and the difference they made.' ),
 	'web-development' => array( 'WHITE LABEL PARTNER', 'Build a remote white label team. You handle the clients, we handle the code.' ),
+	'youtube-seo'     => array( 'YOUTUBE SEO', 'Get found on YouTube, keep the click, and give the channel a chance to monetize.' ),
 	'privacy-policy'  => array( 'LEGAL', 'How we collect, use and protect your information.' ),
 );
 $eyebrow  = isset( $intro[ $slug ] ) ? $intro[ $slug ][0] : 'RANSTECH DIGITAL';

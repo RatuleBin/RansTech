@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.10.1 (see `style.css`)
+- **Version:** 1.12.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -37,16 +37,20 @@ top level (not nested in an extra directory).
 ├── header.php  footer.php    Global header and footer
 ├── index.php  page.php       Blog/archive fallback and inner pages
 ├── single.php  404.php       Single post and 404 templates
+├── single-rgp_case_study.php One case study at /case-study/{slug}/
 ├── page-case-studies.php     The /case-studies/ page (rendered by the theme)
 ├── page-tools.php            The /tools/ page (rendered by the theme)
+├── page-youtube-seo.php      The /youtube-seo/ sub-service page
 ├── inc/
 │   ├── growth-pack.php       Forms, leads, testimonials, case studies, pricing,
 │   │                         stats, shortcodes, settings page, SEO/meta, demo content
 │   ├── extras.php            Organization + FAQPage structured data, click analytics
-│   ├── case-studies.php      Case study data + card renderer (real posts only)
-│   ├── case-study-route.php  Makes /case-studies/ work without creating a page
+│   ├── case-studies.php      Case study data, card teaser + single-page renderer
+│   ├── case-study-route.php  /case-studies/ list and /case-study/{slug}/ pages
 │   ├── tools.php             The Tools library: post type, GitHub resolution,
 │   │                         /tools/ route, /tools/download/<id>/ endpoint
+│   └── youtube-seo.php       /youtube-seo/ route, page copy data, portfolio
+│                             URL, Service + FAQ structured data
 
 ├── template-parts/
 │   ├── contact-form.php      Contact form used on the front page and shortcode
@@ -70,6 +74,7 @@ Stylesheets are deliberately layered and override each other in this order
 5. `assets/css/case-studies.css` — case study page and cards
    `assets/js/case-studies.js` — category filter chips, loaded on that page only
 6. `assets/css/tools.css` — the Tools page and download cards, loaded there only
+7. `assets/css/youtube-seo.css` — the YouTube SEO sub-service page, loaded there only
 
 Change a rule in the **latest** layer that touches it, or later layers will
 override you.
@@ -102,7 +107,7 @@ required.
 | `[rgp_contact_form]` | Contact form (submits without JavaScript too) |
 | `[rgp_lead_magnet]` | Lead magnet opt-in |
 | `[rgp_testimonials]` | Testimonials grid |
-| `[rgp_case_studies]` | Case studies grid |
+| `[rgp_case_studies]` | The same case study cards as `/case-studies/` |
 | `[rgp_stats]` | Animated stat counters |
 | `[rgp_voice_demo]` | AI voice demo player |
 | `[rgp_savings_calculator]` | Automation savings calculator |
@@ -112,12 +117,21 @@ required.
 
 - **Leads** (`rgp_lead`) — form submissions, admin-only
 - **Testimonials** (`rgp_testimonial`) — supports a featured image for the reviewer photo
-- **Case Studies** (`rgp_case_study`) — shown on the `/case-studies/` page (also `/case-study/`)
+- **Case Studies** (`rgp_case_study`) — listed on `/case-studies/`, each with its own page at `/case-study/{slug}/`
 
 ### Case studies page
 
 `/case-studies/` (and `/case-study/`) is served by the theme (`page-case-studies.php`),
 so it works as soon as the theme is active — there is no page to create.
+
+Each published case study also gets a page of its own at `/case-study/{slug}/`
+(`/case-studies/{slug}/` resolves to the same entry), rendered by
+`single-rgp_case_study.php`: the full write-up, the call replay, the price table,
+what was used and a link back to the list. The list itself shows a card per study —
+category, title, client, read time, the opening paragraph and the result — so it
+stays scannable however many studies you publish. Both spellings are served by
+`inc/case-study-route.php`, which needs nothing from you beyond the permalink
+structure (any structure other than "Plain" works).
 
 **There is no built-in demo set.** The page shows only real, published Case Studies
 from wp-admin. Until at least one exists it shows an empty state explaining that case
@@ -173,6 +187,38 @@ Client photos are optional. Drop a square image in `assets/images/clients/` name
 after the reviewer (`daniel-brooks.jpg`), or set a featured image in wp-admin. With
 neither, a coloured initials avatar is shown. See
 `assets/images/clients/README.txt`.
+
+## YouTube SEO (`/youtube-seo/`)
+
+A sub-service page in the same family as the White Label Web Development page:
+one service, its own URL, its own title and description, and its own proof.
+
+- **Served by the theme**, so `/youtube-seo/` works as soon as the theme is
+  active — there is no page to create. The layout lives in
+  `page-youtube-seo.php`, the route and the page's data in `inc/youtube-seo.php`.
+- **Editable copy:** publish a page with the slug `youtube-seo` and its title
+  becomes the `<h1>` while its first paragraph becomes the lede. Assigning the
+  *YouTube SEO* template does the same thing. Once that page exists, its own
+  title, description and permalink are used for SEO — the routed defaults step
+  aside.
+- **The portfolio** is a PDF in Google Drive, linked and embeddable from the
+  page. Change it with the `ranstech_youtube_seo_portfolio_url` filter (the
+  embed is derived from the same ID), or point it at a file on this server:
+
+  ```php
+  add_filter( 'ranstech_youtube_seo_portfolio_url', function () {
+      return 'https://example.com/wp-content/uploads/youtube-portfolio.pdf';
+  } );
+  ```
+
+- **Structured data:** `Service`, `FAQPage` and `BreadcrumbList` are printed only
+  on this page, from `ranstech_youtube_seo_faqs()`. The FAQ questions on the page
+  and the schema come from the same array, so they cannot drift apart.
+- **Claims:** the page states what the portfolio shows (SEO score up to 90+,
+  subscriber growth before/after, monetization, ads, promotion) and promises no
+  ranking, view count or subscriber number.
+- **Links in:** the footer *Company* column, and the contact form offers
+  "YouTube SEO" as an enquiry type.
 
 ## Header, logo and links
 

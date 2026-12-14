@@ -99,13 +99,17 @@ function ranstech_is_case_studies_view() {
 	return is_page( ranstech_case_study_slugs() );
 }
 
-/* Register the rewrite rule so the route survives a permalink refresh. */
+/* Register the rewrite rules so the routes survive a permalink refresh. */
 add_action( 'init', function () {
+	// One case study: /case-study/{slug}/ (either spelling of the first segment).
+	add_rewrite_rule( '^case-stud(y|ies)/([^/]+)/?$', 'index.php?ranstech_case_study=$matches[2]', 'top' );
+	// The list: /case-studies/ .
 	add_rewrite_rule( '^case-stud(y|ies)/?$', 'index.php?ranstech_case_studies=1', 'top' );
 } );
 
 add_filter( 'query_vars', function ( $vars ) {
 	$vars[] = 'ranstech_case_studies';
+	$vars[] = 'ranstech_case_study';
 	return $vars;
 } );
 
@@ -131,6 +135,86 @@ add_filter( 'request', function ( $query_vars ) {
 	}
 	return array( 'page_id' => (int) $page->ID );
 } );
+
+/**
+ * The case study slug in a /case-study/{slug}/ request, whatever produced it.
+ *
+ * The rewrite rule above gives the query var once permalinks have been
+ * refreshed. Reading the path as well means a fresh theme update works before
+ * anyone visits Settings -> Permalinks, exactly like the archive route.
+ *
+ * @return string Slug, or '' when the request is not for one case study.
+ */
+function ranstech_case_study_single_slug() {
+	$path = ranstech_current_path_slug();
+	if ( ! preg_match( '#^case-stud(?:y|ies)/([^/]+)$#', $path, $m ) ) {
+		return '';
+	}
+	return sanitize_title( rawurldecode( $m[1] ) );
+}
+
+/**
+ * Serve /case-study/{slug}/ as a normal single post.
+ *
+ * The case study post type is not publicly queryable on its own (its permalinks
+ * would be /rgp_case_study/{slug}/ and it would leak into menus, search and
+ * feeds), so the request is re-pointed at a single entry here. Everything after
+ * this point — is_singular(), the document title, the canonical URL, body
+ * classes, the SEO description and single-rgp_case_study.php — then behaves the
+ * way WordPress expects.
+ *
+ * An unknown or unpublished slug produces a query with no results, which is a
+ * 404. That is the point: /case-studies/ must never quietly serve an empty
+ * single page.
+ */
+add_filter( 'request', function ( $query_vars ) {
+	$slug = '';
+	if ( isset( $query_vars['ranstech_case_study'] ) && is_string( $query_vars['ranstech_case_study'] ) && '' !== $query_vars['ranstech_case_study'] ) {
+		$slug = sanitize_title( $query_vars['ranstech_case_study'] );
+	} else {
+		$slug = ranstech_case_study_single_slug();
+	}
+	if ( '' === $slug ) {
+		return $query_vars;
+	}
+
+	// Keep the vars WordPress uses to preview and feed a single post.
+	$keep = array();
+	foreach ( array( 'preview', 'preview_id', 'preview_nonce', 'feed' ) as $key ) {
+		if ( isset( $query_vars[ $key ] ) ) {
+			$keep[ $key ] = $query_vars[ $key ];
+		}
+	}
+
+	return array_merge(
+		$keep,
+		array(
+			'post_type' => 'rgp_case_study',
+			'name'      => $slug,
+		)
+	);
+}, 9 );
+
+/**
+ * Is the current request one case study?
+ *
+ * @return bool
+ */
+function ranstech_is_case_study_single() {
+	return is_singular( 'rgp_case_study' );
+}
+
+/*
+ * get_permalink() for a case study has to return the URL the theme serves, or
+ * the canonical tag, og:url and every share link would point at
+ * /rgp_case_study/{slug}/ (a 404).
+ */
+add_filter( 'post_type_link', function ( $url, $post = null ) {
+	if ( $post instanceof WP_Post && 'rgp_case_study' === $post->post_type && '' !== (string) $post->post_name ) {
+		return ranstech_case_study_url( $post->post_name );
+	}
+	return $url;
+}, 10, 2 );
 
 /**
  * Render the case studies template for the routed URL.

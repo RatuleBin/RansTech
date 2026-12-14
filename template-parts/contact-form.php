@@ -18,6 +18,7 @@ $options  = array(
 	'AI Agents',
 	'CRM Automation',
 	'White Label Web Development',
+	'YouTube SEO',
 	'Something else',
 );
 
