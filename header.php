@@ -15,9 +15,9 @@
 <div class="site-shell">
 	<header class="header">
 		<a href="<?php echo esc_url( home_url( '/#top' ) ); ?>" aria-label="<?php esc_attr_e( 'RansTech Digital home', 'ranstech-digital' ); ?>">
-			<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital">
+			<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital" width="212" height="52">
 		</a>
-		<nav aria-label="<?php esc_attr_e( 'Main navigation', 'ranstech-digital' ); ?>">
+		<nav id="site-nav" aria-label="<?php esc_attr_e( 'Main navigation', 'ranstech-digital' ); ?>">
 			<?php
 			/*
 			 * The case studies page can live at either slug (and may be a real page
@@ -37,5 +37,5 @@
 			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
 		</nav>
 		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
-		<button class="menu-toggle" type="button" aria-label="<?php esc_attr_e( 'Toggle menu', 'ranstech-digital' ); ?>" aria-expanded="false"><span></span><span></span><span></span></button>
+		<button class="menu-toggle" type="button" aria-label="<?php esc_attr_e( 'Toggle menu', 'ranstech-digital' ); ?>" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
 	</header>

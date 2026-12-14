@@ -111,7 +111,7 @@ $ys_engagements = array(
 	),
 );
 ?>
-<main id="top" class="ys-page">
+<main id="top" class="ys-page" tabindex="-1">
 	<section class="ys-hero">
 		<div class="ys-hero__orb ys-hero__orb--one" aria-hidden="true"></div>
 		<div class="ys-hero__orb ys-hero__orb--two" aria-hidden="true"></div>

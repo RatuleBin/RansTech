@@ -323,7 +323,7 @@ footer.site-footer::before {
 }
 .footer-social a:hover { background: #d66b5d; border-color: #d66b5d; transform: translateY(-3px); }
 .footer-social svg { width: 18px; height: 18px; fill: #fff; }
-.footer-col h4 { margin-bottom: 18px; font-family:var(--f-body);font-weight:700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #74c1d9; }
+.footer-col h4, .footer-col .footer-col__title { margin-bottom: 18px; font-family:var(--f-body);font-weight:700; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #74c1d9; }
 .footer-col > a:not(.button):not(.footer-mail) {
 	display: block; padding: 6px 0;
 	color: #cfe0e6; font-size: 15px; text-decoration: none;

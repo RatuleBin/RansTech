@@ -35,7 +35,7 @@ while ( have_posts() ) :
 		$facts[] = array( (string) count( $cs['tools_list'] ), count( $cs['tools_list'] ) > 1 ? 'tools' : 'tool' );
 	}
 	?>
-	<main id="top" class="cs-page cs-single">
+	<main id="top" class="cs-page cs-single" tabindex="-1">
 		<article <?php post_class( 'cs-single__article' ); ?>>
 			<header class="cs-single__hero">
 				<div class="cs-single__orb cs-single__orb--one" aria-hidden="true"></div>

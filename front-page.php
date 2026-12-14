@@ -104,7 +104,7 @@ $initials = function ( $name ) {
 get_header();
 ?>
 
-	<main id="top">
+	<main id="top" tabindex="-1">
 		<section class="hero">
 			<div class="orb orb-one"></div>
 			<div class="orb orb-two"></div>

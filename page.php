@@ -37,7 +37,7 @@ $intro = array(
 $eyebrow  = isset( $intro[ $slug ] ) ? $intro[ $slug ][0] : 'RANSTECH DIGITAL';
 $subtitle = isset( $intro[ $slug ] ) ? $intro[ $slug ][1] : '';
 ?>
-<main id="top">
+<main id="top" tabindex="-1">
 	<?php while ( have_posts() ) : the_post(); ?>
 		<section class="page-hero">
 			<div class="orb orb-one"></div>
