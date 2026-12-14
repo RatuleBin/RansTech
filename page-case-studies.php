@@ -69,7 +69,7 @@ if ( $cats_n > 1 ) {
 	$hero_facts[] = array( (string) $cats_n, 'service areas' );
 }
 ?>
-<main id="top" class="cs-page">
+<main id="top" class="cs-page" tabindex="-1">
 	<section class="cs-hero">
 		<div class="cs-hero__orb cs-hero__orb--one" aria-hidden="true"></div>
 		<div class="cs-hero__orb cs-hero__orb--two" aria-hidden="true"></div>

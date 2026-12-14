@@ -2,18 +2,48 @@
 	'use strict';
 
 	/* ---------- Mobile menu ---------- */
+	/*
+	 * The panel was only closable by tapping a link inside it: Escape did
+	 * nothing, tapping the page behind it did nothing, and focus stayed wherever
+	 * it was. It now closes on Escape (returning focus to the button), on a tap
+	 * outside the header, and on any link inside it.
+	 */
 	var header = document.querySelector('.header');
 	var toggle = document.querySelector('.menu-toggle');
 	if (header && toggle) {
-		toggle.addEventListener('click', function () {
-			var open = header.classList.toggle('menu-open');
+		var setMenu = function (open, returnFocus) {
+			header.classList.toggle('menu-open', open);
 			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (!open && returnFocus) {
+				toggle.focus();
+			}
+		};
+		var isOpen = function () {
+			return header.classList.contains('menu-open');
+		};
+
+		toggle.addEventListener('click', function () {
+			setMenu(!isOpen(), false);
 		});
+
 		header.querySelectorAll('nav a').forEach(function (a) {
 			a.addEventListener('click', function () {
-				header.classList.remove('menu-open');
-				toggle.setAttribute('aria-expanded', 'false');
+				setMenu(false, false);
 			});
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (('Escape' === e.key || 'Esc' === e.key) && isOpen()) {
+				setMenu(false, true);
+			}
+		});
+
+		/* The panel lives inside .header, so this one check covers the toggle
+		   too and cannot fight the click handler above. */
+		document.addEventListener('click', function (e) {
+			if (isOpen() && !header.contains(e.target)) {
+				setMenu(false, false);
+			}
 		});
 	}
 

@@ -31,7 +31,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 				</div>
 
 				<nav class="footer-col" aria-label="<?php esc_attr_e( 'Company', 'ranstech-digital' ); ?>">
-					<h4>Company</h4>
+					<p class="footer-col__title">Company</p>
 					<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">About</a>
 					<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>">Case Studies</a>
 					<a href="<?php echo esc_url( ranstech_whitelabel_url() ); ?>">White Label Web Development</a>
@@ -40,7 +40,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 				</nav>
 
 				<nav class="footer-col" aria-label="<?php esc_attr_e( 'Solutions', 'ranstech-digital' ); ?>">
-					<h4>Solutions</h4>
+					<p class="footer-col__title">Solutions</p>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">n8n Automation</a>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">AI Agents</a>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">CRM Automation</a>
@@ -48,7 +48,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 				</nav>
 
 				<div class="footer-col footer-contact">
-					<h4>Let’s talk</h4>
+					<p class="footer-col__title">Let’s talk</p>
 					<p>Ready to connect the pieces? Book a call and we&rsquo;ll map the right automation for your business.</p>
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 					<a class="footer-mail" href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo esc_html( $email ); ?></a>

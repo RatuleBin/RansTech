@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.12.0 (see `style.css`)
+- **Version:** 1.13.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -35,8 +35,9 @@ top level (not nested in an extra directory).
 ├── functions.php             Theme setup, asset loading, Customizer, helpers
 ├── front-page.php            The one-page marketing site
 ├── header.php  footer.php    Global header and footer
-├── index.php  page.php       Blog/archive fallback and inner pages
+├── index.php  page.php       Blog/archive/search fallback and inner pages
 ├── single.php  404.php       Single post and 404 templates
+├── searchform.php            The search form (header band, empty states)
 ├── single-rgp_case_study.php One case study at /case-study/{slug}/
 ├── page-case-studies.php     The /case-studies/ page (rendered by the theme)
 ├── page-tools.php            The /tools/ page (rendered by the theme)
@@ -49,8 +50,10 @@ top level (not nested in an extra directory).
 │   ├── case-study-route.php  /case-studies/ list and /case-study/{slug}/ pages
 │   ├── tools.php             The Tools library: post type, GitHub resolution,
 │   │                         /tools/ route, /tools/download/<id>/ endpoint
-│   └── youtube-seo.php       /youtube-seo/ route, page copy data, portfolio
-│                             URL, Service + FAQ structured data
+│   ├── youtube-seo.php       /youtube-seo/ route, page copy data, portfolio
+│   │                         URL, Service + FAQ structured data
+│   └── sitemap.php           /wp-sitemap-routes-1.xml: the URLs the theme
+│                             serves itself (they are not WordPress pages)
 
 ├── template-parts/
 │   ├── contact-form.php      Contact form used on the front page and shortcode
@@ -219,6 +222,32 @@ one service, its own URL, its own title and description, and its own proof.
   ranking, view count or subscriber number.
 - **Links in:** the footer *Company* column, and the contact form offers
   "YouTube SEO" as an enquiry type.
+
+## Search, archives and the single post
+
+`index.php` answers the blog index, category/tag/date archives and search
+results; `single.php` and `404.php` cover the rest. All three share:
+
+- the page-header band (`.rt-page-head`) with an eyebrow, an `<h1>` and a lede,
+  built from the query by `ranstech_archive_header()` — a search page used to
+  have no heading at all;
+- the search form in `searchform.php` (visible label for screen readers, text
+  on the button so it works with no CSS);
+- a result count, `the_posts_pagination()` and an empty state that offers the
+  search box and the four pages people usually want next;
+- the editorial styles at the end of `assets/css/design.css`.
+
+Reading time on cards and on the post itself comes from
+`ranstech_reading_time()`.
+
+## Sitemap
+
+WordPress's own sitemaps only list posts, pages and taxonomies, so `/tools/`,
+`/case-studies/` and `/youtube-seo/` — served by rewrite rules — and the private
+case study post type were invisible to search engines. `inc/sitemap.php`
+registers one extra provider, `/wp-sitemap-routes-1.xml`, listing exactly the
+URLs `ranstech_theme_route_urls()` returns. It is linked from the sitemap index
+automatically.
 
 ## Header, logo and links
 

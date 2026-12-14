@@ -192,6 +192,8 @@
     /* ---------- Savings calculator ---------- */
     $$('.rgp-calc').forEach(function (c) {
       var out = $('[data-calc-out]', c);
+      /* A card without the output element used to throw on every keystroke. */
+      if (!out) { return; }
       function calc() {
         var v = function (k) { return parseFloat($('[data-calc="' + k + '"]', c).value) || 0; };
         var total = v('calls') * 4.33 * v('value') * (v('rate') / 100);
@@ -260,7 +262,11 @@
     /* ---------- Back to top ---------- */
     var top = $('.rgp-top');
     if (top) {
-      window.addEventListener('scroll', function () { top.hidden = window.scrollY < 600; }, { passive: true });
+      /* Set the state on load too: a reload that restores the scroll position
+         left the button visible (or hidden) until the next scroll event. */
+      var syncTop = function () { top.hidden = window.scrollY < 600; };
+      syncTop();
+      window.addEventListener('scroll', syncTop, { passive: true });
       top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     }
 

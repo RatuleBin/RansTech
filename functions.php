@@ -12,6 +12,9 @@ function ranstech_setup() {
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'automatic-feed-links' );
+	// Strings are written with the 'ranstech-digital' domain; without this the
+	// translations in languages/ would never load.
+	load_theme_textdomain( 'ranstech-digital', get_template_directory() . '/languages' );
 }
 
 /**
@@ -213,6 +216,97 @@ function ranstech_page_intro( $content ) {
 	$lede = $paras ? trim( wp_strip_all_tags( array_shift( $paras ) ) ) : '';
 
 	return array( $lede, implode( "\n\n", $paras ) );
+}
+
+/**
+ * Eyebrow, title and description for the blog index, archives and search.
+ *
+ * The fallback templates used to start at <h2>, so a search result page, a
+ * category archive and the blog index had no <h1> at all and no heading that
+ * said what the reader was looking at. This gives them one, from the query.
+ *
+ * @return array array( string $eyebrow, string $title, string $description ).
+ */
+function ranstech_archive_header() {
+	if ( is_search() ) {
+		$query = get_search_query( false );
+		return array(
+			__( 'Search', 'ranstech-digital' ),
+			$query
+				/* translators: %s: what the visitor searched for. */
+				? sprintf( __( 'Results for “%s”', 'ranstech-digital' ), $query )
+				: __( 'Search the site', 'ranstech-digital' ),
+			__( 'Articles, notes and walkthroughs from the work we do.', 'ranstech-digital' ),
+		);
+	}
+	if ( is_category() || is_tag() || is_tax() ) {
+		return array(
+			is_tag() ? __( 'Tag', 'ranstech-digital' ) : __( 'Topic', 'ranstech-digital' ),
+			single_term_title( '', false ),
+			trim( wp_strip_all_tags( term_description() ) ),
+		);
+	}
+	if ( is_author() ) {
+		/*
+		 * get_the_author() reads the global $authordata, which is only set once
+		 * the loop starts; on an author archive the queried object already has
+		 * what is needed.
+		 */
+		$rt_author = get_queried_object();
+		return array(
+			__( 'Author', 'ranstech-digital' ),
+			$rt_author instanceof WP_User ? $rt_author->display_name : __( 'Author', 'ranstech-digital' ),
+			$rt_author instanceof WP_User ? trim( (string) $rt_author->description ) : '',
+		);
+	}
+	if ( is_date() ) {
+		/*
+		 * get_the_archive_title() returns "Year: 2026" / "Month: December 2026".
+		 * Built from the query instead, so the heading is just the date and does
+		 * not repeat a label that is already in the eyebrow.
+		 */
+		$rt_title = wp_strip_all_tags( get_the_archive_title() );
+		if ( is_year() ) {
+			$rt_title = (string) get_query_var( 'year' );
+		} elseif ( is_month() ) {
+			$rt_title = date_i18n( 'F Y', mktime( 0, 0, 0, (int) get_query_var( 'monthnum' ), 1, (int) get_query_var( 'year' ) ) );
+		} elseif ( is_day() ) {
+			$rt_title = date_i18n( 'j F Y', mktime( 0, 0, 0, (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ), (int) get_query_var( 'year' ) ) );
+		}
+		return array(
+			__( 'Archive', 'ranstech-digital' ),
+			$rt_title,
+			'',
+		);
+	}
+	if ( is_post_type_archive() ) {
+		return array(
+			__( 'Archive', 'ranstech-digital' ),
+			wp_strip_all_tags( post_type_archive_title( '', false ) ),
+			'',
+		);
+	}
+	return array(
+		__( 'Journal', 'ranstech-digital' ),
+		__( 'Notes from the work', 'ranstech-digital' ),
+		__( 'What we built, what broke, and what we would do differently next time.', 'ranstech-digital' ),
+	);
+}
+
+/**
+ * Estimated reading time for a post, in whole minutes.
+ *
+ * @param int|WP_Post|null $post Post to measure. Defaults to the current one.
+ * @return int Minutes, minimum 1.
+ */
+function ranstech_reading_time( $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return 1;
+	}
+	$text  = wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) );
+	$words = str_word_count( $text );
+	return max( 1, (int) ceil( $words / 200 ) );
 }
 
 /* Booking link: Calendly by default, editable in the Customizer. */
@@ -424,3 +518,4 @@ require_once get_template_directory() . '/inc/case-plumbing.php';
 require_once get_template_directory() . '/inc/case-study-route.php';
 require_once get_template_directory() . '/inc/tools.php';
 require_once get_template_directory() . '/inc/youtube-seo.php';
+require_once get_template_directory() . '/inc/sitemap.php';

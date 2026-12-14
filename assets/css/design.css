@@ -101,6 +101,22 @@ a { transition: color .2s ease; }
 }
 
 /* ---------- Header ---------- */
+/*
+ * Sticky header, for real.
+ *
+ * custom.css already sets position: sticky with the admin-bar offsets, and this
+ * file shrinks the bar from 80px to 68px on scroll. None of that had any effect
+ * because main.css gives `.site-shell` overflow: hidden, which turns the wrapper
+ * into a scroll container and disables sticky inside it — so the header scrolled
+ * away, `is-scrolled` (and its shadow, and the active-section highlighting) only
+ * ever ran in the first 12px of the page, and the case study filter bar pinned
+ * itself 76px below nothing.
+ *
+ * overflow: clip keeps the clipping (the hero orbs still cannot create a
+ * sideways scrollbar) without creating a scroll container. It has to replace
+ * both axes: one remaining hidden axis is enough to break sticky again.
+ */
+.site-shell { overflow: clip; }
 .header {
 	height: 80px;
 	background: rgba(248, 252, 252, .78);
@@ -529,7 +545,8 @@ a { transition: color .2s ease; }
 /* ---------- Footer ---------- */
 footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100%); }
 .footer-tagline { font-family: var(--f-display); font-weight: 600; }
-.footer-col h4 { font-family: var(--f-body); font-weight: 800; letter-spacing: .14em; color: var(--sky); }
+.footer-col h4, .footer-col .footer-col__title { font-family: var(--f-body); font-weight: 800; letter-spacing: .14em; color: var(--sky); }
+.footer-col .footer-col__title { margin: 0 0 14px; font-size: 12px; text-transform: uppercase; }
 .footer-social a { border-radius: 14px; }
 
 /* ---------- Inner pages ---------- */
@@ -642,3 +659,340 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 /* Client photos (falls back to initials when none) */
 .t-avatar--photo { padding: 0; overflow: hidden; background: var(--ink-2); }
 .t-avatar--photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* ==========================================================================
+   Editorial pages: blog index, archives, search results, single post, 404.
+   These are the fallback templates (index.php, single.php, 404.php). They used
+   to inherit no padding and no heading, so they now get the same band-and-card
+   language as the rest of the site.
+   ========================================================================== */
+
+.rt-main { padding: clamp(40px, 5vw, 64px) 0 clamp(64px, 8vw, 108px); }
+/* The index/archive layout opens with its own band, so no strip of page above it. */
+.rt-main--index { padding-top: 0; }
+.rt-main__body { margin-top: clamp(32px, 4vw, 52px); }
+
+/* ---------- Page header band ---------- */
+.rt-page-head {
+	position: relative;
+	overflow: hidden;
+	padding: clamp(44px, 6vw, 76px) 0 clamp(32px, 4vw, 48px);
+	background:
+		radial-gradient(640px 320px at 8% -20%, rgba(116, 193, 217, .28), transparent 62%),
+		radial-gradient(520px 300px at 92% 0%, rgba(214, 107, 93, .16), transparent 60%),
+		linear-gradient(180deg, #e6f2f7 0%, var(--paper) 100%);
+	border-bottom: 1px solid var(--line);
+}
+.rt-page-head .container { position: relative; z-index: 1; }
+.rt-page-head .eyebrow { color: var(--coral-deep); }
+.rt-page-head__title {
+	margin: 14px 0 0;
+	max-width: 24ch;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(30px, 4.6vw, 52px);
+	line-height: 1.08;
+	letter-spacing: -.03em;
+	color: var(--ink);
+}
+.rt-page-head__lede {
+	margin: 16px 0 0;
+	max-width: 62ch;
+	font-size: clamp(16px, 1.5vw, 18px);
+	line-height: 1.68;
+	color: var(--muted);
+}
+.rt-page-head__tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 28px;
+	margin-top: 26px;
+}
+.rt-page-head__count {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* ---------- Search form ---------- */
+.rt-search { flex: 1 1 380px; max-width: 520px; }
+.rt-search__label {
+	position: absolute;
+	width: 1px; height: 1px;
+	margin: -1px; padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+.rt-search__row {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+	padding: 6px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: var(--shadow-sm);
+	transition: border-color .25s ease, box-shadow .25s ease;
+}
+.rt-search__row:focus-within { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(214, 107, 93, .14); }
+.rt-search__input {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 8px 16px;
+	border: 0;
+	background: transparent;
+	color: var(--ink);
+	font-size: 15px;
+}
+.rt-search__input::placeholder { color: #8a95a8; }
+.rt-search__input:focus { outline: none; }
+.rt-search__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	background: var(--coral);
+	color: #151b22;
+	font-family: var(--f-body);
+	font-weight: 800;
+	font-size: 14px;
+	transition: background .25s ease, transform .25s var(--ease);
+}
+.rt-search__btn:hover { background: var(--coral-hi); transform: translateX(2px); }
+
+/* ---------- Article cards ---------- */
+.rt-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 22px;
+}
+.rt-card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	background: #fff;
+	box-shadow: var(--shadow-sm);
+	transition: transform .4s var(--ease), box-shadow .4s ease;
+}
+.rt-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+.rt-card__media { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--mist); }
+.rt-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.rt-card:hover .rt-card__media img { transform: scale(1.04); }
+.rt-card__body { display: flex; flex-direction: column; gap: 10px; padding: 24px 24px 26px; }
+.rt-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.rt-card__title {
+	margin: 0;
+	font-family: var(--f-display);
+	font-weight: 600;
+	font-size: clamp(20px, 2vw, 24px);
+	line-height: 1.25;
+	letter-spacing: -.015em;
+}
+.rt-card__title a { color: var(--ink); text-decoration: none; }
+.rt-card__title a:hover { color: var(--coral-deep); }
+.rt-card__excerpt p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
+.rt-card__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: auto;
+	padding-top: 6px;
+	font-weight: 800;
+	font-size: 14px;
+	color: var(--coral-deep);
+	text-decoration: none;
+}
+.rt-card__more span { transition: transform .3s var(--ease); }
+.rt-card__more:hover span { transform: translateX(4px); }
+
+/* ---------- Pagination ---------- */
+/* the_posts_pagination() ignores the class argument before WP 6.1, so the
+   default .navigation.pagination wrapper is styled too. */
+.rt-pagination, .navigation.pagination { margin-top: 40px; }
+.rt-pagination .nav-links, .navigation.pagination .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rt-pagination .page-numbers, .navigation.pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 14px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font-weight: 700;
+	font-size: 14px;
+	text-decoration: none;
+}
+.rt-pagination .page-numbers:hover, .navigation.pagination .page-numbers:hover { border-color: var(--coral); color: var(--coral-deep); }
+.rt-pagination .page-numbers.current, .navigation.pagination .page-numbers.current { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rt-pagination .dots, .navigation.pagination .dots { border: 0; background: none; }
+
+/* ---------- Empty state ---------- */
+.rt-empty {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: clamp(32px, 5vw, 52px);
+	border: 1px dashed var(--line);
+	border-radius: var(--r-lg);
+	background: #fff;
+	text-align: center;
+}
+.rt-empty h2 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; color: var(--ink); }
+.rt-empty > p { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.rt-empty .rt-search { margin: 24px auto 0; }
+.rt-empty__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 0; }
+.rt-empty__links a {
+	padding: 8px 16px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--paper);
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+}
+.rt-empty__links a:hover { border-color: var(--coral); color: var(--coral-deep); }
+
+/* ---------- Single article ---------- */
+.rt-article { max-width: 780px; margin: 0 auto; }
+.rt-article__head { margin-bottom: clamp(24px, 3vw, 36px); }
+.rt-article__title {
+	margin: 12px 0 0;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(30px, 4.4vw, 50px);
+	line-height: 1.1;
+	letter-spacing: -.03em;
+	color: var(--ink);
+}
+.rt-article__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 18px 0 0;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.rt-article__media { margin: 0 0 clamp(28px, 3vw, 40px); }
+.rt-article__media img { width: 100%; height: auto; border-radius: var(--r-lg); box-shadow: var(--shadow-md); }
+.rt-article__body { font-size: 17.5px; }
+.rt-article__body > * + * { margin-top: 1.05em; }
+.rt-article__body h2 { margin-top: 1.8em; font-family: var(--f-display); font-weight: 700; font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -.02em; color: var(--ink); }
+.rt-article__body h3 { margin-top: 1.6em; font-family: var(--f-display); font-weight: 600; font-size: 22px; color: var(--ink); }
+.rt-article__body p, .rt-article__body li { color: #3f4358; line-height: 1.75; }
+.rt-article__body ul, .rt-article__body ol { padding-left: 1.3em; list-style: disc; }
+.rt-article__body ol { list-style: decimal; }
+.rt-article__body li + li { margin-top: .4em; }
+.rt-article__body a { color: var(--coral-deep); text-decoration: underline; text-underline-offset: 3px; }
+.rt-article__body blockquote {
+	margin: 1.6em 0;
+	padding: 18px 24px;
+	border-left: 4px solid var(--coral);
+	border-radius: 0 var(--r-sm) var(--r-sm) 0;
+	background: var(--mist);
+	font-size: 19px;
+	font-style: italic;
+	color: var(--ink);
+}
+.rt-article__body blockquote p { color: inherit; }
+.rt-article__body figure { margin: 1.8em 0; }
+.rt-article__body img { border-radius: var(--r-md); }
+.rt-article__body code { padding: 2px 6px; border-radius: 6px; background: var(--mist); font-size: .92em; }
+.rt-article__body pre { padding: 18px 20px; border-radius: var(--r-md); background: var(--ink); color: #eaf5f8; overflow-x: auto; }
+.rt-article__body pre code { background: none; color: inherit; }
+.rt-article__body table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.rt-article__body th, .rt-article__body td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.rt-article__foot { margin-top: clamp(36px, 4vw, 56px); padding-top: 28px; border-top: 1px solid var(--line); }
+.rt-article__nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.rt-article__nav-item a {
+	display: block;
+	padding: 18px 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: #fff;
+	font-weight: 700;
+	font-size: 15px;
+	line-height: 1.45;
+	color: var(--ink);
+	text-decoration: none;
+	transition: border-color .25s ease, transform .25s var(--ease);
+}
+.rt-article__nav-item a:hover { border-color: var(--coral); transform: translateY(-3px); }
+.rt-article__nav-item--next { text-align: right; }
+.rt-article__back { margin: 22px 0 0; }
+.rt-article__back a { font-weight: 800; color: var(--coral-deep); text-decoration: none; }
+.rt-article__back a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 404 ---------- */
+.rt-404 { max-width: 720px; margin: 0 auto; text-align: center; }
+.rt-404__title {
+	margin: 14px 0 0;
+	font-family: var(--f-display);
+	font-weight: 700;
+	font-size: clamp(32px, 5vw, 54px);
+	line-height: 1.08;
+	letter-spacing: -.03em;
+	color: var(--ink);
+}
+.rt-404__lede { margin: 16px auto 0; max-width: 54ch; color: var(--muted); font-size: 17px; line-height: 1.7; }
+.rt-404 .rt-search { margin: 30px auto 0; }
+.rt-404__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 26px 0 0; padding: 0; list-style: none; }
+.rt-404__links a {
+	display: inline-block;
+	padding: 10px 18px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+}
+.rt-404__links a:hover { border-color: var(--coral); color: var(--coral-deep); }
+
+@media (max-width: 640px) {
+	.rt-page-head__tools { flex-direction: column; align-items: stretch; }
+	.rt-search { max-width: none; }
+	.rt-article__nav-item--next { text-align: left; }
+	.rt-search__btn-text { display: none; }
+	.rt-search__btn { padding: 0 16px; }
+}
+
+/*
+ * Scroll reveal is an enhancement, not a requirement: main.js adds .js-reveal
+ * to <html> as soon as it runs. The compiled base stylesheet hides
+ * [data-reveal] unconditionally, so if that script never arrives (blocked,
+ * 404, or an error earlier in the bundle) the page stayed blank. With this
+ * rule the hidden state only exists when the script is actually running.
+ */
+html:not(.js-reveal) [data-reveal] { opacity: 1; transform: none; }
