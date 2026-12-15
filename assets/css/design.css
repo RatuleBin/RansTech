@@ -317,7 +317,12 @@ a { transition: color .2s ease; }
 .workflow-step.light:hover { background: linear-gradient(135deg, #f1f9fb, #dcf0f6); }
 .workflow-step > span { font-weight: 800; color: #9fd0e0; }
 .workflow-step.light > span { color: var(--coral-deep); }
-.workflow-step + .workflow-step::before { color: var(--coral-hi); }
+.workflow-step + .workflow-step::before {
+	content: "";
+	top: -27px; left: 34px; width: 2px; height: 26px;
+	border-radius: 2px; color: inherit;
+	background: linear-gradient(180deg, rgba(255, 255, 255, .05), var(--coral-hi));
+}
 
 /* Voice */
 .voice-section { background: linear-gradient(180deg, #fff 0%, var(--mist) 100%); }
@@ -362,8 +367,14 @@ a { transition: color .2s ease; }
 .check-list { line-height: 1; }
 .check-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 700; color: var(--ink); font-size: 16px; }
 .check-list li::before {
+	content: "";
 	flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin: 0; border-radius: 50%;
-	background: linear-gradient(135deg, var(--coral-hi), var(--coral)); color: #fff; font-family: var(--f-body); font-size: 13px; font-weight: 800;
+	/* The tick is a background image, not a ✓ character: no symbol in the text. */
+	background-color: var(--coral);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 9.5 17 19 7.5'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 14px 14px;
 }
 .price-card {
 	position: relative; overflow: hidden; border-radius: 30px; padding: 40px 36px;
@@ -391,6 +402,19 @@ a { transition: color .2s ease; }
 	background: #fff; border: 1px solid var(--line); font-size: 20px; line-height: 1; transition: transform .3s var(--ease), background .3s ease, color .3s ease;
 }
 .faq-list details[open] summary span { background: var(--coral); border-color: var(--coral); color: #fff; }
+/*
+ * Every open/close control draws its mark instead of printing a character.
+ * The parent is rotated 45deg when the section is open, so a plus becomes a
+ * cross and no + or - ever reaches the page.
+ */
+.fc-plus { position: relative; display: block; width: 12px; height: 12px; flex: none; }
+.fc-plus::before,
+.fc-plus::after {
+	content: ""; position: absolute; top: 50%; left: 50%;
+	border-radius: 2px; background: currentColor;
+}
+.fc-plus::before { width: 12px; height: 2px; transform: translate(-50%, -50%); }
+.fc-plus::after { width: 2px; height: 12px; transform: translate(-50%, -50%); }
 .faq-list details p { color: var(--muted); line-height: 1.75; font-size: 16px; }
 
 /* CTA band */
@@ -500,6 +524,20 @@ a { transition: color .2s ease; }
 	transition: transform .25s var(--ease), background .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 .t-arrow:hover { background: var(--coral); border-color: var(--coral); transform: scale(1.08); box-shadow: 0 10px 26px rgba(214, 107, 93, .45); }
+.t-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.t-pause__glyph { position: relative; display: block; width: 12px; height: 13px; }
+.t-pause__glyph::before,
+.t-pause__glyph::after {
+	content: ""; position: absolute; top: 0; width: 3.5px; height: 13px; border-radius: 1px; background: currentColor;
+}
+.t-pause__glyph::before { left: 0; }
+.t-pause__glyph::after { right: 0; }
+.t-pause[aria-pressed="true"] .t-pause__glyph {
+	width: 0; height: 0; border-left: 11px solid currentColor;
+	border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+}
+.t-pause[aria-pressed="true"] .t-pause__glyph::before,
+.t-pause[aria-pressed="true"] .t-pause__glyph::after { content: none; }
 .t-arrow:focus-visible, .t-dot:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }
 .t-dots { display: flex; align-items: center; gap: 10px; }
 .t-dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, .28); transition: width .4s var(--ease), background .3s ease; }
@@ -771,6 +809,19 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 }
 .rt-search__btn:hover { background: var(--coral-hi); transform: translateX(2px); }
 
+/* A separator drawn in CSS, so no · appears in the text of any page. */
+.rt-sep {
+	display: inline-block;
+	width: 3px; height: 3px;
+	margin: 0 8px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: .5;
+	vertical-align: middle;
+}
+.rt-card__meta .rt-sep,
+.rt-article__meta .rt-sep { margin: 0; }
+
 /* ---------- Article cards ---------- */
 .rt-list {
 	display: grid;
@@ -949,6 +1000,26 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 }
 .rt-article__nav-item a:hover { border-color: var(--coral); transform: translateY(-3px); }
 .rt-article__nav-item--next { text-align: right; }
+.voice-player .play-icon { position: relative; }
+.voice-player .play-icon::before {
+	content: ""; width: 0; height: 0; margin-left: 3px;
+	border-left: 12px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+	transition: all .2s ease;
+}
+.voice-player.is-playing .play-icon::before {
+	width: 11px; height: 11px; margin: 0; border: 0; border-radius: 2px; background: currentColor;
+}
+
+.rt-article__nav-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.rt-article__nav-item a { font-weight: 700; color: var(--ink); }
 .rt-article__back { margin: 22px 0 0; }
 .rt-article__back a { font-weight: 800; color: var(--coral-deep); text-decoration: none; }
 .rt-article__back a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -984,7 +1055,6 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 	.rt-page-head__tools { flex-direction: column; align-items: stretch; }
 	.rt-search { max-width: none; }
 	.rt-article__nav-item--next { text-align: left; }
-	.rt-search__btn-text { display: none; }
 	.rt-search__btn { padding: 0 16px; }
 }
 

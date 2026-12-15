@@ -270,7 +270,7 @@
 .voice-card.is-live .voice-persona .avatar { box-shadow: 0 0 0 3px rgba(174, 209, 220, .25); }
 .chat.is-started .chat-line.ai.is-active small::after,
 .chat.is-started .chat-line.caller.is-active small::after {
-	content: " ● speaking"; color: #d66b5d; letter-spacing: 0;
+	content: "speaking"; padding-left: 9px; border-left: 3px solid #d66b5d; color: #d66b5d; letter-spacing: 0;
 }
 .chat.is-started .chat-line.is-active { transition: opacity .25s ease, box-shadow .3s ease, transform .3s ease; }
 

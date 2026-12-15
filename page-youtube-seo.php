@@ -12,6 +12,8 @@
  * The portfolio evidence comes from the PDF in Google Drive (see
  * ranstech_youtube_seo_portfolio_url()), and every claim on this page is one
  * that PDF or the audit itself can back up. Nothing here promises a ranking.
+ *
+ * @package ranstech-digital
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,7 +30,7 @@ $ys_embed     = function_exists( 'ranstech_youtube_seo_portfolio_embed' ) ? rans
 $ys_booking   = ranstech_booking_url();
 
 $ys_headline = __( 'YouTube SEO that gets your videos found and watched', 'ranstech-digital' );
-$ys_lede     = __( 'Titles, tags, descriptions, thumbnails and the first thirty seconds decide whether YouTube shows your video — and whether anyone stays. We fix what YouTube reads, then promote the videos that earn it.', 'ranstech-digital' );
+$ys_lede     = __( 'Titles, tags, descriptions, thumbnails and the first thirty seconds decide whether YouTube shows your video, and whether anyone stays. We fix what YouTube reads, then promote the videos that earn it.', 'ranstech-digital' );
 
 if ( $ys_page ) {
 	// Published page only; a draft must not supply the copy of the live route.
@@ -43,30 +45,26 @@ if ( $ys_page ) {
 
 $ys_problems = array(
 	array(
-		'The title describes, it doesn’t search',
-		'A label like “Episode 14 — our new setup” gives YouTube no query to match and the viewer no reason to click.',
-		'#d66b5d',
+		'The title describes, it does not search',
+		'A label like &ldquo;Episode 14: our new setup&rdquo; gives YouTube no query to match and the viewer no reason to click.',
 	),
 	array(
 		'Tags are an afterthought',
 		'The same tag block on every upload tells YouTube the channel is about everything, which reads as nothing.',
-		'#e7a954',
 	),
 	array(
 		'The first thirty seconds leak viewers',
 		'Retention is the one signal nobody can fake. If the intro warms up, the video stops being recommended, whatever the tags say.',
-		'#74c1d9',
 	),
 	array(
-		'The channel isn’t monetization-ready',
-		'Watch hours, policy flags and reused content are checked before you can apply — and rejections are usually about something fixable.',
-		'#74c1d9',
+		'The channel is not monetization-ready',
+		'Watch hours, policy flags and reused content are checked before you can apply, and rejections are usually about something fixable.',
 	),
 );
 
 $ys_changes = array(
 	'A channel and video audit, scored against the checklist that reaches 90+ in our portfolio',
-	'Keyword and topic research for YouTube search — not Google search, which ranks differently',
+	'Keyword and topic research for YouTube search, not Google search, which ranks differently',
 	'Titles, tags and descriptions written per video, with chapters that hold the click',
 	'Thumbnail and packaging review: one idea, readable at 120 pixels',
 	'Promotion through Shorts cut-downs and social video promotion',
@@ -74,7 +72,7 @@ $ys_changes = array(
 );
 
 $ys_workflow = array(
-	array( 'AUDIT', 'Every video scored', 'What is broken, in priority order — and whether your problem is discovery or retention.' ),
+	array( 'AUDIT', 'Every video scored', 'What is broken, in priority order, and whether your problem is discovery or retention.' ),
 	array( 'FIX', 'Packaging rewritten', 'Titles, tags, descriptions, chapters, playlists and the channel page itself.' ),
 	array( 'PROMOTE', 'A plan you can run', 'What to post, where, and which videos are worth paid reach.' ),
 	array( 'MEASURE', 'A monthly report', 'Impressions, click-through and retention, plus what changed and what it did.' ),
@@ -82,7 +80,7 @@ $ys_workflow = array(
 
 $ys_steps = array(
 	array( 'Audit first', 'We score the channel and its ten most-watched videos. You get the diagnosis in writing, even if you never hire us for the rest.' ),
-	array( 'Fix what YouTube reads', 'Titles, tags, descriptions, chapters, playlists and the channel page — written per video, by a person, not generated in bulk.' ),
+	array( 'Fix what YouTube reads', 'Titles, tags, descriptions, chapters, playlists and the channel page, written per video by a person, not generated in bulk.' ),
 	array( 'Earn the click', 'Thumbnails and the opening seconds, reviewed against the videos already working in your niche.' ),
 	array( 'Measure, then repeat', 'A monthly report of impressions, click-through and retention, then the next round of work.' ),
 );
@@ -103,12 +101,21 @@ $ys_engagements = array(
 		'#contact',
 	),
 	array(
-		'Ads &amp; promotion',
+		'Ads and promotion',
 		'Campaign based',
 		'YouTube Ads and social promotion for the videos that already hold attention, with targeting and budget agreed together before anything is spent.',
 		'Talk to us',
 		'#contact',
 	),
+);
+
+$ys_index = array(
+	array( 'problem', 'The problem' ),
+	array( 'what-we-do', 'What we change' ),
+	array( 'how-it-works', 'How it works' ),
+	array( 'portfolio', 'Portfolio' ),
+	array( 'start', 'How to start' ),
+	array( 'faq', 'Questions' ),
 );
 ?>
 <main id="top" class="ys-page" tabindex="-1">
@@ -116,33 +123,42 @@ $ys_engagements = array(
 		<div class="ys-hero__orb ys-hero__orb--one" aria-hidden="true"></div>
 		<div class="ys-hero__orb ys-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
-			<p class="eyebrow"><?php esc_html_e( 'YOUTUBE SEO / SUB-SERVICE', 'ranstech-digital' ); ?></p>
+			<p class="eyebrow"><?php esc_html_e( 'YOUTUBE SEO', 'ranstech-digital' ); ?></p>
 			<h1 class="ys-hero__title"><?php echo esc_html( $ys_headline ); ?></h1>
 			<p class="ys-hero__lede"><?php echo esc_html( $ys_lede ); ?></p>
 			<p class="ys-hero__actions">
-				<a class="button" href="<?php echo esc_url( $ys_booking ); ?>"><?php esc_html_e( 'Book a free channel audit', 'ranstech-digital' ); ?><span aria-hidden="true">&nbsp;&rarr;</span></a>
-				<a class="button button-ghost" href="#portfolio"><?php esc_html_e( 'See the portfolio', 'ranstech-digital' ); ?> &darr;</a>
+				<a class="button" href="<?php echo esc_url( $ys_booking ); ?>"><?php esc_html_e( 'Book a free channel audit', 'ranstech-digital' ); ?></a>
+				<a class="ys-hero__link" href="#portfolio"><?php esc_html_e( 'See the portfolio', 'ranstech-digital' ); ?></a>
 			</p>
 			<ul class="ys-hero__facts">
 				<li><?php esc_html_e( 'SEO score up to 90+', 'ranstech-digital' ); ?></li>
-				<li><?php esc_html_e( 'Before &amp; after growth', 'ranstech-digital' ); ?></li>
+				<li><?php esc_html_e( 'Before and after growth', 'ranstech-digital' ); ?></li>
 				<li><?php esc_html_e( 'Monetization support', 'ranstech-digital' ); ?></li>
-				<li><?php esc_html_e( 'Ads &amp; promotion', 'ranstech-digital' ); ?></li>
+				<li><?php esc_html_e( 'Ads and promotion', 'ranstech-digital' ); ?></li>
 			</ul>
 		</div>
 	</section>
 
-	<section class="section ys-problems">
+	<nav class="ys-index" aria-label="<?php esc_attr_e( 'On this page', 'ranstech-digital' ); ?>">
+		<div class="container">
+			<ul>
+				<?php foreach ( $ys_index as $entry ) : ?>
+					<li><a href="#<?php echo esc_attr( $entry[0] ); ?>"><?php echo esc_html( $entry[1] ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</nav>
+
+	<section class="section ys-problems" id="problem">
 		<div class="container" data-reveal>
-			<div class="section-heading centered">
-				<p class="eyebrow"><?php esc_html_e( '01 / THE PROBLEM', 'ranstech-digital' ); ?></p>
+			<div class="section-heading ys-heading">
+				<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">01</span><?php esc_html_e( 'The problem', 'ranstech-digital' ); ?></p>
 				<h2><?php esc_html_e( 'Your video is fine. Its packaging is not.', 'ranstech-digital' ); ?></h2>
 				<p><?php esc_html_e( 'Most of the time the video is not the problem. The title reads like a file name, the tags were copied from the last upload, and the first twenty seconds explain which channel you are watching. YouTube has nothing to rank and the viewer has nothing to click.', 'ranstech-digital' ); ?></p>
 			</div>
-			<div class="service-grid">
+			<div class="service-grid ys-grid-4">
 				<?php foreach ( $ys_problems as $problem ) : ?>
-					<article class="service-card" style="border-color: <?php echo esc_attr( $problem[2] ); ?>">
-						<i style="background: <?php echo esc_attr( $problem[2] ); ?>"></i>
+					<article class="service-card ys-card">
 						<h3><?php echo esc_html( $problem[0] ); ?></h3>
 						<p><?php echo esc_html( $problem[1] ); ?></p>
 					</article>
@@ -154,14 +170,14 @@ $ys_engagements = array(
 	<section class="section ys-changes" id="what-we-do">
 		<div class="container split" data-reveal>
 			<div>
-				<p class="eyebrow"><?php esc_html_e( '02 / WHAT WE CHANGE', 'ranstech-digital' ); ?></p>
+				<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">02</span><?php esc_html_e( 'What we change', 'ranstech-digital' ); ?></p>
 				<h2><?php esc_html_e( 'Six changes, in the order they matter.', 'ranstech-digital' ); ?></h2>
 				<p class="section-copy"><?php esc_html_e( 'Every engagement starts with the audit, because that is what decides which of these you actually need. Nothing is done in bulk and nothing is done blind.', 'ranstech-digital' ); ?></p>
-				<ul class="check-list">
+				<ol class="check-list ys-ranking">
 					<?php foreach ( $ys_changes as $change ) : ?>
 						<li><?php echo esc_html( $change ); ?></li>
 					<?php endforeach; ?>
-				</ul>
+				</ol>
 			</div>
 			<div class="workflow-card">
 				<p><?php esc_html_e( 'WHAT YOU GET', 'ranstech-digital' ); ?></p>
@@ -180,11 +196,11 @@ $ys_engagements = array(
 
 	<section class="section ys-process" id="how-it-works">
 		<div class="container" data-reveal>
-			<div class="section-heading">
-				<p class="eyebrow"><?php esc_html_e( '03 / HOW IT WORKS', 'ranstech-digital' ); ?></p>
+			<div class="section-heading ys-heading">
+				<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">03</span><?php esc_html_e( 'How it works', 'ranstech-digital' ); ?></p>
 				<h2><?php esc_html_e( 'Find out what is broken. Then fix it in order.', 'ranstech-digital' ); ?></h2>
 			</div>
-			<ol class="steps">
+			<ol class="steps ys-steps">
 				<?php foreach ( $ys_steps as $i => $step ) : ?>
 					<li>
 						<span><?php echo esc_html( (string) ( $i + 1 ) ); ?></span>
@@ -200,8 +216,8 @@ $ys_engagements = array(
 
 	<section class="section ys-portfolio" id="portfolio">
 		<div class="container" data-reveal>
-			<div class="section-heading">
-				<p class="eyebrow"><?php esc_html_e( '04 / PORTFOLIO', 'ranstech-digital' ); ?></p>
+			<div class="section-heading ys-heading">
+				<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">04</span><?php esc_html_e( 'Portfolio', 'ranstech-digital' ); ?></p>
 				<h2><?php esc_html_e( 'YouTube SEO, shown rather than claimed.', 'ranstech-digital' ); ?></h2>
 				<p><?php esc_html_e( 'The portfolio is the original PDF we send to channel owners. The screenshots come from YouTube Studio, with the numbers as the channel showed them at the time.', 'ranstech-digital' ); ?></p>
 			</div>
@@ -220,14 +236,14 @@ $ys_engagements = array(
 			<?php if ( $ys_pdf ) : ?>
 				<div class="ys-portfolio__actions">
 					<a class="button" href="<?php echo esc_url( $ys_pdf ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Open the full portfolio (PDF)', 'ranstech-digital' ); ?><span aria-hidden="true">&nbsp;&nearr;</span>
+						<?php esc_html_e( 'Open the full portfolio (PDF)', 'ranstech-digital' ); ?>
 					</a>
 					<p class="ys-note"><?php esc_html_e( 'Opens Google Drive in a new tab. The file is about 7 MB, so it is a slower download on mobile data.', 'ranstech-digital' ); ?></p>
 				</div>
 
 				<?php if ( $ys_embed ) : ?>
 					<details class="ys-embed">
-						<summary><?php esc_html_e( 'Preview the portfolio on this page', 'ranstech-digital' ); ?><span aria-hidden="true">+</span></summary>
+						<summary><?php esc_html_e( 'Preview the portfolio on this page', 'ranstech-digital' ); ?><span class="fc-plus" aria-hidden="true"></span></summary>
 						<div class="ys-embed__frame">
 							<iframe
 								src="<?php echo esc_url( $ys_embed ); ?>"
@@ -245,19 +261,18 @@ $ys_engagements = array(
 
 	<section class="section ys-start" id="start">
 		<div class="container" data-reveal>
-			<div class="section-heading centered">
-				<p class="eyebrow"><?php esc_html_e( '05 / HOW TO START', 'ranstech-digital' ); ?></p>
+			<div class="section-heading ys-heading">
+				<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">05</span><?php esc_html_e( 'How to start', 'ranstech-digital' ); ?></p>
 				<h2><?php esc_html_e( 'Start with the audit. Decide afterwards.', 'ranstech-digital' ); ?></h2>
 				<p><?php esc_html_e( 'An audit is a real deliverable, not a sales call. If the fix is something your own team can do, we will say so.', 'ranstech-digital' ); ?></p>
 			</div>
-			<div class="service-grid">
+			<div class="service-grid ys-grid-3">
 				<?php foreach ( $ys_engagements as $offer ) : ?>
-					<article class="service-card ys-offer">
-						<i style="background: #d66b5d"></i>
+					<article class="service-card ys-card ys-offer">
 						<h3><?php echo wp_kses_post( $offer[0] ); ?></h3>
-						<strong><?php echo esc_html( $offer[1] ); ?></strong>
+						<p class="ys-offer__basis"><?php echo esc_html( $offer[1] ); ?></p>
 						<p><?php echo esc_html( $offer[2] ); ?></p>
-						<a class="ys-offer__link" href="<?php echo esc_url( $offer[4] ); ?>"><?php echo esc_html( $offer[3] ); ?> <span aria-hidden="true">&rarr;</span></a>
+						<a class="ys-offer__link" href="<?php echo esc_url( $offer[4] ); ?>"><?php echo esc_html( $offer[3] ); ?></a>
 					</article>
 				<?php endforeach; ?>
 			</div>
@@ -275,14 +290,14 @@ $ys_engagements = array(
 		<section class="section faq ys-faq" id="faq">
 			<div class="container faq-grid" data-reveal>
 				<div>
-					<p class="eyebrow"><?php esc_html_e( '06 / QUESTIONS', 'ranstech-digital' ); ?></p>
+					<p class="eyebrow ys-eyebrow"><span class="ys-eyebrow__num" aria-hidden="true">06</span><?php esc_html_e( 'Questions', 'ranstech-digital' ); ?></p>
 					<h2><?php esc_html_e( 'The answers we give on the first call.', 'ranstech-digital' ); ?></h2>
-					<p class="section-copy"><?php esc_html_e( 'If yours is not here, ask it — we answer in writing before any invoice exists.', 'ranstech-digital' ); ?></p>
+					<p class="section-copy"><?php esc_html_e( 'If yours is not here, ask it. We answer in writing before any invoice exists.', 'ranstech-digital' ); ?></p>
 				</div>
 				<div class="faq-list">
 					<?php foreach ( $ys_faqs as $i => $faq ) : ?>
 						<details<?php echo 0 === $i ? ' open' : ''; ?>>
-							<summary><?php echo esc_html( $faq[0] ); ?><span aria-hidden="true">+</span></summary>
+							<summary><?php echo esc_html( $faq[0] ); ?><span class="fc-plus" aria-hidden="true"></span></summary>
 							<p><?php echo esc_html( $faq[1] ); ?></p>
 						</details>
 					<?php endforeach; ?>

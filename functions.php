@@ -58,6 +58,14 @@ function ranstech_whatsapp_link( $value ) {
 	return 'https://wa.me/' . $digits;
 }
 
+/*
+ * Core separates the page title from the site name with an en dash. A plain
+ * pipe keeps the browser tab and search results free of dash characters.
+ */
+add_filter( 'document_title_separator', function () {
+	return '|';
+} );
+
 add_action( 'after_setup_theme', 'ranstech_setup' );
 
 function ranstech_assets() {
@@ -160,7 +168,7 @@ function ranstech_customize( $wp_customize ) {
 	);
 	$wp_customize->add_section( 'ranstech_voice', array(
 		'title'       => __( 'Voice demo', 'ranstech-digital' ),
-		'description' => __( 'Optional: upload a recorded demo (MP3) made with a human-sounding AI voice. A demo URL set in Settings &rarr; RansTech Settings takes priority. If both are empty, the demo uses the best voice your visitor\'s browser provides.', 'ranstech-digital' ),
+		'description' => __( 'Optional: upload a recorded demo (MP3) made with a human-sounding AI voice. A demo URL set in Settings, under RansTech Settings, takes priority. If both are empty, the demo uses the best voice your visitor\'s browser provides.', 'ranstech-digital' ),
 		'priority'    => 31,
 	) );
 	$wp_customize->add_setting( 'ranstech_voice_audio', array(
@@ -384,7 +392,7 @@ function ranstech_content_updates( $html ) {
 	$html = preg_replace_callback(
 		'/\$\s?1,000\s*(?:–|&ndash;|&#8211;|&#x2013;|-)\s*\$\s?2,000/u',
 		function () {
-			return '$600–$1,800';
+			return '$600 to $1,800';
 		},
 		$html
 	);

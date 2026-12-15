@@ -58,10 +58,10 @@ if ( is_search() ) {
 							<p class="rt-card__meta">
 								<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 								<?php if ( $rt_terms ) : ?>
-									<span aria-hidden="true">·</span>
+									<span class="rt-sep" aria-hidden="true"></span>
 									<?php echo esc_html( $rt_terms[0]->name ); ?>
 								<?php endif; ?>
-								<span aria-hidden="true">·</span>
+								<span class="rt-sep" aria-hidden="true"></span>
 								<?php
 								/* translators: %s: reading time in minutes. */
 								echo esc_html( sprintf( __( '%s min read', 'ranstech-digital' ), number_format_i18n( ranstech_reading_time() ) ) );
@@ -70,7 +70,7 @@ if ( is_search() ) {
 							<h2 class="rt-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 							<div class="rt-card__excerpt"><?php the_excerpt(); ?></div>
 							<a class="rt-card__more" href="<?php the_permalink(); ?>">
-								<?php esc_html_e( 'Read the article', 'ranstech-digital' ); ?> <span aria-hidden="true">&rarr;</span>
+								<?php esc_html_e( 'Read the article', 'ranstech-digital' ); ?>
 							</a>
 						</div>
 					</article>
@@ -81,8 +81,8 @@ if ( is_search() ) {
 			the_posts_pagination(
 				array(
 					'mid_size'  => 1,
-					'prev_text' => __( '&larr; Previous', 'ranstech-digital' ),
-					'next_text' => __( 'Next &rarr;', 'ranstech-digital' ),
+					'prev_text' => __( 'Previous', 'ranstech-digital' ),
+					'next_text' => __( 'Next', 'ranstech-digital' ),
 					'class'     => 'rt-pagination',
 				)
 			);

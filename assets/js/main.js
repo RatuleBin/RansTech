@@ -250,7 +250,7 @@
 				if (on) { root.setAttribute('data-user-paused', ''); } else { root.removeAttribute('data-user-paused'); }
 				pauseBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
 				pauseBtn.setAttribute('aria-label', on ? 'Resume auto-play' : 'Pause auto-play');
-				pauseBtn.firstElementChild.innerHTML = on ? '&#9654;' : '&#10074;&#10074;';
+				/* The glyph is drawn in CSS from [aria-pressed], so nothing is injected here. */
 				restart();
 			});
 		}
@@ -382,7 +382,7 @@
 		button.classList.toggle('is-playing', on);
 		card.classList.toggle('is-live', on);
 		button.setAttribute('aria-pressed', on ? 'true' : 'false');
-		icon.innerHTML = on ? '&#9632;' : '&#9654;';
+		/* The play/pause glyph is drawn in CSS from .is-playing. */
 		label.textContent = on ? 'Playing\u2026' : 'Tap to listen';
 		if (!on) { stopTimer(); }
 	}

@@ -28,7 +28,6 @@ $rt_search_id = wp_unique_id( 'rt-search-' );
 			autocomplete="off">
 		<button class="rt-search__btn" type="submit">
 			<span class="rt-search__btn-text"><?php esc_html_e( 'Search', 'ranstech-digital' ); ?></span>
-			<span aria-hidden="true">&rarr;</span>
 		</button>
 	</div>
 </form>

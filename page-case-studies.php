@@ -81,7 +81,7 @@ if ( $cats_n > 1 ) {
 					<p class="cs-hero__lede"><?php echo esc_html( $lede ); ?></p>
 					<p class="cs-hero__actions">
 						<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
-						<a class="cs-hero__link" href="#case-studies">Read the case studies &darr;</a>
+						<a class="cs-hero__link" href="#case-studies">Read the case studies</a>
 					</p>
 				</div>
 				<?php if ( $hero_facts ) : ?>
@@ -103,7 +103,7 @@ if ( $cats_n > 1 ) {
 			<?php if ( ! $studies ) : ?>
 				<div class="cs-empty" data-reveal>
 					<h2>Our first case studies are being written</h2>
-					<p>We publish a case study only when a real project is finished and the client is happy for it to be shared &mdash; real problems, what we actually built, and what changed. There is nothing invented on this page.</p>
+					<p>We publish a case study only when a real project is finished and the client is happy for it to be shared: real problems, what we actually built, and what changed. There is nothing invented on this page.</p>
 					<p>Tell us what is slowing your team down and we will show you what we would automate first.</p>
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 				</div>
