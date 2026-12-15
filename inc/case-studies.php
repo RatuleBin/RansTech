@@ -71,12 +71,7 @@ function ranstech_render_case_study_blocks( $blocks, $heading = 'h3' ) {
 			 * is a media-library file, not a theme file: resolving it against
 			 * assets/images/ produced a link to a directory that does not exist.
 			 */
-			$src = trim( (string) $block['src'] );
-			if ( ! preg_match( '#^(https?:)?//#i', $src ) && 0 !== strpos( $src, 'data:' ) ) {
-				$src = ( '/' === substr( $src, 0, 1 ) )
-					? home_url( $src )
-					: get_theme_file_uri( 'assets/images/' . ltrim( $src, '/' ) );
-			}
+			$src = ranstech_case_media_url( $block['src'] );
 			$alt = ! empty( $block['alt'] ) ? $block['alt'] : '';
 			$html .= '<figure class="cs-figure"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy"></figure>';
 		} elseif ( 'p' === $type ) {
@@ -88,6 +83,56 @@ function ranstech_render_case_study_blocks( $blocks, $heading = 'h3' ) {
 	}
 
 	return $html;
+}
+
+/**
+ * Resolve an image reference from a case study into a usable URL.
+ *
+ * Content written for this theme names a file in assets/images/ ("case.jpg"),
+ * a media-library picture is stored as a full URL, and an older import saved
+ * the theme path ("assets/images/case.jpg"). The bare and relative forms were
+ * passed to esc_url() unchanged, and esc_url() reads "assets/images/case.jpg"
+ * as a host, so the card and the page requested
+ * http://assets/images/case.jpg and showed a broken image.
+ *
+ * @param string $src Raw value from post meta or an [img:] block.
+ * @return string Absolute URL, or '' when there is nothing to show.
+ */
+function ranstech_case_media_url( $src ) {
+	$src = trim( (string) $src );
+	if ( '' === $src ) {
+		return '';
+	}
+	if ( preg_match( '#^(https?:)?//#i', $src ) || 0 === strpos( $src, 'data:' ) ) {
+		return $src;
+	}
+	$path = ltrim( $src, '/' );
+	if ( '/' === substr( $src, 0, 1 ) ) {
+		return home_url( '/' . $path );
+	}
+	if ( 0 === strpos( $path, 'assets/' ) ) {
+		return get_theme_file_uri( $path );
+	}
+	return get_theme_file_uri( 'assets/images/' . $path );
+}
+
+/**
+ * Pixel size of a theme image, so <img> can reserve the right box.
+ *
+ * @param string $url URL returned by ranstech_case_media_url().
+ * @return array array( width, height ), or an empty array when unknown.
+ */
+function ranstech_case_media_size( $url ) {
+	$base = get_theme_file_uri( 'assets/' );
+	if ( 0 !== strpos( (string) $url, $base ) ) {
+		return array();
+	}
+	$file = get_theme_file_path( 'assets/' . substr( $url, strlen( $base ) ) );
+	if ( ! is_readable( $file ) ) {
+		return array();
+	}
+	$size = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing or odd file is not an error worth printing.
+	return $size ? array( (int) $size[0], (int) $size[1] ) : array();
 }
 
 /**
@@ -309,7 +354,7 @@ function ranstech_case_study_entry( $post ) {
 		'url'      => ranstech_case_study_url( $post->post_name ),
 		// Rendered blocks: headings, lists, quotes and media survive editing.
 		'blocks'   => ranstech_case_study_blocks( $post->post_content ),
-		'hero'     => (string) get_post_meta( $post->ID, '_rgp_hero', true ),
+		'hero'     => ranstech_case_media_url( get_post_meta( $post->ID, '_rgp_hero', true ) ),
 		'callflow' => '1' === get_post_meta( $post->ID, '_rgp_callflow', true ),
 		'pricing'  => (string) get_post_meta( $post->ID, '_rgp_pricing', true ),
 		'title'    => get_the_title( $post ),
@@ -778,7 +823,9 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	if ( $side ) {
 		$html .= '<aside class="cs-card__side">';
 		if ( '' !== $cs['hero'] ) {
-			$html .= '<figure class="cs-card__media"><img src="' . esc_url( $cs['hero'] ) . '" alt="" loading="lazy" width="1568" height="880"></figure>';
+			$size  = ranstech_case_media_size( $cs['hero'] );
+			$dims  = $size ? ' width="' . $size[0] . '" height="' . $size[1] . '"' : '';
+			$html .= '<figure class="cs-card__media"><img src="' . esc_url( $cs['hero'] ) . '" alt="" loading="lazy"' . $dims . '></figure>';
 		}
 		if ( '' !== $cs['result'] ) {
 			$html .= '<p class="cs-result"><span>Result</span>' . esc_html( $cs['result'] ) . '</p>';
@@ -802,8 +849,10 @@ function ranstech_render_case_study_article( $cs ) {
 	$html = '';
 
 	if ( '' !== $cs['hero'] ) {
+		$size = ranstech_case_media_size( $cs['hero'] );
+		$dims = $size ? ' width="' . $size[0] . '" height="' . $size[1] . '"' : '';
 		$html .= '<figure class="cs-figure cs-figure--hero">'
-			. '<img src="' . esc_url( $cs['hero'] ) . '" alt="' . esc_attr( $cs['title'] ) . '" width="1568" height="880">'
+			. '<img src="' . esc_url( $cs['hero'] ) . '" alt="' . esc_attr( $cs['title'] ) . '"' . $dims . '>'
 			. '</figure>';
 	}
 

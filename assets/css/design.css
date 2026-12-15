@@ -49,6 +49,8 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
+	/* A pasted URL or a long address should wrap, not scroll the page sideways. */
+	overflow-wrap: break-word;
 }
 :root { font-family: var(--f-body); color: var(--text); }
 h1, h2, h3, h4 { font-family: var(--f-display); color: var(--ink); font-weight: 600; }
@@ -1001,6 +1003,22 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 .rt-article__body pre code { background: none; color: inherit; }
 .rt-article__body table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .rt-article__body th, .rt-article__body td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.rt-article__pages {
+	display: flex; flex-wrap: wrap; gap: 8px;
+	margin-top: 30px; padding-top: 22px;
+	border-top: 1px solid var(--line);
+}
+.rt-article__pages a,
+.rt-article__pages > span {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-width: 40px; padding: 8px 13px;
+	border: 1px solid var(--line); border-radius: 999px;
+	background: #fff; color: var(--ink-2);
+	font-size: 14px; font-weight: 700; text-decoration: none;
+}
+/* The current page is plain text, not a link to itself. */
+.rt-article__pages > span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rt-article__pages a:hover { border-color: var(--sky); }
 .rt-article__foot { margin-top: clamp(36px, 4vw, 56px); padding-top: 28px; border-top: 1px solid var(--line); }
 .rt-article__nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .rt-article__nav-item a {

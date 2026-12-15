@@ -514,7 +514,8 @@ function rgp_has_seo_plugin() {
 	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' );
 }
 add_filter( 'pre_get_document_title', function ( $t ) {
-	if ( ! rgp_has_seo_plugin() && is_front_page() && rgp_opt( 'home_title' ) ) { return rgp_opt( 'home_title' ); }
+	// /page/2/ of the blog home is the post list, not the marketing page.
+	if ( ! rgp_has_seo_plugin() && is_front_page() && ! is_paged() && rgp_opt( 'home_title' ) ) { return rgp_opt( 'home_title' ); }
 	// Theme routes are not "singular", so WordPress would title them as the site name.
 	if ( function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view() ) {
 		return __( 'Tools', 'ranstech-digital' ) . ' | ' . get_bloginfo( 'name' );
@@ -538,7 +539,18 @@ add_action( 'wp_head', function () {
 		$d = has_excerpt( $p ) ? get_the_excerpt( $p ) : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $p->post_content ) ), 28, '…' );
 		if ( $d ) { $desc = $d; }
 	}
-	$url = is_singular() ? get_permalink() : home_url( '/' );
+	/*
+	 * Every view has its own URL. Falling back to the homepage for anything that
+	 * was not singular made a search result, a 404 and page 2 of an archive all
+	 * claim to be "http://site/" in og:url and in the canonical tag added below.
+	 */
+	if ( is_singular() ) {
+		$url = get_permalink();
+	} elseif ( is_front_page() && ! is_paged() ) {
+		$url = home_url( '/' );
+	} else {
+		$url = get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ) );
+	}
 
 	/*
 	 * The tools and case studies routes are rendered by the theme, not by a
@@ -566,6 +578,21 @@ add_action( 'wp_head', function () {
 		$title = ! empty( $route['title'] ) ? $route['title'] : $title;
 		$desc  = ! empty( $route['desc'] ) ? $route['desc'] : $desc;
 	}
+	/*
+	 * Core prints rel=canonical for singular content only, and a search result or
+	 * page 2 of an archive was left with none at all. The YouTube SEO route
+	 * prints its own, so it is skipped here.
+	 */
+	$rt_youtube_view = function_exists( 'ranstech_is_youtube_seo_view' ) && ranstech_is_youtube_seo_view();
+	if ( ! is_singular() && ! $rt_youtube_view ) {
+		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	}
+
+	/* Search results and the 404 page should not be indexed. */
+	if ( is_search() || is_404() ) {
+		echo '<meta name="robots" content="noindex, follow">' . "\n";
+	}
+
 	echo "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
 	echo '<meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $desc ) . '"><meta property="og:url" content="' . esc_url( $url ) . "\">\n";
 	/*
@@ -577,6 +604,9 @@ add_action( 'wp_head', function () {
 	$og_image = rgp_opt( 'og_image' );
 	if ( ! $og_image && is_singular( 'rgp_case_study' ) ) {
 		$og_image = (string) get_post_meta( get_queried_object_id(), '_rgp_hero', true );
+		if ( $og_image && function_exists( 'ranstech_case_media_url' ) ) {
+			$og_image = ranstech_case_media_url( $og_image );
+		}
 	}
 	echo '<meta property="og:type" content="' . esc_attr( $og_type ) . '">';
 	if ( $og_image ) { echo '<meta property="og:image" content="' . esc_url( $og_image ) . '">'; }

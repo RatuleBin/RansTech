@@ -37,7 +37,7 @@
         toast = document.createElement('div');
         toast.className = 'rt-ring-toast';
         toast.setAttribute('role', 'status');
-        toast.textContent = '\uD83D\uDCDE Ring ring\u2026 connecting you to Ava';
+        toast.textContent = 'Ring ring\u2026 connecting you to Ava';
         document.body.appendChild(toast);
       }
       toast.classList.toggle('is-on', !!on);

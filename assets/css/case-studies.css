@@ -959,6 +959,12 @@ body.admin-bar .cs-single__side { top: 128px; }
 
 .cs-card__more-wrap { margin: 18px 0 0; }
 .cs-card__more {
+	/*
+	 * The title link stretches a transparent ::after over the whole card, which
+	 * sat on top of this link: it could not be clicked or show its focus ring.
+	 */
+	position: relative;
+	z-index: 3;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
