@@ -135,7 +135,7 @@ while ( have_posts() ) :
 							<p class="cs-single__panel-label"><?php esc_html_e( 'Your turn', 'ranstech-digital' ); ?></p>
 							<p class="cs-single__cta-copy"><?php esc_html_e( 'Tell us what is slowing your team down and we will show you what we would automate first.', 'ranstech-digital' ); ?></p>
 							<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>"><?php esc_html_e( 'Book a Meeting', 'ranstech-digital' ); ?></a>
-							<a class="cs-single__back" href="<?php echo esc_url( $archive ); ?>">&larr; <?php esc_html_e( 'All case studies', 'ranstech-digital' ); ?></a>
+							<a class="cs-single__back" href="<?php echo esc_url( $archive ); ?>"><?php esc_html_e( 'All case studies', 'ranstech-digital' ); ?></a>
 						</div>
 					</aside>
 				</div>

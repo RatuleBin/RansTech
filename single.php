@@ -51,22 +51,22 @@ get_header(); ?>
 
 				<footer class="rt-article__foot">
 					<?php
-					$rt_prev = get_previous_post_link( '%link', '%title' );
-					$rt_next = get_next_post_link( '%link', '%title' );
+					/*
+					 * The label is part of the link text, so it sits inside the bordered
+					 * card instead of floating above it.
+					 */
+					$rt_prev_label = '<span class="rt-article__nav-label">' . esc_html__( 'Previous article', 'ranstech-digital' ) . '</span>%title';
+					$rt_next_label = '<span class="rt-article__nav-label">' . esc_html__( 'Next article', 'ranstech-digital' ) . '</span>%title';
+					$rt_prev = get_previous_post_link( '%link', $rt_prev_label );
+					$rt_next = get_next_post_link( '%link', $rt_next_label );
 					?>
 					<?php if ( $rt_prev || $rt_next ) : ?>
 						<nav class="rt-article__nav" aria-label="<?php esc_attr_e( 'More articles', 'ranstech-digital' ); ?>">
 							<?php if ( $rt_prev ) : ?>
-								<div class="rt-article__nav-item rt-article__nav-item--prev">
-									<span class="rt-article__nav-label"><?php esc_html_e( 'Previous article', 'ranstech-digital' ); ?></span>
-									<?php echo wp_kses_post( $rt_prev ); ?>
-								</div>
+								<div class="rt-article__nav-item rt-article__nav-item--prev"><?php echo wp_kses_post( $rt_prev ); ?></div>
 							<?php endif; ?>
 							<?php if ( $rt_next ) : ?>
-								<div class="rt-article__nav-item rt-article__nav-item--next">
-									<span class="rt-article__nav-label"><?php esc_html_e( 'Next article', 'ranstech-digital' ); ?></span>
-									<?php echo wp_kses_post( $rt_next ); ?>
-								</div>
+								<div class="rt-article__nav-item rt-article__nav-item--next"><?php echo wp_kses_post( $rt_next ); ?></div>
 							<?php endif; ?>
 						</nav>
 					<?php endif; ?>

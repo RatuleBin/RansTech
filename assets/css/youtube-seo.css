@@ -5,7 +5,7 @@
    ========================================================================== */
 
 .ys-page { background: var(--paper); }
-.ys-page .section { scroll-margin-top: 132px; }
+.ys-page [id] { scroll-margin-top: 132px; }
 
 /* ---------- Hero ---------- */
 .ys-hero {
@@ -215,9 +215,12 @@ body.admin-bar .ys-index { top: 100px; }
 	display: grid;
 	grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
 	gap: 26px;
-	align-items: start;
+	align-items: stretch;
 	margin-top: 36px;
 }
+/* Both panels share the row height, so the pair reads as one block; the
+   buttons stay at the bottom of the document panel. */
+.ys-doc { display: flex; flex-direction: column; }
 /* Only one of the two panels exists (no PDF, or no items): let it fill. */
 .ys-doc-grid > :only-child { grid-column: 1 / -1; }
 
@@ -323,6 +326,7 @@ body.admin-bar .ys-index { top: 100px; }
 .ys-doc__fallback a { color: var(--coral-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .ys-doc__foot {
+	margin-top: auto;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -355,14 +359,19 @@ body.admin-bar .ys-index { top: 100px; }
 .ys-toc li {
 	display: grid;
 	grid-template-columns: 26px minmax(0, 1fr);
-	gap: 12px;
+	grid-template-rows: auto auto;
+	column-gap: 12px;
+	align-items: start;
 	padding: 14px 0;
 	border-top: 1px solid var(--line);
 	counter-increment: ys-toc;
 }
 .ys-toc li:first-child { border-top: 0; padding-top: 6px; }
+/* The number sits beside both lines; the title and its line share column 2. */
 .ys-toc li::before {
 	content: counter(ys-toc, decimal-leading-zero);
+	grid-column: 1;
+	grid-row: 1 / span 2;
 	font-size: 11px;
 	font-weight: 800;
 	letter-spacing: .1em;
@@ -370,6 +379,8 @@ body.admin-bar .ys-index { top: 100px; }
 	color: var(--coral-deep);
 }
 .ys-toc strong {
+	grid-column: 2;
+	grid-row: 1;
 	display: block;
 	font-family: var(--f-display);
 	font-weight: 600;
@@ -378,6 +389,8 @@ body.admin-bar .ys-index { top: 100px; }
 	color: var(--ink);
 }
 .ys-toc span {
+	grid-column: 2;
+	grid-row: 2;
 	display: block;
 	margin-top: 4px;
 	font-size: 13.5px;
