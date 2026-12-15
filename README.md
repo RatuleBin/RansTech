@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.18.0 (see `style.css`)
+- **Version:** 1.18.1 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -317,6 +317,10 @@ automatically.
 The header logo (`assets/images/logo.png`), favicon, and the `/about/` page link
 are theme files and paths rather than admin settings. Edit `header.php` to change
 the navigation, and replace `assets/images/` to rebrand.
+
+The header carries four links: About, Services, Voice AI and Case Studies.
+Tools and FAQs are reached from the footer (Free Tools, FAQs), the homepage
+sections and the page bodies, so they are not repeated in the header.
 
 ## Development notes
 
