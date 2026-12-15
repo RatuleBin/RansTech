@@ -28,6 +28,8 @@ $ys_faqs      = function_exists( 'ranstech_youtube_seo_faqs' ) ? ranstech_youtub
 $ys_pdf       = function_exists( 'ranstech_youtube_seo_portfolio_url' ) ? ranstech_youtube_seo_portfolio_url() : '';
 $ys_embed     = function_exists( 'ranstech_youtube_seo_portfolio_embed' ) ? ranstech_youtube_seo_portfolio_embed() : '';
 $ys_booking   = ranstech_booking_url();
+$ys_email     = get_theme_mod( 'ranstech_contact_email', 'ratul@ranstechdigital.com' );
+$ys_whatsapp  = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'https://wa.me/8801575115472' ) );
 
 $ys_headline = __( 'YouTube SEO that gets your videos found and watched', 'ranstech-digital' );
 $ys_lede     = __( 'Titles, tags, descriptions, thumbnails and the first thirty seconds decide whether YouTube shows your video, and whether anyone stays. We fix what YouTube reads, then promote the videos that earn it.', 'ranstech-digital' );
@@ -98,14 +100,14 @@ $ys_engagements = array(
 		'Month to month',
 		'Packaging for every upload, playlist and channel-page upkeep, promotion planning and a monthly report. Worth it if you publish at least twice a month.',
 		'Talk to us',
-		'#contact',
+		'#book',
 	),
 	array(
 		'Ads and promotion',
 		'Campaign based',
 		'YouTube Ads and social promotion for the videos that already hold attention, with targeting and budget agreed together before anything is spent.',
 		'Talk to us',
-		'#contact',
+		'#book',
 	),
 );
 
@@ -335,9 +337,22 @@ $ys_index = array(
 		</section>
 	<?php endif; ?>
 
-	<?php get_template_part( 'template-parts/cta-band' ); ?>
-
-	<?php get_template_part( 'template-parts/contact-form' ); ?>
+	<section class="ys-close" id="book">
+		<div class="container">
+			<div class="ys-close__panel" data-reveal>
+				<p class="eyebrow"><?php esc_html_e( 'NEXT STEP', 'ranstech-digital' ); ?></p>
+				<h2><?php esc_html_e( 'Start with the audit.', 'ranstech-digital' ); ?></h2>
+				<p class="ys-close__copy"><?php esc_html_e( 'Send the channel and what you want to change. You get the diagnosis in writing, including the parts your own team could fix without us.', 'ranstech-digital' ); ?></p>
+				<div class="ys-close__actions">
+					<a class="button" href="<?php echo esc_url( $ys_booking ); ?>"><?php esc_html_e( 'Book a free channel audit', 'ranstech-digital' ); ?></a>
+					<a class="ys-close__link" href="<?php echo esc_url( 'mailto:' . $ys_email ); ?>"><?php echo esc_html( $ys_email ); ?></a>
+					<?php if ( $ys_whatsapp ) : ?>
+						<a class="ys-close__link" href="<?php echo esc_url( $ys_whatsapp ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp', 'ranstech-digital' ); ?></a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	</section>
 </main>
 
 <?php

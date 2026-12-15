@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.15.0 (see `style.css`)
+- **Version:** 1.16.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -241,6 +241,11 @@ one service, its own URL, its own title and description, and its own proof.
 - **The jump bar tracks the reader:** `main.js` marks the section in view with
   `.is-current` and `aria-current="true"`, using `rootMargin` to match the two
   sticky bars.
+- **The page closes on its own next step:** a dark panel (`#book`) with the
+  booking button, the contact email and WhatsApp. It does not print the
+  homepage contact form (`template-parts/contact-form.php`), which asked
+  generic questions this page had already answered; the two "Talk to us"
+  offers point at `#book`.
 
 ### No decorative characters in the copy
 
