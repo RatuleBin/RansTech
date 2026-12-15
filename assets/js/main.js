@@ -71,6 +71,35 @@
 		}
 	}
 
+	/* ---------- Jump navigation (the YouTube SEO page) ---------- */
+	/*
+	 * The bar is sticky, so it also has to say where the reader is. Same idea as
+	 * the header links above, but on its own nav and with aria-current="true"
+	 * for assistive tech, not just a colour.
+	 */
+	var jump = document.querySelector('.ys-index');
+	if (jump && 'IntersectionObserver' in window) {
+		var spots = [];
+		Array.prototype.slice.call(jump.querySelectorAll('a[href^="#"]')).forEach(function (a) {
+			var el = document.getElementById(a.getAttribute('href').slice(1));
+			if (el) { spots.push({ a: a, el: el }); }
+		});
+		if (spots.length) {
+			var spyJump = new IntersectionObserver(function (entries) {
+				entries.forEach(function (e) {
+					if (!e.isIntersecting) { return; }
+					spots.forEach(function (s) {
+						var on = s.el === e.target;
+						s.a.classList.toggle('is-current', on);
+						if (on) { s.a.setAttribute('aria-current', 'true'); }
+						else { s.a.removeAttribute('aria-current'); }
+					});
+				});
+			}, { rootMargin: '-140px 0px -55% 0px' });
+			spots.forEach(function (s) { spyJump.observe(s.el); });
+		}
+	}
+
 	/* ---------- Scroll reveal ---------- */
 	/*
 	 * [data-reveal] starts at opacity 0, so if this never runs the text is

@@ -222,40 +222,69 @@ $ys_index = array(
 				<p><?php esc_html_e( 'The portfolio is the original PDF we send to channel owners. The screenshots come from YouTube Studio, with the numbers as the channel showed them at the time.', 'ranstech-digital' ); ?></p>
 			</div>
 
-			<?php if ( $ys_portfolio ) : ?>
-				<ul class="ys-proof">
-					<?php foreach ( $ys_portfolio as $item ) : ?>
-						<li class="ys-proof__item">
-							<strong><?php echo wp_kses_post( $item[0] ); ?></strong>
-							<p><?php echo esc_html( $item[1] ); ?></p>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
-
-			<?php if ( $ys_pdf ) : ?>
-				<div class="ys-portfolio__actions">
-					<a class="button" href="<?php echo esc_url( $ys_pdf ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Open the full portfolio (PDF)', 'ranstech-digital' ); ?>
-					</a>
-					<p class="ys-note"><?php esc_html_e( 'Opens Google Drive in a new tab. The file is about 7 MB, so it is a slower download on mobile data.', 'ranstech-digital' ); ?></p>
-				</div>
-
-				<?php if ( $ys_embed ) : ?>
-					<details class="ys-embed">
-						<summary><?php esc_html_e( 'Preview the portfolio on this page', 'ranstech-digital' ); ?><span class="fc-plus" aria-hidden="true"></span></summary>
-						<div class="ys-embed__frame">
-							<iframe
-								src="<?php echo esc_url( $ys_embed ); ?>"
-								title="<?php esc_attr_e( 'YouTube SEO portfolio (PDF, Google Drive)', 'ranstech-digital' ); ?>"
-								loading="lazy"
-								referrerpolicy="no-referrer"
-								allow="autoplay"
-								allowfullscreen></iframe>
+			<div class="ys-doc-grid">
+				<?php if ( $ys_pdf ) : ?>
+					<div class="ys-doc">
+						<div class="ys-doc__head">
+							<p class="ys-doc__kind"><span class="ys-doc__badge"><?php esc_html_e( 'PDF', 'ranstech-digital' ); ?></span><?php esc_html_e( 'YouTube SEO portfolio', 'ranstech-digital' ); ?></p>
+							<p class="ys-doc__meta">
+								<?php esc_html_e( 'Six proof areas', 'ranstech-digital' ); ?>
+								<span class="rt-sep" aria-hidden="true"></span>
+								<?php esc_html_e( 'About 7 MB', 'ranstech-digital' ); ?>
+							</p>
 						</div>
-					</details>
+
+						<?php if ( $ys_embed ) : ?>
+							<details class="ys-doc__preview">
+								<summary>
+									<span class="ys-doc__summary">
+										<strong><?php esc_html_e( 'Preview the portfolio here', 'ranstech-digital' ); ?></strong>
+										<span><?php esc_html_e( 'Opens the Google Drive viewer inside this panel, so you can read it without leaving the page.', 'ranstech-digital' ); ?></span>
+									</span>
+									<span class="fc-plus" aria-hidden="true"></span>
+								</summary>
+								<div class="ys-doc__frame">
+									<iframe
+										src="<?php echo esc_url( $ys_embed ); ?>"
+										title="<?php esc_attr_e( 'YouTube SEO portfolio (PDF, Google Drive)', 'ranstech-digital' ); ?>"
+										loading="lazy"
+										referrerpolicy="no-referrer"
+										allow="autoplay"
+										allowfullscreen></iframe>
+									<p class="ys-doc__fallback">
+										<?php
+										printf(
+											/* translators: %s: link that opens the portfolio PDF in Google Drive. */
+											esc_html__( 'If the viewer stays blank, the file is not allowing itself to be embedded. %s.', 'ranstech-digital' ),
+											'<a href="' . esc_url( $ys_pdf ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open it in Google Drive', 'ranstech-digital' ) . '</a>'
+										);
+										?>
+									</p>
+								</div>
+							</details>
+						<?php endif; ?>
+
+						<div class="ys-doc__foot">
+							<a class="button" href="<?php echo esc_url( $ys_pdf ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open in Google Drive', 'ranstech-digital' ); ?></a>
+							<p class="ys-note"><?php esc_html_e( 'Opens in a new tab, where it can be zoomed or saved. On mobile data the 7 MB file is a slow download, so the preview above is usually the quicker read.', 'ranstech-digital' ); ?></p>
+						</div>
+					</div>
 				<?php endif; ?>
-			<?php endif; ?>
+
+				<?php if ( $ys_portfolio ) : ?>
+					<div class="ys-doc__contents">
+						<p class="ys-doc__label"><?php esc_html_e( 'What it covers', 'ranstech-digital' ); ?></p>
+						<ol class="ys-toc">
+							<?php foreach ( $ys_portfolio as $item ) : ?>
+								<li>
+									<strong><?php echo wp_kses_post( $item[0] ); ?></strong>
+									<span><?php echo esc_html( $item[1] ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ol>
+					</div>
+				<?php endif; ?>
+			</div>
 		</div>
 	</section>
 

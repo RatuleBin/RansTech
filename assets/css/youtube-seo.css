@@ -133,7 +133,8 @@
 	transition: color .2s ease, border-color .2s ease;
 }
 .ys-index a:hover,
-.ys-index a:focus-visible { color: var(--ink); border-bottom-color: var(--coral); }
+.ys-index a:focus-visible,
+.ys-index a.is-current { color: var(--ink); border-bottom-color: var(--coral); }
 body.admin-bar .ys-index { top: 100px; }
 
 /* ---------- Section headings ---------- */
@@ -204,59 +205,186 @@ body.admin-bar .ys-index { top: 100px; }
 
 /* ---------- Portfolio ---------- */
 .ys-portfolio { background: var(--paper); }
-.ys-proof {
+
+/*
+ * The portfolio is one document, so it is laid out as one: the PDF on the
+ * left with its own viewer, and its contents on the right. The viewer is a
+ * <details> because the file is 7 MB; nothing is fetched until it is opened.
+ */
+.ys-doc-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-	gap: 18px;
-	margin: 36px 0 0;
-	padding: 0;
-	list-style: none;
-	counter-reset: ys-proof;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+	gap: 26px;
+	align-items: start;
+	margin-top: 36px;
 }
-.ys-proof__item {
-	position: relative;
-	padding: 26px 24px 24px;
+/* Only one of the two panels exists (no PDF, or no items): let it fill. */
+.ys-doc-grid > :only-child { grid-column: 1 / -1; }
+
+.ys-doc {
 	border: 1px solid var(--line);
-	border-radius: var(--r-md);
+	border-radius: var(--r-lg);
 	background: #fff;
 	box-shadow: var(--shadow-sm);
-	counter-increment: ys-proof;
-	transition: transform .3s var(--ease), box-shadow .3s ease;
+	overflow: hidden;
 }
-.ys-proof__item:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-.ys-proof__item::before {
-	content: counter(ys-proof, decimal-leading-zero);
-	display: block;
-	margin-bottom: 10px;
-	font-family: var(--f-body);
+.ys-doc__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 22px;
+	border-bottom: 1px solid var(--line);
+	background: var(--paper);
+}
+.ys-doc__kind {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
 	font-weight: 800;
-	font-size: 11px;
-	letter-spacing: .14em;
-	color: var(--coral-deep);
+	font-size: 12.5px;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--ink);
 }
-.ys-proof__item strong {
+.ys-doc__badge {
+	display: inline-grid;
+	place-items: center;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: var(--coral);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: .1em;
+}
+.ys-doc__meta {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--muted);
+}
+
+.ys-doc__preview summary {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 22px;
+	cursor: pointer;
+	list-style: none;
+	border-bottom: 1px solid transparent;
+	transition: background .2s ease, border-color .2s ease;
+}
+.ys-doc__preview summary:hover { background: #f7fbfc; }
+.ys-doc__preview summary::-webkit-details-marker { display: none; }
+.ys-doc__preview[open] summary { border-bottom-color: var(--line); background: #f7fbfc; }
+.ys-doc__summary { min-width: 0; }
+.ys-doc__summary strong {
 	display: block;
 	font-family: var(--f-display);
 	font-weight: 600;
-	font-size: 19px;
-	line-height: 1.3;
-	letter-spacing: -.01em;
+	font-size: 17px;
 	color: var(--ink);
 }
-.ys-proof__item p {
-	margin-top: 10px;
-	font-size: 15px;
+.ys-doc__summary span {
+	display: block;
+	margin-top: 3px;
+	font-size: 13.5px;
+	line-height: 1.55;
+	color: var(--muted);
+}
+.ys-doc__preview summary .fc-plus {
+	width: 14px;
+	height: 14px;
+	margin-left: auto;
+	color: var(--coral);
+	transition: transform .25s var(--ease);
+}
+.ys-doc__preview[open] summary .fc-plus { transform: rotate(45deg); }
+
+.ys-doc__frame { padding: 22px; }
+.ys-doc__frame iframe {
+	display: block;
+	width: 100%;
+	height: clamp(460px, 66vh, 720px);
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: var(--mist);
+}
+
+.ys-doc__fallback {
+	margin: 14px 0 0;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--muted);
+}
+.ys-doc__fallback a { color: var(--coral-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.ys-doc__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 22px;
+	border-top: 1px solid var(--line);
+}
+.ys-doc__foot .ys-note { flex: 1 1 260px; }
+
+.ys-doc__contents {
+	padding: 26px 24px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	background: #fff;
+	box-shadow: var(--shadow-sm);
+}
+.ys-doc__label {
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--coral-deep);
+}
+.ys-toc {
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: ys-toc;
+}
+.ys-toc li {
+	display: grid;
+	grid-template-columns: 26px minmax(0, 1fr);
+	gap: 12px;
+	padding: 14px 0;
+	border-top: 1px solid var(--line);
+	counter-increment: ys-toc;
+}
+.ys-toc li:first-child { border-top: 0; padding-top: 6px; }
+.ys-toc li::before {
+	content: counter(ys-toc, decimal-leading-zero);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .1em;
+	line-height: 1.7;
+	color: var(--coral-deep);
+}
+.ys-toc strong {
+	display: block;
+	font-family: var(--f-display);
+	font-weight: 600;
+	font-size: 15.5px;
+	line-height: 1.35;
+	color: var(--ink);
+}
+.ys-toc span {
+	display: block;
+	margin-top: 4px;
+	font-size: 13.5px;
 	line-height: 1.6;
 	color: var(--muted);
 }
 
-.ys-portfolio__actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 18px;
-	margin-top: 34px;
-}
 .ys-note {
 	margin: 0;
 	max-width: 52ch;
@@ -266,45 +394,6 @@ body.admin-bar .ys-index { top: 100px; }
 }
 .ys-note a { color: var(--coral-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ys-note--center { max-width: 70ch; margin: 26px auto 0; text-align: center; }
-
-/* Embedded Drive preview: closed by default, so the 7 MB PDF is only fetched
-   when somebody asks for it. */
-.ys-embed {
-	margin-top: 26px;
-	padding: 0 22px;
-	border: 1px solid var(--line);
-	border-radius: var(--r-md);
-	background: #fff;
-}
-.ys-embed summary {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 16px;
-	padding: 18px 0;
-	cursor: pointer;
-	list-style: none;
-	font-family: var(--f-display);
-	font-weight: 600;
-	font-size: 17px;
-	color: var(--ink);
-}
-.ys-embed summary::-webkit-details-marker { display: none; }
-.ys-embed summary .fc-plus {
-	width: 14px;
-	height: 14px;
-	color: var(--coral);
-	transition: transform .25s var(--ease);
-}
-.ys-embed[open] summary .fc-plus { transform: rotate(45deg); }
-.ys-embed__frame { padding: 0 0 22px; }
-.ys-embed__frame iframe {
-	width: 100%;
-	height: clamp(420px, 70vh, 760px);
-	border: 1px solid var(--line);
-	border-radius: var(--r-sm);
-	background: var(--mist);
-}
 
 /* ---------- How to start ---------- */
 .ys-start { background: var(--mist); }
@@ -347,6 +436,7 @@ body.admin-bar .ys-index { top: 100px; }
 }
 @media (max-width: 900px) {
 	.ys-hero { padding: 72px 0 54px; }
+	.ys-doc-grid { grid-template-columns: 1fr; }
 	.ys-grid-3 { grid-template-columns: 1fr; }
 	.ys-index a { padding: 14px 11px; font-size: 13px; }
 }
@@ -359,7 +449,8 @@ body.admin-bar .ys-index { top: 100px; }
 	.ys-hero__actions .button { width: 100%; justify-content: center; }
 	.ys-hero__facts li { font-size: 12px; }
 	.ys-grid-4 { grid-template-columns: 1fr; }
-	.ys-portfolio__actions .button { width: 100%; justify-content: center; }
-	.ys-embed { padding: 0 16px; }
-	.ys-embed__frame iframe { height: 60vh; }
+	.ys-doc__frame { padding: 14px; }
+	.ys-doc__frame iframe { height: 62vh; }
+	.ys-doc__foot .button { width: 100%; justify-content: center; }
+	.ys-doc__head, .ys-doc__preview summary, .ys-doc__foot { padding-left: 16px; padding-right: 16px; }
 }

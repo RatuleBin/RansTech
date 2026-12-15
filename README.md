@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.14.0 (see `style.css`)
+- **Version:** 1.15.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -231,6 +231,16 @@ one service, its own URL, its own title and description, and its own proof.
 - **Cards:** every card on this page is a `.service-card.ys-card` with a
   CSS-drawn top rule (`::after`). There are no inline colours and no `<i>` bars,
   so a new card looks like the others without any extra markup.
+- **The portfolio is one document, and is laid out as one:** a panel with a
+  header (PDF badge, what it is, size), the Drive viewer behind a `<details>`
+  toggle so the 7 MB file is only fetched when asked for, and a footer with the
+  "Open in Google Drive" button. Beside it, `What it covers` is a numbered
+  contents list built from the same `ranstech_youtube_seo_portfolio_items()`
+  array as the panel, so the two cannot disagree. With only one of the two
+  panels present (no PDF, or no items) the remaining one fills the row.
+- **The jump bar tracks the reader:** `main.js` marks the section in view with
+  `.is-current` and `aria-current="true"`, using `rootMargin` to match the two
+  sticky bars.
 
 ### No decorative characters in the copy
 
