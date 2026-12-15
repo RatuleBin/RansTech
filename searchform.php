@@ -3,8 +3,8 @@
  * Search form.
  *
  * Used by get_search_form() on the blog index, archives, search results and the
- * 404 page. The label is visible to screen readers and the button carries a
- * text label as well as the icon, so the form works with no CSS and no JS.
+ * 404 page. The label is visible to screen readers and the button says
+ * "Search", so the form works with no CSS and no JS.
  *
  * @package ranstech-digital
  */

@@ -139,7 +139,7 @@ if ( $cats_n > 1 ) {
 				<p class="cs-none">No case studies in this category yet.</p>
 
 				<div class="cs-top-wrap">
-					<a class="cs-top" href="#top">&uarr; Back to top</a>
+					<a class="cs-top" href="#top">Back to top</a>
 				</div>
 			<?php endif; ?>
 

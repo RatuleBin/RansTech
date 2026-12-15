@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.16.0 (see `style.css`)
+- **Version:** 1.17.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -258,8 +258,8 @@ copy, in a translation file or in a search result:
 | `✓` in `[check-list]` | `.check-list li::before` background image |
 | `↓` between workflow steps | a gradient connector line |
 | `+` in FAQ and embed toggles | `.fc-plus`, rotated 45° when open |
-| `★` `☆` in `[rgp_reviews]` | `.rgp-star` shapes, `role=\"img\"` + `aria-label` |
-| `▶` / `■` on the audio buttons | CSS triangles from `.is-playing` |
+| `★` `☆` in `[rgp_reviews]` and the reviews slider | `.rgp-star` / `.t-stars i` shapes, `role=\"img\"` + `aria-label` |
+| `▶` / `■` on the audio buttons and the case study call replay | CSS triangles from `.is-playing` |
 | `×` on the announcement bar | two CSS bars |
 | `→` after a link or button | removed; the label carries the meaning |
 | `·` between meta items | `.rt-sep`, a 3px dot |

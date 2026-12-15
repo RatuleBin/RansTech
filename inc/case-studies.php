@@ -155,7 +155,7 @@ function ranstech_render_call_replay() {
 
 	$html .= '<div class="cs-call__controls">';
 	$html .= '<button type="button" class="cs-call__play" data-cs-play>'
-		. '<span class="cs-call__playicon" aria-hidden="true">&#9654;</span>'
+		. '<span class="cs-call__playicon" aria-hidden="true"></span>'
 		. '<span data-cs-playlabel>' . ( $has_audio ? 'Play the call' : 'Read as a sequence' ) . '</span>'
 		. '</button>';
 	$html .= '<p class="cs-call__status" role="status" aria-live="polite" data-cs-status></p>';

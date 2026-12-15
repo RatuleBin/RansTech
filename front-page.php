@@ -349,7 +349,7 @@ get_header();
 									<span class="t-slide__mark" aria-hidden="true">&ldquo;</span>
 									<?php $chip = ! empty( $t[4] ) ? $t[4] : ( $takeaways[ $t[1] ] ?? '' ); ?>
 									<?php if ( $chip ) : ?><p class="t-chip"><?php echo esc_html( $chip ); ?></p><?php endif; ?>
-									<div class="t-stars" role="img" aria-label="5 out of 5 stars"><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i><i>&#9733;</i></div>
+									<div class="t-stars" role="img" aria-label="5 out of 5 stars"><i></i><i></i><i></i><i></i><i></i></div>
 									<blockquote><p><?php echo esc_html( $t[0] ); ?></p></blockquote>
 									<?php if ( ! empty( $t[3] ) ) : ?>
 										<p class="t-slide__moment"><span>THE MOMENT IT CLICKED</span><?php echo esc_html( $t[3] ); ?></p>
@@ -377,7 +377,7 @@ get_header();
 					</div>
 					<div class="t-controls">
 						<button type="button" class="t-arrow" data-t-prev aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-						<div class="t-dots" data-t-dots role="tablist" aria-label="Choose review"></div>
+						<div class="t-dots" data-t-dots role="group" aria-label="Choose review"></div>
 						<button type="button" class="t-arrow" data-t-next aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 						<button type="button" class="t-pause" data-t-pause aria-pressed="false" aria-label="Pause auto-play"><span class="t-pause__glyph" aria-hidden="true"></span></button>
 					</div>

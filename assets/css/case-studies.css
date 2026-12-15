@@ -488,6 +488,14 @@
 	background: linear-gradient(180deg, var(--paper) 70%, rgba(248, 252, 252, 0));
 	transition: box-shadow .25s var(--ease);
 }
+/* Logged-in visitors: the header already sits 32px down, so these do too. */
+body.admin-bar .cs-filter { top: 108px; }
+body.admin-bar .cs-single__side { top: 128px; }
+@media (max-width: 782px) {
+	body.admin-bar .cs-filter { top: 122px; }
+	body.admin-bar .cs-single__side { top: 142px; }
+}
+
 .cs-filter.is-stuck { box-shadow: 0 10px 24px -18px rgba(5, 42, 60, .5); }
 
 /* Card numbers read as a list, not decoration. */
@@ -535,6 +543,7 @@
 
 @media (max-width: 680px) {
 	.cs-filter { top: 68px; }
+	body.admin-bar .cs-filter { top: 114px; }
 }
 
 /* ---------- Empty state ---------- */
@@ -831,7 +840,16 @@
 .cs-call__play:hover { background: var(--coral-hi); transform: translateY(-2px); }
 .cs-call__play:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .cs-call__play[aria-pressed="true"] { background: #052a3c; color: #fff; }
-.cs-call__playicon { font-size: 13px; }
+.cs-call__playicon { position: relative; display: block; flex: none; width: 10px; height: 12px; }
+.cs-call__playicon::before {
+	content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+	width: 0; height: 0; border-left: 9px solid currentColor;
+	border-top: 6px solid transparent; border-bottom: 6px solid transparent;
+}
+.cs-call.is-playing .cs-call__playicon::before {
+	width: 3px; height: 11px; border: 0; border-radius: 1px; background: currentColor;
+	box-shadow: 6px 0 0 currentColor; transform: translate(-4.5px, -50%);
+}
 .cs-call__status { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
 
 .cs-flow {

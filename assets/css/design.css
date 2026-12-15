@@ -471,13 +471,20 @@ a { transition: color .2s ease; }
 	-webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .t-proof strong { color: #fff; font-weight: 800; }
-.t-stars { color: var(--sand); letter-spacing: 3px; font-size: 17px; line-height: 1; text-shadow: 0 0 14px rgba(231, 169, 84, .45); }
+.t-stars {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	color: var(--sand);
+	line-height: 1;
+	filter: drop-shadow(0 0 8px rgba(231, 169, 84, .45));
+}
 
 /* ---------- Review slider ---------- */
 .t-slider { --t-w: 400px; position: relative; margin: 56px auto 0; max-width: 1280px; }
 .t-viewport {
 	overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none;
-	padding: 44px 0 56px; cursor: grab; outline: none; overscroll-behavior-x: contain;
+	padding: 44px 0 56px; cursor: grab; overscroll-behavior-x: contain;
 	-webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
 }
 .t-viewport::-webkit-scrollbar { display: none; }
@@ -539,8 +546,19 @@ a { transition: color .2s ease; }
 .t-pause[aria-pressed="true"] .t-pause__glyph::before,
 .t-pause[aria-pressed="true"] .t-pause__glyph::after { content: none; }
 .t-arrow:focus-visible, .t-dot:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }
+.t-viewport:focus-visible { outline: 2px solid var(--sand); outline-offset: 6px; border-radius: var(--r-lg); }
 .t-dots { display: flex; align-items: center; gap: 10px; }
-.t-dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, .28); transition: width .4s var(--ease), background .3s ease; }
+.t-dot {
+	position: relative;
+	width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+	background: rgba(255, 255, 255, .28); transition: width .4s var(--ease), background .3s ease;
+}
+/* A 10px dot is a 10px target; this gives it a 34px one without changing it. */
+.t-dot::after {
+	content: ""; position: absolute; top: 50%; left: 50%;
+	width: 34px; height: 34px; border-radius: 50%;
+	transform: translate(-50%, -50%);
+}
 .t-dot:hover { background: rgba(255, 255, 255, .55); }
 .t-dot.is-active { width: 34px; background: linear-gradient(90deg, var(--coral), var(--sand)); }
 .t-progress { width: min(220px, 60%); height: 3px; margin: 22px auto 0; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
@@ -662,7 +680,7 @@ footer.site-footer { background: linear-gradient(180deg, #05293a 0%, #031c28 100
 	align-self: flex-start; position: relative; margin: 6px 0 14px; padding: 6px 13px; border-radius: 999px; font-weight: 800; font-size: 12px; letter-spacing: .02em;
 	color: var(--ink); background: linear-gradient(90deg, var(--sand), #f1c37e); box-shadow: 0 6px 16px rgba(231, 169, 84, .25);
 }
-.t-stars i { display: inline-block; font-style: normal; }
+.t-stars i { display: block; width: 14px; height: 14px; background: currentColor; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .t-slide.is-active .t-stars i { animation: t-star .55s var(--ease) both; }
 .t-slide.is-active .t-stars i:nth-child(2) { animation-delay: .07s; }
 .t-slide.is-active .t-stars i:nth-child(3) { animation-delay: .14s; }

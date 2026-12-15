@@ -164,7 +164,7 @@
 
 		var dots = real.map(function (s, i) {
 			var d = document.createElement('button');
-			d.type = 'button'; d.className = 't-dot'; d.setAttribute('role', 'tab');
+			d.type = 'button'; d.className = 't-dot';
 			d.setAttribute('aria-label', 'Go to review ' + (i + 1));
 			d.addEventListener('click', function () { goTo(base + i); });
 			dotsWrap.appendChild(d);
@@ -175,7 +175,12 @@
 			current = k;
 			if (counter) { counter.textContent = ((((k % n) + n) % n) + 1) + ' / ' + n; }
 			all.forEach(function (s, x) { s.classList.toggle('is-active', x === k); });
-			dots.forEach(function (d, x) { var on = x === ((k % n) + n) % n; d.classList.toggle('is-active', on); d.setAttribute('aria-selected', on ? 'true' : 'false'); });
+			dots.forEach(function (d, x) {
+				var on = x === ((k % n) + n) % n;
+				d.classList.toggle('is-active', on);
+				/* Buttons in a group, so aria-current, not aria-selected. */
+				if (on) { d.setAttribute('aria-current', 'true'); } else { d.removeAttribute('aria-current'); }
+			});
 		}
 		function offsetFor(k) { var s = all[k]; return s.offsetLeft - (viewport.clientWidth - s.offsetWidth) / 2; }
 		function jump(k) {
