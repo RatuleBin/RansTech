@@ -115,7 +115,7 @@ function ranstech_render_call_replay() {
 		$clip = ( $clips && isset( $clips[ $index ][1 ] ) ) ? $clips[ $index ][1] : '';
 		$data[] = array( 'clip' => $clip );
 		$lines .= '<li class="cs-call__line cs-call__line--' . esc_attr( $who ) . '" data-line="' . (int) $index . '">'
-			. '<span class="cs-call__who">' . ( 'ai' === $who ? 'AVA · AI RECEPTIONIST' : 'CALLER' ) . '</span>'
+			. '<span class="cs-call__who">' . ( 'ai' === $who ? 'AVA<span class="rt-sep" aria-hidden="true"></span>AI RECEPTIONIST' : 'CALLER' ) . '</span>'
 			. '<span class="cs-call__text">' . esc_html( $text ) . '</span>'
 			. '</li>';
 	}
@@ -738,7 +738,7 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 
 	$byline = array_filter( array( $cs['client'], $cs['sector'] ) );
 	if ( $byline ) {
-		$html .= '<p class="cs-card__client">' . esc_html( implode( ' · ', $byline ) ) . '</p>';
+		$html .= '<p class="cs-card__client">' . implode( '<span class="rt-sep" aria-hidden="true"></span>', array_map( 'esc_html', $byline ) ) . '</p>';
 	}
 
 	$facts = array();
@@ -752,7 +752,7 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 		$facts[] = $cs['date'];
 	}
 	if ( $facts ) {
-		$html .= '<p class="cs-card__time">' . esc_html( implode( ' · ', $facts ) ) . '</p>';
+		$html .= '<p class="cs-card__time">' . implode( '<span class="rt-sep" aria-hidden="true"></span>', array_map( 'esc_html', $facts ) ) . '</p>';
 	}
 
 	if ( '' !== $cs['excerpt'] ) {
@@ -770,7 +770,7 @@ function ranstech_render_case_study( $cs, $index = 1, $featured = false ) {
 	if ( '' !== $url ) {
 		$html .= '<p class="cs-card__more-wrap"><a class="cs-card__more" href="' . esc_url( $url ) . '">'
 			. esc_html__( 'Read the case study', 'ranstech-digital' )
-			. ' <span aria-hidden="true">&rarr;</span></a></p>';
+			. '</a></p>';
 	}
 
 	$html .= '</div>';

@@ -46,7 +46,7 @@ $tool_count = count( $tools );
 					<h1 class="tl-hero__title"><?php echo esc_html( $headline ); ?></h1>
 					<p class="tl-hero__lede"><?php echo esc_html( $lede ); ?></p>
 					<p class="tl-hero__actions">
-						<a class="button" href="#tools"><?php esc_html_e( 'Browse the tools', 'ranstech-digital' ); ?> &darr;</a>
+						<a class="button" href="#tools"><?php esc_html_e( 'Browse the tools', 'ranstech-digital' ); ?></a>
 						<a class="tl-hero__link" href="<?php echo esc_url( ranstech_booking_url() ); ?>"><?php esc_html_e( 'Want one built for you?', 'ranstech-digital' ); ?></a>
 					</p>
 				</div>
@@ -120,7 +120,7 @@ $tool_count = count( $tools );
 								<div class="tl-card__actions">
 									<?php if ( $is_ok ) : ?>
 										<a class="button tl-download" href="<?php echo esc_url( $tool['url'] ); ?>" rel="nofollow">
-											<span class="tl-download__icon" aria-hidden="true">&darr;</span>
+											<span class="tl-download__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg></span>
 											<?php esc_html_e( 'Download', 'ranstech-digital' ); ?>
 										</a>
 									<?php else : ?>

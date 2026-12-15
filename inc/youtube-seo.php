@@ -194,7 +194,7 @@ function ranstech_youtube_seo_portfolio_items() {
 		),
 		array(
 			'YouTube Ads campaigns',
-			'Paid reach used to seed a video that already holds attention — never to hide one that does not.',
+			'Paid reach used to seed a video that already holds attention, never to hide one that does not.',
 		),
 		array(
 			'Video promotion',
@@ -224,11 +224,11 @@ function ranstech_youtube_seo_faqs() {
 		),
 		array(
 			'Do you need my channel login?',
-			'Not for the audit — public data and screenshots are enough. For the work itself we ask for channel-manager access, which you can revoke at any time. We never ask for your password.',
+			'Not for the audit. Public data and screenshots are enough. For the work itself we ask for channel-manager access, which you can revoke at any time. We never ask for your password.',
 		),
 		array(
 			'Can you help a channel get monetized?',
-			'Yes, where the channel qualifies: we check watch hours and policy risk, fix what would get an application rejected, and explain the parts that are outside anyone\'s control. We do not buy subscribers, views or watch time — that is what gets channels terminated.',
+			'Yes, where the channel qualifies: we check watch hours and policy risk, fix what would get an application rejected, and explain the parts that are outside anyone\'s control. We do not buy subscribers, views or watch time; that is what gets channels terminated.',
 		),
 		array(
 			'Do you run YouTube Ads as well?',

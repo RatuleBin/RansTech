@@ -211,12 +211,12 @@
       var clips = []; try { clips = JSON.parse(b.getAttribute('data-clips') || '[]'); } catch (e) {}
       var audio = null, playing = false;
 
-      function setLabel(t) { b.textContent = t; }
+      function setLabel(t, on) { b.textContent = t; b.classList.toggle('is-playing', !!on); }
 
       function stopClips() {
         playing = false;
         if (audio) { audio.onended = null; audio.onerror = null; try { audio.pause(); } catch (e) {} }
-        setLabel('\u25B6 Play sample call');
+        setLabel('Play sample call', false);
       }
 
       function playClip(i) {
@@ -235,17 +235,17 @@
         if (clips.length) {
           if (playing) { stopClips(); return; }
           playing = true;
-          setLabel('\u25A0 Stop');
+          setLabel('Stop', true);
           playClip(0);
           return;
         }
-        if (!('speechSynthesis' in window)) { setLabel('Audio not supported here'); return; }
-        if (speechSynthesis.speaking) { speechSynthesis.cancel(); setLabel('\u25B6 Play sample call'); return; }
-        setLabel('\u25A0 Stop');
+        if (!('speechSynthesis' in window)) { setLabel('Audio not supported here', false); return; }
+        if (speechSynthesis.speaking) { speechSynthesis.cancel(); setLabel('Play sample call', false); return; }
+        setLabel('Stop', true);
         lines.forEach(function (l, i) {
           var u = new SpeechSynthesisUtterance(l.slice(2));
           u.pitch = l.charAt(0) === 'A' ? 1.15 : 0.8; u.rate = 1;
-          if (i === lines.length - 1) { u.onend = function () { setLabel('\u25B6 Play sample call'); }; }
+          if (i === lines.length - 1) { u.onend = function () { setLabel('Play sample call', false); }; }
           speechSynthesis.speak(u);
         });
       });

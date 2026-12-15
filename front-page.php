@@ -12,7 +12,7 @@ $services = array(
 
 $benefits = array(
 	array( '01', 'More time for real work', 'Routine calls, data entry, follow-ups and handoffs happen automatically, so your team can focus on customers.' ),
-	array( '02', 'Faster customer response', 'Every enquiry gets an immediate, consistent response—even after hours or while your team is on the job.' ),
+	array( '02', 'Faster customer response', 'Every enquiry gets an immediate, consistent response, even after hours or while your team is on the job.' ),
 	array( '03', 'Fewer missed opportunities', 'Lead details are captured, qualified and routed into your CRM before interest has time to cool.' ),
 	array( '04', 'A clearer operation', 'Connected tools create one reliable view of every customer, task and next step across the business.' ),
 );
@@ -115,7 +115,7 @@ get_header();
 				<p class="hero-copy">Connect your tools, automate repetitive work and turn everyday customer interactions into connected workflows.</p>
 				<div class="button-row">
 					<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
-					<a class="button button-dark" href="#services">Explore Our Services <span aria-hidden="true">↓</span></a>
+					<a class="button button-dark" href="#services">Explore Our Services</a>
 				</div>
 				<ul class="hero-proof">
 					<li>Since 2020</li>
@@ -214,10 +214,10 @@ get_header();
 		<section class="section voice-section" id="voice">
 			<div class="container voice-intro-grid" data-reveal>
 				<div>
-					<p class="eyebrow">03 / SPECIALIZED SOLUTION · VOICE AGENTS</p>
+					<p class="eyebrow">03 / SPECIALIZED SOLUTION: VOICE AGENTS</p>
 					<h2>AI Receptionist for Plumbing Companies.</h2>
 					<h3>On the job? We’re on the phone.</h3>
-					<p class="section-copy">Answer calls, qualify plumbing leads and capture booking requests—even when your hands are full.</p>
+					<p class="section-copy">Answer calls, qualify plumbing leads and capture booking requests, even when your hands are full.</p>
 					<a class="button" href="#contact">Explore a Plumbing AI Demo</a>
 				</div>
 				<div class="voice-card" data-voice-card>
@@ -232,7 +232,7 @@ get_header();
 						<div class="avatar" aria-hidden="true"><span>A</span></div>
 						<div>
 							<strong>Ava</strong>
-							<small>AI receptionist &middot; RansTech Plumbing</small>
+							<small>AI receptionist<span class="rt-sep" aria-hidden="true"></span>RansTech Plumbing</small>
 						</div>
 						<span class="voice-timer" aria-hidden="true"><b data-voice-time>0:00</b> / call</span>
 					</div>
@@ -244,7 +244,7 @@ get_header();
 					$voice_clip_json = $voice_clips ? wp_json_encode( wp_list_pluck( $voice_clips, 1 ) ) : '';
 					?>
 					<button class="voice-player" type="button" data-voice-player<?php echo $voice_audio ? ' data-audio="' . esc_url( $voice_audio ) . '"' : ''; ?><?php echo $voice_clip_json ? ' data-clips="' . esc_attr( $voice_clip_json ) . '"' : ''; ?> aria-pressed="false">
-						<span class="play-icon" aria-hidden="true">&#9654;</span>
+						<span class="play-icon" aria-hidden="true"></span>
 						<span class="waveform" aria-hidden="true">
 							<?php foreach ( $waveform as $i => $h ) : ?>
 								<i style="height: <?php echo (int) $h; ?>px; animation-delay: <?php echo (int) ( $i * 45 ); ?>ms"></i>
@@ -262,7 +262,7 @@ get_header();
 							$line_index++;
 							?>
 							<div class="chat-line <?php echo esc_attr( $line[0] ); ?>" data-rate="<?php echo esc_attr( $tone[0] ); ?>" data-pitch="<?php echo esc_attr( $tone[1] ); ?>" data-pause="<?php echo (int) $tone[2]; ?>"<?php echo $clip ? ' data-clip="' . esc_url( $clip ) . '"' : ''; ?>>
-								<small><?php echo 'ai' === $line[0] ? 'AVA &middot; AI RECEPTIONIST' : 'CALLER'; ?></small>
+								<small><?php echo 'ai' === $line[0] ? 'AVA<span class="rt-sep" aria-hidden="true"></span>AI RECEPTIONIST' : 'CALLER'; ?></small>
 								<span class="chat-text"><?php echo esc_html( $line[1] ); ?></span>
 							</div>
 						<?php endforeach; ?>
@@ -337,7 +337,7 @@ get_header();
 
 				<?php if ( $rt_testimonials_are_placeholders ) : ?>
 					<p class="t-disclaimer">
-						<strong>Illustrative examples.</strong> The quotes below are written to show the kind of feedback we work for &mdash; they are not real client testimonials. Real reviews replace them here automatically as soon as they exist.
+						<strong>Illustrative examples.</strong> The quotes below are written to show the kind of feedback we work for. They are not real client testimonials. Real reviews replace them here automatically as soon as they exist.
 					</p>
 				<?php endif; ?>
 
@@ -376,10 +376,10 @@ get_header();
 						</div>
 					</div>
 					<div class="t-controls">
-						<button type="button" class="t-arrow" data-t-prev aria-label="Previous review"><span aria-hidden="true">&larr;</span></button>
+						<button type="button" class="t-arrow" data-t-prev aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
 						<div class="t-dots" data-t-dots role="tablist" aria-label="Choose review"></div>
-						<button type="button" class="t-arrow" data-t-next aria-label="Next review"><span aria-hidden="true">&rarr;</span></button>
-						<button type="button" class="t-pause" data-t-pause aria-pressed="false" aria-label="Pause auto-play"><span aria-hidden="true">&#10074;&#10074;</span></button>
+						<button type="button" class="t-arrow" data-t-next aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+						<button type="button" class="t-pause" data-t-pause aria-pressed="false" aria-label="Pause auto-play"><span class="t-pause__glyph" aria-hidden="true"></span></button>
 					</div>
 					<div class="t-progress" aria-hidden="true"><i data-t-progress></i></div>
 					<p class="t-meta"><span data-t-count aria-live="polite">1 / <?php echo (int) count( $testimonials ); ?></span><span class="t-hint" aria-hidden="true">Drag, swipe or use the arrow keys</span></p>
@@ -390,7 +390,7 @@ get_header();
 						<p class="t-cta__eyebrow">YOUR TURN</p>
 						<h3>Ready to stop missing calls?</h3>
 						<p>Book a quick call and we&rsquo;ll map the right automation for your business.</p>
-						<a class="button button-dark" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting <span aria-hidden="true">&rarr;</span></a>
+						<a class="button button-dark" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
 					</div>
 				</div>
 			</div>
@@ -411,12 +411,12 @@ get_header();
 				</div>
 				<div class="price-card">
 					<span>AI RECEPTIONIST FOR PLUMBING</span>
-					<h3>$600–$1,800</h3>
+					<h3>$600 to $1,800</h3>
 					<p>One-time initial setup</p>
 					<hr>
-					<h4>$150–$300 <small>/ month</small></h4>
+					<h4>$150 to $300 <small>/ month</small></h4>
 					<p>Ongoing maintenance</p>
-					<strong>Voice agent · Missed-call SMS · Lead qualification<br>Booking requests · CRM integration · Follow-ups</strong>
+					<strong>Voice agent<span class="rt-sep" aria-hidden="true"></span>Missed-call SMS<span class="rt-sep" aria-hidden="true"></span>Lead qualification<br>Booking requests<span class="rt-sep" aria-hidden="true"></span>CRM integration<span class="rt-sep" aria-hidden="true"></span>Follow-ups</strong>
 					<a class="button" href="#contact">Book a Plumbing AI Demo</a>
 					<small>Telephony and AI usage billed separately.</small>
 				</div>
@@ -433,7 +433,7 @@ get_header();
 				<div class="faq-list">
 					<?php foreach ( $faqs as $i => $faq ) : ?>
 						<details<?php echo 0 === $i ? ' open' : ''; ?>>
-							<summary><?php echo esc_html( $faq[0] ); ?><span aria-hidden="true">+</span></summary>
+							<summary><?php echo esc_html( $faq[0] ); ?><span class="fc-plus" aria-hidden="true"></span></summary>
 							<p><?php echo esc_html( $faq[1] ); ?></p>
 						</details>
 					<?php endforeach; ?>

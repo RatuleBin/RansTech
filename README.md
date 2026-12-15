@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.13.0 (see `style.css`)
+- **Version:** 1.14.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -222,6 +222,37 @@ one service, its own URL, its own title and description, and its own proof.
   ranking, view count or subscriber number.
 - **Links in:** the footer *Company* column, and the contact form offers
   "YouTube SEO" as an enquiry type.
+- **Structure:** a hero, then a sticky jump navigation (`The problem`, `What we
+  change`, `How it works`, `Portfolio`, `How to start`, `Questions`) that pins
+  under the header, then six numbered sections with matching `id`s. The jump
+  bar is the reason the page can be long without the visitor having to scroll
+  through it: `scroll-margin-top` on the sections keeps each anchor clear of
+  both sticky bars.
+- **Cards:** every card on this page is a `.service-card.ys-card` with a
+  CSS-drawn top rule (`::after`). There are no inline colours and no `<i>` bars,
+  so a new card looks like the others without any extra markup.
+
+### No decorative characters in the copy
+
+The theme prints no emoji and no decorative glyphs in readable text. Where a
+mark used to be a character it is now drawn in CSS, so it cannot end up in the
+copy, in a translation file or in a search result:
+
+| Used to be | Now |
+| --- | --- |
+| `✓` in `[check-list]` | `.check-list li::before` background image |
+| `↓` between workflow steps | a gradient connector line |
+| `+` in FAQ and embed toggles | `.fc-plus`, rotated 45° when open |
+| `★` `☆` in `[rgp_reviews]` | `.rgp-star` shapes, `role=\"img\"` + `aria-label` |
+| `▶` / `■` on the audio buttons | CSS triangles from `.is-playing` |
+| `×` on the announcement bar | two CSS bars |
+| `→` after a link or button | removed; the label carries the meaning |
+| `·` between meta items | `.rt-sep`, a 3px dot |
+
+Em dashes and en dashes are not used as punctuation either: sentences are split,
+or a comma or colon does the work. Keep it that way when editing copy, and use
+`|` (not `–`) as the title separator, which `document_title_separator` already
+sets.
 
 ## Search, archives and the single post
 

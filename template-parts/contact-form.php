@@ -83,7 +83,7 @@ if ( '1' === $sent || '0' === $sent ) {
 					</label>
 				</div>
 				<label><span>How can we help? *</span><textarea name="message" rows="5" required placeholder="Tell us a little about your business and what you’d like to automate."></textarea></label>
-				<button type="submit" class="rt-btn">Send message <span aria-hidden="true">&rarr;</span></button>
+				<button type="submit" class="rt-btn">Send message</button>
 				<p class="rgp-status rt-status<?php echo esc_attr( $class ); ?>" role="status" aria-live="polite"><?php echo esc_html( $status ); ?></p>
 				<p class="rt-fineprint">We only use your details to reply to your enquiry.<?php if ( $privacy ) : ?> See our <a href="<?php echo esc_url( $privacy ); ?>">Privacy Policy</a>.<?php endif; ?></p>
 			</form>

@@ -70,9 +70,9 @@ add_action( 'add_meta_boxes', function () {
 				<?php else : ?>
 					<code><?php echo esc_html( $release['label'] ); ?></code>
 					<?php if ( $release['size'] ) : ?>
-						&middot; <?php echo esc_html( size_format( $release['size'] ) ); ?>
+						<span class="rt-sep" aria-hidden="true"></span><?php echo esc_html( size_format( $release['size'] ) ); ?>
 					<?php endif; ?>
-					&middot; <?php echo esc_html( $release['source'] ); ?>
+					<span class="rt-sep" aria-hidden="true"></span><?php echo esc_html( $release['source'] ); ?>
 				<?php endif; ?>
 			</p>
 		<?php endif; ?>
@@ -618,7 +618,7 @@ add_filter( 'manage_rt_tool_posts_columns', function ( $cols ) {
 add_action( 'manage_rt_tool_posts_custom_column', function ( $col, $post_id ) {
 	if ( 'rt_repo' === $col ) {
 		$parts = ranstech_github_parse( get_post_meta( $post_id, '_rt_github', true ) );
-		echo $parts ? '<code>' . esc_html( $parts[0] . '/' . $parts[1] ) . '</code>' : '&mdash;';
+		echo $parts ? '<code>' . esc_html( $parts[0] . '/' . $parts[1] ) . '</code>' : '<span class="rt-empty-cell">Not set</span>';
 	}
 	if ( 'rt_resolved' === $col ) {
 		$r = ranstech_tool_release( $post_id );
