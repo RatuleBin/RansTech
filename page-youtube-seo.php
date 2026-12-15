@@ -28,6 +28,8 @@ $ys_faqs      = function_exists( 'ranstech_youtube_seo_faqs' ) ? ranstech_youtub
 $ys_pdf       = function_exists( 'ranstech_youtube_seo_portfolio_url' ) ? ranstech_youtube_seo_portfolio_url() : '';
 $ys_embed     = function_exists( 'ranstech_youtube_seo_portfolio_embed' ) ? ranstech_youtube_seo_portfolio_embed() : '';
 $ys_booking   = ranstech_booking_url();
+$ys_email     = get_theme_mod( 'ranstech_contact_email', 'ratul@ranstechdigital.com' );
+$ys_whatsapp  = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'https://wa.me/8801575115472' ) );
 
 $ys_headline = __( 'YouTube SEO that gets your videos found and watched', 'ranstech-digital' );
 $ys_lede     = __( 'Titles, tags, descriptions, thumbnails and the first thirty seconds decide whether YouTube shows your video, and whether anyone stays. We fix what YouTube reads, then promote the videos that earn it.', 'ranstech-digital' );
@@ -98,14 +100,14 @@ $ys_engagements = array(
 		'Month to month',
 		'Packaging for every upload, playlist and channel-page upkeep, promotion planning and a monthly report. Worth it if you publish at least twice a month.',
 		'Talk to us',
-		'#contact',
+		'#book',
 	),
 	array(
 		'Ads and promotion',
 		'Campaign based',
 		'YouTube Ads and social promotion for the videos that already hold attention, with targeting and budget agreed together before anything is spent.',
 		'Talk to us',
-		'#contact',
+		'#book',
 	),
 );
 
@@ -222,40 +224,69 @@ $ys_index = array(
 				<p><?php esc_html_e( 'The portfolio is the original PDF we send to channel owners. The screenshots come from YouTube Studio, with the numbers as the channel showed them at the time.', 'ranstech-digital' ); ?></p>
 			</div>
 
-			<?php if ( $ys_portfolio ) : ?>
-				<ul class="ys-proof">
-					<?php foreach ( $ys_portfolio as $item ) : ?>
-						<li class="ys-proof__item">
-							<strong><?php echo wp_kses_post( $item[0] ); ?></strong>
-							<p><?php echo esc_html( $item[1] ); ?></p>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
-
-			<?php if ( $ys_pdf ) : ?>
-				<div class="ys-portfolio__actions">
-					<a class="button" href="<?php echo esc_url( $ys_pdf ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Open the full portfolio (PDF)', 'ranstech-digital' ); ?>
-					</a>
-					<p class="ys-note"><?php esc_html_e( 'Opens Google Drive in a new tab. The file is about 7 MB, so it is a slower download on mobile data.', 'ranstech-digital' ); ?></p>
-				</div>
-
-				<?php if ( $ys_embed ) : ?>
-					<details class="ys-embed">
-						<summary><?php esc_html_e( 'Preview the portfolio on this page', 'ranstech-digital' ); ?><span class="fc-plus" aria-hidden="true"></span></summary>
-						<div class="ys-embed__frame">
-							<iframe
-								src="<?php echo esc_url( $ys_embed ); ?>"
-								title="<?php esc_attr_e( 'YouTube SEO portfolio (PDF, Google Drive)', 'ranstech-digital' ); ?>"
-								loading="lazy"
-								referrerpolicy="no-referrer"
-								allow="autoplay"
-								allowfullscreen></iframe>
+			<div class="ys-doc-grid">
+				<?php if ( $ys_pdf ) : ?>
+					<div class="ys-doc">
+						<div class="ys-doc__head">
+							<p class="ys-doc__kind"><span class="ys-doc__badge"><?php esc_html_e( 'PDF', 'ranstech-digital' ); ?></span><?php esc_html_e( 'YouTube SEO portfolio', 'ranstech-digital' ); ?></p>
+							<p class="ys-doc__meta">
+								<?php esc_html_e( 'Six proof areas', 'ranstech-digital' ); ?>
+								<span class="rt-sep" aria-hidden="true"></span>
+								<?php esc_html_e( 'About 7 MB', 'ranstech-digital' ); ?>
+							</p>
 						</div>
-					</details>
+
+						<?php if ( $ys_embed ) : ?>
+							<details class="ys-doc__preview">
+								<summary>
+									<span class="ys-doc__summary">
+										<strong><?php esc_html_e( 'Preview the portfolio here', 'ranstech-digital' ); ?></strong>
+										<span><?php esc_html_e( 'Opens the Google Drive viewer inside this panel, so you can read it without leaving the page.', 'ranstech-digital' ); ?></span>
+									</span>
+									<span class="fc-plus" aria-hidden="true"></span>
+								</summary>
+								<div class="ys-doc__frame">
+									<iframe
+										src="<?php echo esc_url( $ys_embed ); ?>"
+										title="<?php esc_attr_e( 'YouTube SEO portfolio (PDF, Google Drive)', 'ranstech-digital' ); ?>"
+										loading="lazy"
+										referrerpolicy="no-referrer"
+										allow="autoplay"
+										allowfullscreen></iframe>
+									<p class="ys-doc__fallback">
+										<?php
+										printf(
+											/* translators: %s: link that opens the portfolio PDF in Google Drive. */
+											esc_html__( 'If the viewer stays blank, the file is not allowing itself to be embedded. %s.', 'ranstech-digital' ),
+											'<a href="' . esc_url( $ys_pdf ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open it in Google Drive', 'ranstech-digital' ) . '</a>'
+										);
+										?>
+									</p>
+								</div>
+							</details>
+						<?php endif; ?>
+
+						<div class="ys-doc__foot">
+							<a class="button" href="<?php echo esc_url( $ys_pdf ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open in Google Drive', 'ranstech-digital' ); ?></a>
+							<p class="ys-note"><?php esc_html_e( 'Opens in a new tab, where it can be zoomed or saved. On mobile data the 7 MB file is a slow download, so the preview above is usually the quicker read.', 'ranstech-digital' ); ?></p>
+						</div>
+					</div>
 				<?php endif; ?>
-			<?php endif; ?>
+
+				<?php if ( $ys_portfolio ) : ?>
+					<div class="ys-doc__contents">
+						<p class="ys-doc__label"><?php esc_html_e( 'What it covers', 'ranstech-digital' ); ?></p>
+						<ol class="ys-toc">
+							<?php foreach ( $ys_portfolio as $item ) : ?>
+								<li>
+									<strong><?php echo wp_kses_post( $item[0] ); ?></strong>
+									<span><?php echo esc_html( $item[1] ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ol>
+					</div>
+				<?php endif; ?>
+			</div>
 		</div>
 	</section>
 
@@ -306,9 +337,22 @@ $ys_index = array(
 		</section>
 	<?php endif; ?>
 
-	<?php get_template_part( 'template-parts/cta-band' ); ?>
-
-	<?php get_template_part( 'template-parts/contact-form' ); ?>
+	<section class="ys-close" id="book">
+		<div class="container">
+			<div class="ys-close__panel" data-reveal>
+				<p class="eyebrow"><?php esc_html_e( 'NEXT STEP', 'ranstech-digital' ); ?></p>
+				<h2><?php esc_html_e( 'Start with the audit.', 'ranstech-digital' ); ?></h2>
+				<p class="ys-close__copy"><?php esc_html_e( 'Send the channel and what you want to change. You get the diagnosis in writing, including the parts your own team could fix without us.', 'ranstech-digital' ); ?></p>
+				<div class="ys-close__actions">
+					<a class="button" href="<?php echo esc_url( $ys_booking ); ?>"><?php esc_html_e( 'Book a free channel audit', 'ranstech-digital' ); ?></a>
+					<a class="ys-close__link" href="<?php echo esc_url( 'mailto:' . $ys_email ); ?>"><?php echo esc_html( $ys_email ); ?></a>
+					<?php if ( $ys_whatsapp ) : ?>
+						<a class="ys-close__link" href="<?php echo esc_url( $ys_whatsapp ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp', 'ranstech-digital' ); ?></a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	</section>
 </main>
 
 <?php
