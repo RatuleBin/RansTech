@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.17.0 (see `style.css`)
+- **Version:** 1.18.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -285,6 +285,23 @@ results; `single.php` and `404.php` cover the rest. All three share:
 
 Reading time on cards and on the post itself comes from
 `ranstech_reading_time()`.
+
+A post or page written with `<!--nextpage-->` gets its page links from
+`wp_link_pages()` in `single.php` and `page.php`, styled as `.rt-article__pages`.
+
+### Titles, canonical URLs and robots
+
+While no SEO plugin is active, `inc/growth-pack.php` prints the head tags:
+
+- every request gets its own `og:url`, and a `rel=canonical` that matches it:
+  core only prints a canonical for singular content, so archives, search and
+  every later page of a paginated view used to point at the homepage;
+- search results and the 404 page carry `noindex, follow`;
+- with "latest posts" as the front page, `/page/2/` is the post list, not the
+  marketing page: `front-page.php` hands paged requests to `index.php`.
+
+Activating Yoast, Rank Math, AIOSEO or SEOPress switches all of this off, so the
+plugin is the only source of those tags.
 
 ## Sitemap
 

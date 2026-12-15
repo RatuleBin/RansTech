@@ -105,7 +105,8 @@ add_action( 'wp_head', function () {
 
 	$hero = (string) get_post_meta( $post->ID, '_rgp_hero', true );
 	if ( '' !== $hero ) {
-		$data['image'] = $hero;
+		// A path saved by an older import has to become a URL before it is schema.
+		$data['image'] = function_exists( 'ranstech_case_media_url' ) ? ranstech_case_media_url( $hero ) : $hero;
 	}
 	$logo = ranstech_logo_schema();
 	if ( $logo ) {

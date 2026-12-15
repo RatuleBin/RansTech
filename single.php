@@ -49,6 +49,19 @@ get_header(); ?>
 
 				<div class="entry rt-article__body"><?php the_content(); ?></div>
 
+				<?php
+				/*
+				 * A post written with <!--nextpage--> only shows its first page unless
+				 * wp_link_pages() prints the rest, and nothing here did.
+				 */
+				wp_link_pages(
+					array(
+						'before' => '<nav class="rt-article__pages" aria-label="' . esc_attr__( 'Article pages', 'ranstech-digital' ) . '">',
+						'after'  => '</nav>',
+					)
+				);
+				?>
+
 				<footer class="rt-article__foot">
 					<?php
 					/*

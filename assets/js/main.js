@@ -14,6 +14,9 @@
 		var setMenu = function (open, returnFocus) {
 			header.classList.toggle('menu-open', open);
 			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			/* "Open menu" that still says "Open" while the panel is open misleads. */
+			var name = open ? toggle.getAttribute('data-label-close') : toggle.getAttribute('data-label-open');
+			if (name) { toggle.setAttribute('aria-label', name); }
 			if (!open && returnFocus) {
 				toggle.focus();
 			}
@@ -193,7 +196,17 @@
 		}
 		function goTo(k) {
 			k = Math.max(0, Math.min(all.length - 1, k));
-			viewport.scrollTo({ left: offsetFor(k), behavior: reduce ? 'auto' : 'smooth' });
+			var left = offsetFor(k);
+			/*
+			 * Element.scrollTo() is missing in older WebKit builds, where the call
+			 * threw and the arrows and dots did nothing at all. Assigning
+			 * scrollLeft always works, it just cannot animate.
+			 */
+			if (typeof viewport.scrollTo === 'function') {
+				viewport.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+			} else {
+				viewport.scrollLeft = left;
+			}
 			setActive(k);
 			restart();
 		}
@@ -429,7 +442,9 @@
 		});
 		if (lines[index]) {
 			var el = lines[index];
-			chat.scrollTo({ top: Math.max(0, el.offsetTop - chat.offsetTop - 12), behavior: 'smooth' });
+			var top = Math.max(0, el.offsetTop - chat.offsetTop - 12);
+			if (typeof chat.scrollTo === 'function') { chat.scrollTo({ top: top, behavior: 'smooth' }); }
+			else { chat.scrollTop = top; }
 		}
 		bar.style.width = Math.round((index / lines.length) * 100) + '%';
 	}

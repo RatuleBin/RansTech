@@ -29,13 +29,13 @@
 				|| ( function_exists( 'ranstech_is_case_study_single' ) && ranstech_is_case_study_single() );
 			$rt_on_tools = function_exists( 'ranstech_is_tools_view' ) && ranstech_is_tools_view();
 			?>
-			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>>About</a>
-			<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">Services</a>
-			<a href="<?php echo esc_url( ranstech_anchor( 'voice' ) ); ?>">Voice AI</a>
-			<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>"<?php echo $rt_on_cases ? ' aria-current="page"' : ''; ?>>Case Studies</a>
-			<a href="<?php echo esc_url( home_url( '/tools/' ) ); ?>"<?php echo $rt_on_tools ? ' aria-current="page"' : ''; ?>>Tools</a>
-			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>">FAQs</a>
+			<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"<?php echo is_page( 'about' ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'About', 'ranstech-digital' ); ?></a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>"><?php esc_html_e( 'Services', 'ranstech-digital' ); ?></a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'voice' ) ); ?>"><?php esc_html_e( 'Voice AI', 'ranstech-digital' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>"<?php echo $rt_on_cases ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Case Studies', 'ranstech-digital' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/tools/' ) ); ?>"<?php echo $rt_on_tools ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Tools', 'ranstech-digital' ); ?></a>
+			<a href="<?php echo esc_url( ranstech_anchor( 'faq' ) ); ?>"><?php esc_html_e( 'FAQs', 'ranstech-digital' ); ?></a>
 		</nav>
-		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>">Book a Meeting</a>
-		<button class="menu-toggle" type="button" aria-label="<?php esc_attr_e( 'Toggle menu', 'ranstech-digital' ); ?>" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+		<a class="button" href="<?php echo esc_url( ranstech_booking_url() ); ?>"><?php esc_html_e( 'Book a Meeting', 'ranstech-digital' ); ?></a>
+		<button class="menu-toggle" type="button" aria-label="<?php esc_attr_e( 'Open menu', 'ranstech-digital' ); ?>" data-label-open="<?php esc_attr_e( 'Open menu', 'ranstech-digital' ); ?>" data-label-close="<?php esc_attr_e( 'Close menu', 'ranstech-digital' ); ?>" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
 	</header>

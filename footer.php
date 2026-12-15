@@ -11,7 +11,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 			<div class="footer-grid">
 				<div class="footer-brand">
 					<a href="<?php echo esc_url( home_url( '/#top' ) ); ?>" aria-label="<?php esc_attr_e( 'RansTech Digital home', 'ranstech-digital' ); ?>">
-						<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital">
+						<img src="<?php echo esc_url( ranstech_logo_url() ); ?>" alt="RansTech Digital" width="212" height="52" loading="lazy">
 					</a>
 					<p class="footer-tagline">AI Automation Agency</p>
 					<p class="footer-blurb">We connect your tools, automate repetitive work and keep your people in control of every customer conversation.</p>
@@ -31,7 +31,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 				</div>
 
 				<nav class="footer-col" aria-label="<?php esc_attr_e( 'Company', 'ranstech-digital' ); ?>">
-					<p class="footer-col__title">Company</p>
+					<p class="footer-col__title"><?php esc_html_e( 'Company', 'ranstech-digital' ); ?></p>
 					<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>">About</a>
 					<a href="<?php echo esc_url( home_url( '/case-studies/' ) ); ?>">Case Studies</a>
 					<a href="<?php echo esc_url( home_url( '/tools/' ) ); ?>">Free Tools</a>
@@ -41,7 +41,7 @@ $whatsapp = ranstech_whatsapp_link( get_theme_mod( 'ranstech_whatsapp_url', 'htt
 				</nav>
 
 				<nav class="footer-col" aria-label="<?php esc_attr_e( 'Solutions', 'ranstech-digital' ); ?>">
-					<p class="footer-col__title">Solutions</p>
+					<p class="footer-col__title"><?php esc_html_e( 'Solutions', 'ranstech-digital' ); ?></p>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">n8n Automation</a>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">AI Agents</a>
 					<a href="<?php echo esc_url( ranstech_anchor( 'services' ) ); ?>">CRM Automation</a>

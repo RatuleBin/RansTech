@@ -54,6 +54,15 @@ $subtitle = isset( $intro[ $slug ] ) ? $intro[ $slug ][1] : '';
 			<div class="container">
 				<article <?php post_class(); ?>>
 					<div class="entry"><?php the_content(); ?></div>
+					<?php
+					// Same as a post: without this a page split with <!--nextpage--> hides the rest.
+					wp_link_pages(
+						array(
+							'before' => '<nav class="rt-article__pages" aria-label="' . esc_attr__( 'Page sections', 'ranstech-digital' ) . '">',
+							'after'  => '</nav>',
+						)
+					);
+					?>
 				</article>
 			</div>
 		</section>

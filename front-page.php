@@ -3,6 +3,17 @@
  * Front page: the full one-page site.
  */
 
+/*
+ * With "latest posts" as the front page, WordPress routes the blog home through
+ * front-page.php as well, including /page/2/. The marketing page only belongs on
+ * the first page: later pages are the post list, so the index template renders
+ * them and the two do not compete as duplicate content.
+ */
+if ( is_paged() ) {
+	include get_template_directory() . '/index.php';
+	return;
+}
+
 $services = array(
 	array( 'n8n Automation', 'Connect apps. Automate the routine.', 'Build connected workflows for lead intake, notifications, data sync and repetitive tasks.', '#74c1d9' ),
 	array( 'AI Agents', 'Give your workflows a little intelligence.', 'Create AI-assisted systems that process information, support your team and take defined actions.', '#e7a954' ),
