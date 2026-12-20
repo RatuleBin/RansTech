@@ -790,9 +790,19 @@ body.admin-bar .cs-single__side { top: 132px; }
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }
-.rgp-wa, .rgp-wa__icon, .rt-ico--wa { background: #0b7a4b; }
+/* WhatsApp keeps its green, flat: green pill with a white disc on desktop,
+   a green disc on phones, and the same green for the contact icon. */
+.rgp-wa { background: #0b7a4b; box-shadow: none; }
+.rgp-wa:hover { background: #0a6e44; transform: none; box-shadow: none; }
+.rgp-wa__icon { background: #fff; color: #0b7a4b; }
 .rgp-wa__icon::before, .rgp-wa__icon::after { display: none; }
+.rgp-top:hover { transform: none; box-shadow: none; }
+.rt-ico--wa { background: #0b7a4b; }
+@media (max-width: 720px) {
+	.rgp-wa__icon { background: #0b7a4b; color: #fff; }
+}
 .rgp-cookie { background: var(--ink); border-radius: var(--r-md); box-shadow: none; }
+.rgp-cookie a { color: #fff; }
 .rgp-announce { background: var(--ink); color: #fff; }
 
 /* ---------- 17. Links and focus ---------- */
