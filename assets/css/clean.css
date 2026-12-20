@@ -28,9 +28,13 @@
 	--sky: #74c1d9;
 	--sand: #e7a954;
 
-	--mist: #f8f9fa;
+	/* Tone scale. White page, one grey band, ink for the anchor bands. */
+	--mist: #f1f3f4;
 	--paper: #ffffff;
-	--line: #dadce0;
+	--line: #d5d8dc;
+	--on-dark: #ffffff;
+	--on-dark-muted: rgba(255, 255, 255, .72);
+	--on-dark-line: rgba(255, 255, 255, .16);
 
 	--r-sm: 8px;
 	--r-md: 12px;
@@ -259,7 +263,7 @@ html { scroll-padding-top: 96px; }
 .hero .eyebrow { padding: 0; border: 0; background: none; box-shadow: none; }
 .hero h1 {
 	margin-top: 18px;
-	font-weight: 600;
+	font-weight: 700;
 	font-size: clamp(38px, 5.2vw, 66px);
 	line-height: 1.06;
 	letter-spacing: -.03em;
@@ -301,19 +305,20 @@ html { scroll-padding-top: 96px; }
 
 /* ---------- 6. Bands ---------- */
 .value-strip {
-	background: var(--mist);
-	border-top: 1px solid var(--line);
-	border-bottom: 1px solid var(--line);
-	color: var(--text);
+	background: var(--ink);
+	border: 0;
+	color: var(--on-dark);
 }
-.value-strip .container > div { border-left-color: var(--line); }
-.value-strip span { background: none; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
-.value-strip strong { color: var(--ink); font-weight: 600; font-size: 16px; }
+.value-strip .container > div { border-left-color: var(--on-dark-line); }
+.value-strip span { background: none; color: var(--on-dark-muted); font-size: 11px; letter-spacing: .1em; }
+.value-strip strong { color: var(--on-dark); font-weight: 600; font-size: 16px; }
 
-.services, .voice-section, .pricing, .testimonials, .rt-contact { background: #fff; }
+/* The rhythm, top to bottom: white hero, ink value strip, white services,
+   grey process, white voice, grey benefits, white pricing, grey FAQ, ink
+   reviews, white contact, ink closing panel, ink footer. Tone does the
+   dividing, so no band needs a border. */
+.services, .voice-section, .pricing, .rt-contact { background: #fff; }
 .process, .benefits, .faq { background: var(--mist); }
-.process { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.voice-section { background: #fff; }
 
 /* ---------- 7. Cards ---------- */
 .service-card,
@@ -327,7 +332,8 @@ html { scroll-padding-top: 96px; }
 	background: #fff;
 	border: 1px solid var(--line);
 	border-radius: var(--r-lg);
-	box-shadow: none;
+	/* A 1px lift, not a glow: enough to sit on the band, not enough to shout. */
+	box-shadow: 0 1px 2px rgba(60, 64, 67, .08);
 }
 .service-card {
 	min-height: 0;
@@ -445,32 +451,41 @@ input, select, textarea { font-family: var(--f-body); }
 .rt-search__row:focus-within { border-color: var(--ink); box-shadow: none; }
 .rt-search__btn { background: var(--ink); border-radius: 999px; }
 
-/* ---------- 9. Reviews ---------- */
-.testimonials, .testimonials .t-head h2 { color: var(--ink); }
-.testimonials .t-head h2 { font-size: clamp(28px, 3.5vw, 44px); letter-spacing: -.02em; }
+/* ---------- 9. Reviews ----------
+   The one full ink band in the middle of the page. White cards on ink give the
+   eye a rest from the white above and below without any decoration. */
+.testimonials {
+	background: var(--ink);
+	color: var(--on-dark);
+}
+.testimonials .t-head h2 {
+	color: var(--on-dark);
+	font-size: clamp(28px, 3.5vw, 44px);
+	letter-spacing: -.02em;
+}
 .t-kicker {
 	padding: 0; border: 0; background: none;
-	color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .12em;
+	color: var(--on-dark-muted); font-size: 12px; font-weight: 600; letter-spacing: .12em;
 }
-.t-sub { color: var(--muted); font-size: 17px; }
+.t-sub { color: var(--on-dark-muted); font-size: 17px; }
 .t-proof li {
 	padding: 8px 14px;
-	background: #fff;
-	border: 1px solid var(--line);
-	color: var(--muted);
+	background: rgba(255, 255, 255, .06);
+	border: 1px solid var(--on-dark-line);
+	color: var(--on-dark-muted);
 	font-weight: 500;
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }
-.t-proof strong { color: var(--ink); font-weight: 600; }
+.t-proof strong { color: var(--on-dark); font-weight: 600; }
 .t-stars { filter: none; }
 
 .t-viewport { -webkit-mask-image: none; mask-image: none; }
 .t-slide {
 	background: #fff;
-	border: 1px solid var(--line);
+	border: 1px solid transparent;
 	border-radius: var(--r-lg);
-	box-shadow: none;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
 	opacity: 1;
 	transform: none;
 	filter: none;
@@ -480,10 +495,11 @@ input, select, textarea { font-family: var(--f-body); }
 /* A card the slider is not on stays readable instead of fading out. */
 .t-slide:not(.is-active),
 .t-slide:not(.is-active):hover { opacity: 1; transform: none; }
+/* The card in view is marked with a coral ring, not a scale or a glow. */
 .t-slide.is-active {
 	background: #fff;
-	border-color: var(--ink);
-	box-shadow: none;
+	border-color: var(--coral);
+	box-shadow: 0 0 0 1px var(--coral), 0 14px 34px rgba(0, 0, 0, .34);
 	opacity: 1;
 }
 .t-slide__mark {
@@ -507,59 +523,72 @@ input, select, textarea { font-family: var(--f-body); }
 .t-avatar { box-shadow: none; background: var(--mist) !important; color: var(--ink); }
 .t-avatar--photo { background: none !important; }
 .t-arrow {
-	background: #fff;
-	border: 1px solid var(--line);
-	color: var(--ink);
+	background: rgba(255, 255, 255, .08);
+	border: 1px solid rgba(255, 255, 255, .24);
+	color: var(--on-dark);
 	box-shadow: none;
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }
-.t-arrow:hover { background: var(--mist); border-color: var(--ink); transform: none; box-shadow: none; }
+.t-arrow:hover { background: rgba(255, 255, 255, .16); border-color: var(--on-dark); transform: none; box-shadow: none; }
 .t-pause {
-	background: #fff;
-	border: 1px solid var(--line);
-	color: var(--ink);
+	background: rgba(255, 255, 255, .08);
+	border: 1px solid rgba(255, 255, 255, .24);
+	color: var(--on-dark);
 	box-shadow: none;
 }
-.t-pause:hover { background: var(--mist); transform: none; }
-.t-meta [data-t-count] { color: var(--ink); }
-.t-dot { background: #dadce0; }
-.t-dot:hover { background: #bdc1c6; }
-.t-dot.is-active { width: 28px; background: var(--ink); }
-.t-progress { background: var(--line); }
+.t-pause:hover { background: rgba(255, 255, 255, .16); transform: none; }
+.t-meta [data-t-count] { color: var(--on-dark); }
+.t-dot { background: rgba(255, 255, 255, .32); }
+.t-dot:hover { background: rgba(255, 255, 255, .55); }
+.t-dot.is-active { width: 28px; background: var(--on-dark); }
+.t-progress { background: rgba(255, 255, 255, .18); }
 .t-progress i { background: var(--coral); }
-.t-meta, .t-hint { color: var(--muted); }
+.t-meta, .t-hint { color: var(--on-dark-muted); }
 
+/* The banner under the slider stays part of the ink band, with one white
+   button so the eye lands on the action rather than on a white slab. */
 .t-cta {
-	background: var(--mist);
-	border: 1px solid var(--line);
+	background: rgba(255, 255, 255, .06);
+	border: 1px solid rgba(255, 255, 255, .16);
 	border-radius: var(--r-lg);
 	box-shadow: none;
 }
-.t-cta__eyebrow { color: var(--muted); }
-.testimonials .t-cta h3 { color: var(--ink); font-size: 24px; font-weight: 600; }
-.t-cta p:not(.t-cta__eyebrow) { color: var(--muted); font-weight: 400; }
+.t-cta__eyebrow { color: rgba(255, 255, 255, .6); }
+.testimonials .t-cta h3 { color: var(--on-dark); font-size: 24px; font-weight: 600; }
+.t-cta p:not(.t-cta__eyebrow) { color: var(--on-dark-muted); font-weight: 400; }
+.t-cta .button { background: #fff; color: var(--ink); }
+.t-cta .button:hover { background: #e8eaed; color: var(--ink); }
 
 /* ---------- 10. Closing band ---------- */
+.cta-band { background: #fff; }
 .cta-panel {
-	background: var(--mist);
-	border: 1px solid var(--line);
+	background: var(--ink);
+	border: 0;
 	border-radius: var(--r-lg);
 	box-shadow: none;
-	color: var(--text);
+	color: var(--on-dark-muted);
 }
-.cta-panel h2 { color: var(--ink); }
-.cta-panel .eyebrow { color: var(--muted); }
-.cta-panel__copy { color: var(--muted); }
+.cta-panel h2 { color: var(--on-dark); }
+.cta-panel .eyebrow { color: var(--on-dark-muted); }
+.cta-panel__copy { color: var(--on-dark-muted); }
 .cta-panel__facts li {
-	background: #fff;
-	border: 1px solid var(--line);
+	background: rgba(255, 255, 255, .06);
+	border: 1px solid var(--on-dark-line);
 	border-radius: var(--r-md);
 }
-.cta-panel__facts li:hover { background: #fff; border-color: var(--ink); }
-.cta-panel__facts strong { color: var(--ink); }
-.cta-panel__facts span { color: var(--muted); }
-.cta-panel .grad { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; }
+.cta-panel__facts li:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .32); }
+.cta-panel__facts strong { color: var(--on-dark); }
+.cta-panel__facts span { color: rgba(255, 255, 255, .66); }
+.cta-panel .grad { color: var(--on-dark); background: none; -webkit-text-fill-color: currentColor; }
+.cta-panel .button-ghost {
+	background: transparent;
+	border-color: rgba(255, 255, 255, .4);
+	color: var(--on-dark);
+}
+.cta-panel .button-ghost:hover { background: rgba(255, 255, 255, .12); border-color: var(--on-dark); }
+.cta-panel .button-dark { background: #fff; color: var(--ink); }
+.cta-panel .button-dark:hover { background: #e8eaed; color: var(--ink); }
 
 /* ---------- 11. Voice demo card ---------- */
 .voice-card {
@@ -578,45 +607,52 @@ input, select, textarea { font-family: var(--f-body); }
 .avatar span { color: var(--ink); font-weight: 600; }
 .t-avatar span, .t-avatar { font-family: var(--f-body); }
 
-/* ---------- 12. Footer ---------- */
+/* ---------- 12. Footer ----------
+   Grounded, not gloomy: ink with quiet labels and a white plate behind the
+   logo, which is drawn dark for a light background. */
 footer.site-footer {
-	background: var(--mist);
-	border-top: 1px solid var(--line);
-	color: var(--text);
+	background: var(--ink);
+	border-top: 0;
+	color: var(--on-dark-muted);
 }
-.footer-brand > a { padding: 0; background: none; box-shadow: none; }
-.footer-tagline { color: var(--ink); font-weight: 600; font-size: 17px; }
-.footer-blurb { color: var(--muted); font-size: 14px; }
+.footer-brand > a {
+	padding: 10px 14px;
+	background: #fff;
+	border-radius: 10px;
+	box-shadow: none;
+}
+.footer-tagline { color: var(--on-dark); font-weight: 600; font-size: 17px; }
+.footer-blurb { color: rgba(255, 255, 255, .62); font-size: 14px; }
 .footer-col h4,
 .footer-col .footer-col__title {
 	margin-bottom: 16px;
-	color: var(--muted);
+	color: rgba(255, 255, 255, .55);
 	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: .1em;
 }
-.footer-col > a:not(.button):not(.footer-mail) { color: var(--muted); font-size: 14.5px; }
-.footer-col > a:not(.button):not(.footer-mail):hover { color: var(--ink); transform: none; }
-.footer-contact p { color: var(--muted); font-size: 14px; }
-.footer-mail { margin-top: 14px; color: var(--ink); text-decoration-color: var(--line); }
-.footer-mail:hover { text-decoration-color: var(--ink); }
+.footer-col > a:not(.button):not(.footer-mail) { color: rgba(255, 255, 255, .78); font-size: 14.5px; }
+.footer-col > a:not(.button):not(.footer-mail):hover { color: var(--on-dark); transform: none; }
+.footer-contact p { color: rgba(255, 255, 255, .62); font-size: 14px; }
+.footer-mail { margin-top: 14px; color: var(--on-dark); text-decoration-color: rgba(255, 255, 255, .38); }
+.footer-mail:hover { text-decoration-color: var(--on-dark); }
 .footer-social a {
-	background: #fff;
-	border: 1px solid var(--line);
-	color: var(--ink);
+	background: rgba(255, 255, 255, .07);
+	border: 1px solid rgba(255, 255, 255, .14);
+	color: var(--on-dark);
 	box-shadow: none;
 }
-.footer-social a:hover { background: var(--mist); border-color: var(--ink); transform: none; }
-.footer-social svg { fill: var(--ink); }
+.footer-social a:hover { background: var(--coral); border-color: var(--coral); transform: none; }
+.footer-social svg { fill: var(--on-dark); }
 .footer-bottom {
 	margin-top: 56px;
 	padding: 22px 0;
-	border-top: 1px solid var(--line);
-	color: var(--muted);
+	border-top: 1px solid rgba(255, 255, 255, .12);
+	color: rgba(255, 255, 255, .55);
 	font-size: 13px;
 }
-.footer-bottom a { color: var(--text); }
-.footer-bottom a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom a { color: rgba(255, 255, 255, .78); }
+.footer-bottom a:hover { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- 13. Inner pages: title bands ---------- */
 .page-hero,
@@ -699,19 +735,24 @@ footer.site-footer {
 .cs-single__client { color: var(--muted); }
 .cs-single__facts strong { color: var(--ink); }
 .cs-single__facts span { color: var(--muted); }
-.cs-single__back { color: var(--muted); }
-.cs-single__back:hover { color: var(--ink); }
 .cs-single__cta {
-	background: var(--mist);
-	border: 1px solid var(--line);
+	background: var(--ink);
+	border: 0;
 	border-radius: var(--r-md);
-	color: var(--text);
+	color: var(--on-dark-muted);
 }
-.cs-single__cta-copy { color: var(--muted); }
+.cs-single__cta-copy { color: var(--on-dark-muted); }
+.cs-single__cta .cs-single__panel-label { color: rgba(255, 255, 255, .6); }
+.cs-single__back { color: rgba(255, 255, 255, .78); }
+.cs-single__back:hover { color: var(--on-dark); }
+/* Pages that are mostly cards sit on the grey band so every card reads as a
+   card rather than a white box on white. */
+.cs-body-section { background: var(--mist); }
+.tl-body { background: var(--mist); }
+.ys-portfolio { background: var(--mist); }
 .cs-process { background: var(--mist); }
 .cs-process__list::before { background: var(--line); }
 .cs-result { background: var(--mist); border-color: var(--line); }
-.cs-single__cta .cs-single__panel-label { color: var(--coral-deep); }
 .cs-call__phone { background: var(--ink); }
 .cs-call__line.is-active { box-shadow: none; }
 
@@ -733,16 +774,16 @@ footer.site-footer {
 .ys-index a.is-current { font-weight: 600; }
 .ys-changes { background: var(--mist); }
 .ys-close__panel {
-	background: var(--mist);
-	border: 1px solid var(--line);
+	background: var(--ink);
+	border: 0;
 	border-radius: var(--r-lg);
-	color: var(--text);
+	color: var(--on-dark-muted);
 }
-.ys-close__panel h2 { color: var(--ink); font-weight: 600; letter-spacing: -.02em; }
-.ys-close__panel .eyebrow { color: var(--muted); }
-.ys-close__copy { color: var(--muted); }
-.ys-close__link { color: var(--coral-deep); text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.ys-close__link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.ys-close__panel h2 { color: var(--on-dark); font-weight: 600; letter-spacing: -.02em; }
+.ys-close__panel .eyebrow { color: var(--on-dark-muted); }
+.ys-close__copy { color: var(--on-dark-muted); }
+.ys-close__link { color: var(--on-dark); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ys-close__link:hover { color: #fff; text-decoration-color: #fff; }
 
 /* ---------- 15. Tools and case studies ---------- */
 .tl-card__media { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--mist); }
@@ -819,12 +860,16 @@ summary:focus-visible,
 	outline: 2px solid var(--ink);
 	outline-offset: 2px;
 }
+/* Controls that now sit on ink need a light focus ring. */
 .t-arrow:focus-visible,
 .t-dot:focus-visible,
 .t-pause:focus-visible,
-.t-viewport:focus-visible,
+.t-viewport:focus-visible { outline-color: #fff; }
 .rgp-wa:focus-visible,
 .cs-call__play:focus-visible { outline-color: var(--ink); }
+.cta-panel a:focus-visible,
+.cta-panel button:focus-visible,
+footer.site-footer a:focus-visible { outline-color: #fff; }
 
 /* ---------- 18. WordPress content ---------- */
 /* About and internal pages built with blocks. */
