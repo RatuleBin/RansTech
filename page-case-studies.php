@@ -71,8 +71,6 @@ if ( $cats_n > 1 ) {
 ?>
 <main id="top" class="cs-page" tabindex="-1">
 	<section class="cs-hero">
-		<div class="cs-hero__orb cs-hero__orb--one" aria-hidden="true"></div>
-		<div class="cs-hero__orb cs-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
 			<div class="cs-hero__grid<?php echo $hero_facts ? '' : ' cs-hero__grid--solo'; ?>">
 				<div class="cs-hero__text">

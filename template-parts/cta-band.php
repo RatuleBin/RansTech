@@ -6,8 +6,6 @@
 <section class="cta-band" id="book">
 	<div class="container" data-reveal>
 		<div class="cta-panel">
-			<div class="orb orb-one" aria-hidden="true"></div>
-			<div class="orb orb-two" aria-hidden="true"></div>
 			<div class="cta-panel__text">
 				<p class="eyebrow">READY TO CONNECT THE PIECES?</p>
 				<h2>Less busywork.<br>More room to grow.</h2>

@@ -37,8 +37,6 @@ $tool_count = count( $tools );
 ?>
 <main id="top" class="tl-page" tabindex="-1">
 	<section class="tl-hero">
-		<div class="tl-hero__orb tl-hero__orb--one" aria-hidden="true"></div>
-		<div class="tl-hero__orb tl-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
 			<div class="tl-hero__grid<?php echo $tool_count ? '' : ' tl-hero__grid--solo'; ?>">
 				<div class="tl-hero__text">
