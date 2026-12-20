@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.19.0 (see `style.css`)
+- **Version:** 1.20.0 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -88,9 +88,20 @@ override you.
 
 `clean.css` does not add a design on top of the earlier layers; it replaces the
 paint. Earlier sheets keep their layout and behaviour rules, and this one sets
-how the page looks: a white page, `#f8f9fa` for a quiet band or panel, one
-accent colour, 1px `#dadce0` hairlines instead of drop shadows, and a single
-typeface (Inter, with the system stack behind it).
+how the page looks: one typeface (Inter, with the system stack behind it), one
+accent colour, and a three-step tone scale instead of decoration.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--paper` | `#ffffff` | the page and most cards |
+| `--mist` | `#f1f3f4` | alternating sections, panels, quiet chips |
+| `--ink` | `#202124` | the anchor bands: value strip, reviews, closing panel, footer |
+
+Cards are white with a `1px` `#d5d8dc` border and a 1px lift; there are no
+gradients, glows or glass anywhere. On an ink band the type switches to
+`--on-dark` and `--on-dark-muted`, and cards stay white so a review reads the
+same wherever it sits. The voice demo card is permanently ink because it is a
+phone.
 
 - Tokens live in the `:root` block at the top of the file. To use Chrome blue
   instead of the brand coral, change `--coral` to `#1a73e8` and `--coral-hi` to
