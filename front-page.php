@@ -15,10 +15,10 @@ if ( is_paged() ) {
 }
 
 $services = array(
-	array( 'n8n Automation', 'Connect apps. Automate the routine.', 'Build connected workflows for lead intake, notifications, data sync and repetitive tasks.', '#74c1d9' ),
-	array( 'AI Agents', 'Give your workflows a little intelligence.', 'Create AI-assisted systems that process information, support your team and take defined actions.', '#e7a954' ),
-	array( 'CRM Automation', 'Keep your customer data working for you.', 'Organize leads, update records and automate follow-ups across your customer journey.', '#d66b5d' ),
-	array( 'Voice Agents', 'Make every call a connected moment.', 'Handle customer conversations, collect details and pass the right information to your team.', '#74c1d9' ),
+	array( 'n8n Automation', 'Connect apps. Automate the routine.', 'Build connected workflows for lead intake, notifications, data sync and repetitive tasks.' ),
+	array( 'AI Agents', 'Give your workflows a little intelligence.', 'Create AI-assisted systems that process information, support your team and take defined actions.' ),
+	array( 'CRM Automation', 'Keep your customer data working for you.', 'Organize leads, update records and automate follow-ups across your customer journey.' ),
+	array( 'Voice Agents', 'Make every call a connected moment.', 'Handle customer conversations, collect details and pass the right information to your team.' ),
 );
 
 $benefits = array(
@@ -117,8 +117,6 @@ get_header();
 
 	<main id="top" tabindex="-1">
 		<section class="hero">
-			<div class="orb orb-one"></div>
-			<div class="orb orb-two"></div>
 			<div class="container hero-inner" data-reveal>
 				<p class="eyebrow">YOUR PARTNER IN SMARTER WORK</p>
 				<h1>AI Automation <span class="grad">Agency</span></h1>
@@ -166,8 +164,8 @@ get_header();
 				</div>
 				<div class="service-grid">
 					<?php foreach ( $services as $s ) : ?>
-						<article class="service-card" style="border-color: <?php echo esc_attr( $s[3] ); ?>">
-							<i style="background: <?php echo esc_attr( $s[3] ); ?>"></i>
+						<article class="service-card">
+							<i aria-hidden="true"></i>
 							<h3><?php echo esc_html( $s[0] ); ?></h3>
 							<strong><?php echo esc_html( $s[1] ); ?></strong>
 							<p><?php echo esc_html( $s[2] ); ?></p>
@@ -332,8 +330,6 @@ get_header();
 		</section>
 
 		<section class="section testimonials" id="testimonials">
-			<div class="t-glow t-glow--a" aria-hidden="true"></div>
-			<div class="t-glow t-glow--b" aria-hidden="true"></div>
 			<div class="container" data-reveal>
 				<div class="t-head">
 					<p class="t-kicker"><?php echo $rt_testimonials_are_placeholders ? '05 / WHAT A CLIENT CONVERSATION SOUNDS LIKE' : '05 / WHAT CLIENTS SAY'; ?></p>

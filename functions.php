@@ -70,7 +70,7 @@ add_action( 'after_setup_theme', 'ranstech_setup' );
 
 function ranstech_assets() {
 	$ver = wp_get_theme()->get( 'Version' );
-	wp_enqueue_style( 'ranstech-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap', array(), null );
+	wp_enqueue_style( 'ranstech-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', array(), null );
 	wp_enqueue_style( 'ranstech-main', get_theme_file_uri( 'assets/css/main.css' ), array(), $ver );
 	wp_enqueue_style( 'ranstech-custom', get_theme_file_uri( 'assets/css/custom.css' ), array( 'ranstech-main' ), $ver );
 	wp_enqueue_style( 'ranstech-style', get_stylesheet_uri(), array( 'ranstech-custom' ), $ver );
@@ -119,6 +119,21 @@ function ranstech_tool_assets() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'ranstech_tool_assets', 40 );
+
+/*
+ * Clean layer: the site's visual language, and the last stylesheet to load.
+ * Every earlier sheet keeps its layout rules; this one replaces the paint
+ * (colour, borders, type, spacing, shadows) so the page reads as one system.
+ */
+function ranstech_clean_assets() {
+	wp_enqueue_style(
+		'ranstech-clean',
+		get_theme_file_uri( 'assets/css/clean.css' ),
+		array( 'ranstech-design' ),
+		wp_get_theme()->get( 'Version' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ranstech_clean_assets', 60 );
 
 /* Preconnect to Google Fonts for faster first paint. */
 function ranstech_resource_hints( $urls, $type ) {

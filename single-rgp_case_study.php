@@ -38,8 +38,6 @@ while ( have_posts() ) :
 	<main id="top" class="cs-page cs-single" tabindex="-1">
 		<article <?php post_class( 'cs-single__article' ); ?>>
 			<header class="cs-single__hero">
-				<div class="cs-single__orb cs-single__orb--one" aria-hidden="true"></div>
-				<div class="cs-single__orb cs-single__orb--two" aria-hidden="true"></div>
 				<div class="container">
 					<nav class="cs-crumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'ranstech-digital' ); ?>">
 						<a href="<?php echo esc_url( $archive ); ?>"><?php esc_html_e( 'Case studies', 'ranstech-digital' ); ?></a>
