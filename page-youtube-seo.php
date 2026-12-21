@@ -122,6 +122,8 @@ $ys_index = array(
 ?>
 <main id="top" class="ys-page" tabindex="-1">
 	<section class="ys-hero">
+		<div class="ys-hero__orb ys-hero__orb--one" aria-hidden="true"></div>
+		<div class="ys-hero__orb ys-hero__orb--two" aria-hidden="true"></div>
 		<div class="container">
 			<p class="eyebrow"><?php esc_html_e( 'YOUTUBE SEO', 'ranstech-digital' ); ?></p>
 			<h1 class="ys-hero__title"><?php echo esc_html( $ys_headline ); ?></h1>

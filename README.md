@@ -8,7 +8,7 @@ receptionist section, capabilities, benefits, pricing, FAQ and contact. It was
 converted from an earlier React/Vite page and is now a self-contained classic
 theme — **no plugins required**.
 
-- **Version:** 1.20.0 (see `style.css`)
+- **Version:** 1.18.1 (see `style.css`)
 - **Requires:** WordPress 6.0+, PHP 7.4+
 - **License:** GPL-2.0-or-later (see `LICENSE`)
 
@@ -60,7 +60,7 @@ top level (not nested in an extra directory).
 │   └── cta-band.php          Reusable call-to-action band
 └── assets/
     ├── css/                  main.css → custom.css → extras.css → design.css
-    │                         → case-studies.css → clean.css (the visual language)
+    │                         → case-studies.css
     ├── js/                   main.js, extras.js
     └── images/               logo.png, favicon.png, clients/ (optional photos)
 ```
@@ -78,41 +78,9 @@ Stylesheets are deliberately layered and override each other in this order
    `assets/js/case-studies.js` — category filter chips, loaded on that page only
 6. `assets/css/tools.css` — the Tools page and download cards, loaded there only
 7. `assets/css/youtube-seo.css` — the YouTube SEO sub-service page, loaded there only
-8. `assets/css/clean.css` — the visual language: colour, type, borders, spacing
-   and surfaces for every page, loaded last on purpose
 
 Change a rule in the **latest** layer that touches it, or later layers will
 override you.
-
-### The visual language
-
-`clean.css` does not add a design on top of the earlier layers; it replaces the
-paint. Earlier sheets keep their layout and behaviour rules, and this one sets
-how the page looks: one typeface (Inter, with the system stack behind it), one
-accent colour, and a three-step tone scale instead of decoration.
-
-| Token | Value | Used for |
-| --- | --- | --- |
-| `--paper` | `#ffffff` | the page and most cards |
-| `--mist` | `#f1f3f4` | alternating sections, panels, quiet chips |
-| `--ink` | `#202124` | the anchor bands: value strip, reviews, closing panel, footer |
-
-Cards are white with a `1px` `#d5d8dc` border and a 1px lift; there are no
-gradients, glows or glass anywhere. On an ink band the type switches to
-`--on-dark` and `--on-dark-muted`, and cards stay white so a review reads the
-same wherever it sits. The voice demo card is permanently ink because it is a
-phone.
-
-- Tokens live in the `:root` block at the top of the file. To use Chrome blue
-  instead of the brand coral, change `--coral` to `#1a73e8` and `--coral-hi` to
-  `#1765cc`; nothing else needs touching.
-- Radii stay at 8/12/16px, shadows are reduced to a 1px hint, and gradients,
-  blurred glows, grid backdrops and glass effects are switched off rather than
-  deleted, so an older layer can be re-enabled by removing one rule.
-- The header is a constant 72px with a hairline; `html { scroll-padding-top }`
-  and the sticky offsets on the case study and YouTube SEO pages follow it.
-- Anything that was drawn light-on-dark (heroes, reviews, the closing panel, the
-  footer) is re-inked in this layer, so the sections read the same on white.
 
 ## Configuration
 
