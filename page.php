@@ -40,6 +40,8 @@ $subtitle = isset( $intro[ $slug ] ) ? $intro[ $slug ][1] : '';
 <main id="top" tabindex="-1">
 	<?php while ( have_posts() ) : the_post(); ?>
 		<section class="page-hero">
+			<div class="orb orb-one"></div>
+			<div class="orb orb-two"></div>
 			<div class="container">
 				<p class="eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
 				<h1><?php the_title(); ?></h1>
